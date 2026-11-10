@@ -14,10 +14,10 @@ vi.mock("../../hooks/useSchedule", () => ({
 
 const pageElements = {
     get roomFilter() {
-        return screen.getByRole("combobox", { name: "Filter by room" });
+        return screen.getByRole("button", { name: "Filter by room" });
     },
     get dateFilter() {
-        return screen.getByRole("combobox", { name: "Filter by date" });
+        return screen.getByRole("button", { name: "Filter by date" });
     },
     get searchInput() {
         return screen.getByRole("searchbox", { name: "Search events" });
@@ -59,13 +59,32 @@ describe("Pages / SchedulePage", () => {
 
         renderPage();
 
-        await user.selectOptions(pageElements.roomFilter, "Fursuit Lounge");
+        await user.click(pageElements.roomFilter);
+        await user.click(screen.getByRole("checkbox", { name: "Fursuit Lounge" }));
         expect(screen.getByText("Fursuit Lounge - Fri")).toBeInTheDocument();
         expect(screen.queryByText("Opening Ceremony")).not.toBeInTheDocument();
 
         await user.click(pageElements.clearFiltersButton);
         expect(screen.getByText("Opening Ceremony")).toBeInTheDocument();
         expect(screen.getByText("Fursuit Lounge - Fri")).toBeInTheDocument();
+    });
+
+    it("should filter by any selected room and share repeated room parameters", async () => {
+        const user = userEvent.setup();
+
+        renderPage();
+
+        await user.click(pageElements.roomFilter);
+        await user.click(screen.getByRole("checkbox", { name: "Fursuit Lounge" }));
+        await user.click(screen.getByRole("checkbox", { name: "Auditorium" }));
+
+        expect(screen.getByText("Opening Ceremony")).toBeInTheDocument();
+        expect(screen.getByText("Fursuit Lounge - Fri")).toBeInTheDocument();
+        expect(screen.getByTitle("ROOM: Fursuit Lounge, Auditorium")).toBeInTheDocument();
+        expect(new URLSearchParams(window.location.search).getAll("room")).toEqual([
+            "Fursuit Lounge",
+            "Auditorium",
+        ]);
     });
 
     it("should switch to a day grid view", async () => {
@@ -96,7 +115,8 @@ describe("Pages / SchedulePage", () => {
 
         renderPage();
 
-        await user.selectOptions(pageElements.dateFilter, "2026-08-20");
+        await user.click(pageElements.dateFilter);
+        await user.click(screen.getByRole("option", { name: "2026-08-20" }));
         await user.click(screen.getByRole("button", { name: "Calendar" }));
 
         const selectedDay = screen.getByRole("tab", { name: /Thursday,\s+Aug\s+20/ });
@@ -108,7 +128,7 @@ describe("Pages / SchedulePage", () => {
 
         await user.click(otherDay);
 
-        expect(pageElements.dateFilter).toHaveValue("2026-08-21");
+        expect(pageElements.dateFilter).toHaveTextContent("2026-08-21");
         expect(otherDay).toHaveAttribute("aria-selected", "true");
         expect(screen.getByRole("link", { name: /Fursuit Lounge - Fri/ })).toBeInTheDocument();
     });
@@ -118,7 +138,8 @@ describe("Pages / SchedulePage", () => {
 
         renderPage();
 
-        await user.selectOptions(pageElements.roomFilter, "Fursuit Lounge");
+        await user.click(pageElements.roomFilter);
+        await user.click(screen.getByRole("checkbox", { name: "Fursuit Lounge" }));
         let params = new URLSearchParams(window.location.search);
         expect(params.get("room")).toBe("Fursuit Lounge");
         expect(params.get("page")).toBe("1");

@@ -4,7 +4,7 @@ import { getScheduleDayKey } from "./dateTime.utils";
 import { normalizeText } from "./text.utils";
 
 export const emptyFilters: ScheduleFilters = {
-    room: "",
+    room: [],
     date: "",
     tag: "",
     speaker: "",
@@ -93,7 +93,7 @@ export const eventMatchesFilters = (event: EventSlot, filters: ScheduleFilters) 
     const searchQuery = normalizeText(filters.search);
 
     return (
-        (!filters.room || event.room.name === filters.room) &&
+        (filters.room.length === 0 || filters.room.includes(event.room.name)) &&
         (!filters.date || getEventDayKey(event) === filters.date) &&
         (!filters.tag || event.tags.some((tag) => tag.tag === filters.tag)) &&
         (!filters.speaker || event.speakers.some((speaker) => speaker.code === filters.speaker)) &&

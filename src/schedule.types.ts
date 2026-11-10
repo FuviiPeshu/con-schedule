@@ -7,13 +7,13 @@ export type ScheduleData = {
     events: EventSlot[];
 };
 
-export type ScheduleFilters = {
-    room: string;
+export interface ScheduleFilters {
+    room: string[];
     date: string;
     tag: string;
     speaker: string;
     search: string;
-};
+}
 
 export type FilterOption = {
     value: string;

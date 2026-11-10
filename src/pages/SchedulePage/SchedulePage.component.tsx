@@ -78,7 +78,7 @@ export const SchedulePage = () => {
 
     const filters = useMemo<ScheduleFilters>(
         () => ({
-            room: searchParams.get("room") ?? "",
+            room: [...new Set(searchParams.getAll("room").filter(Boolean))],
             date: searchParams.get("date") ?? "",
             tag: searchParams.get("tag") ?? "",
             speaker: searchParams.get("speaker") ?? "",
@@ -87,7 +87,9 @@ export const SchedulePage = () => {
         [searchParams]
     );
     const filterOptions = useMemo(() => getFilterOptions(events), [events]);
-    const hasActiveFilters = Object.values(filters).some(Boolean);
+    const hasActiveFilters = Object.values(filters).some((value) =>
+        Array.isArray(value) ? value.length > 0 : Boolean(value)
+    );
     const debouncedSearch = useDebouncedValue(filters.search, inputDebounceMs);
     const searchForFiltering = filters.search ? debouncedSearch : "";
     const resetSchedule = isScheduleReset(location.state);
@@ -192,9 +194,17 @@ export const SchedulePage = () => {
         }
     };
 
-    const setFilterValue = (filter: keyof ScheduleFilters, value: string) => {
+    const setFilterValue = (
+        filter: keyof ScheduleFilters,
+        value: ScheduleFilters[keyof ScheduleFilters]
+    ) => {
         updateSearchParams((nextParams) => {
-            if (value) {
+            if (Array.isArray(value)) {
+                nextParams.delete(filter);
+                value.filter(Boolean).forEach((selectedValue) => {
+                    nextParams.append(filter, selectedValue);
+                });
+            } else if (value) {
                 nextParams.set(filter, value);
             } else {
                 nextParams.delete(filter);

@@ -14,13 +14,13 @@ const filterOptions: FilterOptions = {
 
 const pageElements = {
     get roomFilter() {
-        return screen.getByRole("combobox", { name: "Filter by room" });
+        return screen.getByRole("button", { name: "Filter by room" });
     },
     get speakerFilter() {
-        return screen.getByRole("combobox", { name: "Filter by speaker" });
+        return screen.getByRole("button", { name: "Filter by speaker" });
     },
     get roomFilterIfPresent() {
-        return screen.queryByRole("combobox", { name: "Filter by room" });
+        return screen.queryByRole("button", { name: "Filter by room" });
     },
     get searchInput() {
         return screen.getByRole("searchbox", { name: "Search events" });
@@ -77,17 +77,15 @@ describe("Components / ScheduleFiltersPanel", () => {
         );
     });
 
-    it("should report picked value for each select filter", () => {
+    it("should report picked values for multiselect and select filters", () => {
         const { onFilterChange } = setup();
 
-        fireEvent.change(pageElements.roomFilter, {
-            target: { value: "Auditorium" },
-        });
-        fireEvent.change(pageElements.speakerFilter, {
-            target: { value: "SPEAK1" },
-        });
+        fireEvent.click(pageElements.roomFilter);
+        fireEvent.click(screen.getByRole("checkbox", { name: "Auditorium" }));
+        fireEvent.click(pageElements.speakerFilter);
+        fireEvent.click(screen.getByRole("option", { name: "Conops" }));
 
-        expect(onFilterChange).toHaveBeenCalledWith("room", "Auditorium");
+        expect(onFilterChange).toHaveBeenCalledWith("room", ["Auditorium"]);
         expect(onFilterChange).toHaveBeenCalledWith("speaker", "SPEAK1");
     });
 
@@ -110,7 +108,7 @@ describe("Components / ScheduleFiltersPanel", () => {
 
     it("should clear all filters", () => {
         const { onClear, onFilterChange } = setup({
-            filters: { ...emptyFilters, room: "Auditorium" },
+            filters: { ...emptyFilters, room: ["Auditorium"] },
             hasActiveFilters: true,
         });
 
@@ -124,7 +122,7 @@ describe("Components / ScheduleFiltersPanel", () => {
     it("should collapse to compact bar", () => {
         const { onToggle } = setup({
             filtersOpen: false,
-            filters: { ...emptyFilters, room: "Auditorium" },
+            filters: { ...emptyFilters, room: ["Auditorium"] },
             hasActiveFilters: true,
         });
 

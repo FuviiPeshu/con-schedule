@@ -49,9 +49,8 @@ export const PageSizeControl = styled.label`
     color: ${theme.textSubtle};
     ${textStyle({ size: "m", spacing: "s" })}
 
-    > select {
-        width: auto;
-        min-width: 80px;
+    > div {
+        min-width: 100px;
     }
 `;
 

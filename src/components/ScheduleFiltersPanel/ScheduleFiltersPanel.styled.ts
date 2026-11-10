@@ -86,6 +86,7 @@ export const CollapseIcon = styled.span`
 
 export const FilterControls = styled.div`
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
 
     ${media.desktopLowHeight} {
@@ -103,6 +104,7 @@ export const FilterLabel = styled.label`
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
     color: ${theme.primaryAccent};
     ${typography.boldUppercaseLabel}
 

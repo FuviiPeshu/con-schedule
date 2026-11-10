@@ -76,7 +76,7 @@ const renderList = (props: HarnessProps, entry = "/") =>
 
 const pageElements = {
     get pageSizeSelect() {
-        return screen.getByRole("combobox", { name: "Page size (top)" });
+        return screen.getByRole("button", { name: "Page size (top)" });
     },
     get nextPageBottomButton() {
         return screen.getByRole("button", { name: "Next page (bottom)" });
@@ -90,6 +90,11 @@ const pageElements = {
 };
 
 describe("Components / ListView", () => {
+    const choosePageSize = async (user: ReturnType<typeof userEvent.setup>, label: string) => {
+        await user.click(pageElements.pageSizeSelect);
+        await user.click(screen.getByRole("option", { name: label }));
+    };
+
     const elevenDays = Array.from({ length: 11 }, (_, index) =>
         makeEvent(100 + index, `Pagination event ${index + 1}`, onDay(20 + index))
     );
@@ -103,7 +108,16 @@ describe("Components / ListView", () => {
             const user = userEvent.setup();
             renderList({ events: elevenDays });
 
-            expect(screen.getAllByText("Page 1 / 2")).toHaveLength(2);
+            expect(
+                within(pageElements.paginationBars[0]).getByRole("button", {
+                    name: "Select page (top)",
+                })
+            ).toHaveTextContent("Page 1 / 2");
+            expect(
+                within(pageElements.paginationBars[1]).getByRole("button", {
+                    name: "Select page (bottom)",
+                })
+            ).toHaveTextContent("Page 1 / 2");
             expect(screen.getByText("Pagination event 1")).toBeInTheDocument();
             expect(screen.queryByText("Pagination event 11")).not.toBeInTheDocument();
 
@@ -112,7 +126,16 @@ describe("Components / ListView", () => {
             await user.click(pageElements.nextPageBottomButton);
 
             expect(content.scrollTop).toBe(0);
-            expect(screen.getAllByText("Page 2 / 2")).toHaveLength(2);
+            expect(
+                within(pageElements.paginationBars[0]).getByRole("button", {
+                    name: "Select page (top)",
+                })
+            ).toHaveTextContent("Page 2 / 2");
+            expect(
+                within(pageElements.paginationBars[1]).getByRole("button", {
+                    name: "Select page (bottom)",
+                })
+            ).toHaveTextContent("Page 2 / 2");
             expect(screen.getByText("Pagination event 11")).toBeInTheDocument();
         });
 
@@ -120,9 +143,18 @@ describe("Components / ListView", () => {
             const user = userEvent.setup();
             renderList({ events: elevenDays }, "/?page=2");
 
-            await user.selectOptions(pageElements.pageSizeSelect, "5");
+            await choosePageSize(user, "5");
 
-            expect(screen.getAllByText("Page 3 / 3")).toHaveLength(2);
+            expect(
+                within(pageElements.paginationBars[0]).getByRole("button", {
+                    name: "Select page (top)",
+                })
+            ).toHaveTextContent("Page 3 / 3");
+            expect(
+                within(pageElements.paginationBars[1]).getByRole("button", {
+                    name: "Select page (bottom)",
+                })
+            ).toHaveTextContent("Page 3 / 3");
             expect(screen.getByText("Pagination event 11")).toBeInTheDocument();
         });
     });
@@ -139,11 +171,13 @@ describe("Components / ListView", () => {
             const user = userEvent.setup();
             renderList({ events, filteredEvents });
 
-            await user.selectOptions(pageElements.pageSizeSelect, "full-day");
+            await choosePageSize(user, "FULL DAY");
 
             pageElements.paginationBars.forEach((pagination) => {
                 expect(within(pagination).getByText("Showing 1 / 2 items")).toBeInTheDocument();
-                expect(within(pagination).getByText(/Thursday,\s+Aug\s+20/)).toBeInTheDocument();
+                expect(
+                    within(pagination).getByRole("button", { name: /Select page/ })
+                ).toHaveTextContent(/Thursday,\s+Aug\s+20/);
             });
             expect(screen.getByText("Thursday opening")).toBeInTheDocument();
             expect(screen.queryByText("Friday event")).not.toBeInTheDocument();
@@ -160,7 +194,7 @@ describe("Components / ListView", () => {
         it("should open day named in the URL as a FULL DAY page", () => {
             renderList({ events, filteredEvents }, "/?date=2026-08-21&page=1");
 
-            expect(pageElements.pageSizeSelect).toHaveValue("full-day");
+            expect(pageElements.pageSizeSelect).toHaveTextContent("FULL DAY");
             expect(screen.getByText("Friday event")).toBeInTheDocument();
             expect(screen.queryByText("Thursday opening")).not.toBeInTheDocument();
         });
@@ -201,7 +235,7 @@ describe("Components / ListView", () => {
             ];
 
             renderList({ events, displayMode: ListDisplayMode.Compact });
-            await user.selectOptions(pageElements.pageSizeSelect, "5");
+            await choosePageSize(user, "5");
 
             expect(screen.getAllByText("Showing 1-5 / 6 rows")).toHaveLength(2);
             expect(screen.getByText("Row 5")).toBeInTheDocument();

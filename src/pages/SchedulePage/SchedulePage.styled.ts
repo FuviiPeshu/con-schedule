@@ -1,7 +1,7 @@
 import { css, styled } from "styled-components";
 
 import { media } from "../../styles/media";
-import { borderWidth } from "../../styles/stylePrimitives";
+import { scrollbar } from "../../styles/mixins";
 import { theme } from "../../styles/theme";
 
 export const SchedulePageShell = styled.div<{ $filtersOpen: boolean }>`
@@ -47,20 +47,7 @@ export const ScheduleContent = styled.div<{
     padding: ${({ $calendarMode }) => ($calendarMode ? "0" : "0 16px")};
     scrollbar-gutter: ${({ $verticalScrollbarWidth }) =>
         $verticalScrollbarWidth > 0 ? "stable" : "auto"};
-    scrollbar-color: ${theme.primary} ${theme.surfaceBase};
-
-    &::-webkit-scrollbar {
-        width: 12px;
-    }
-
-    &::-webkit-scrollbar-track {
-        background: ${theme.surfaceBase};
-    }
-
-    &::-webkit-scrollbar-thumb {
-        border: ${borderWidth.medium} solid ${theme.surfaceBase};
-        background: ${theme.primary};
-    }
+    ${scrollbar()}
 
     ${({ $calendarMode }) =>
         $calendarMode &&

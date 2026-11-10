@@ -7,6 +7,7 @@ import type {
 } from "../../schedule.types";
 import { AppliedFiltersComponent } from "../AppliedFilters";
 import { InputComponent } from "../Input";
+import { MultiSelectComponent } from "../MultiSelect";
 import { ScheduleViewControlsComponent } from "../ScheduleViewControls";
 import { SelectComponent } from "../Select";
 import {
@@ -31,7 +32,10 @@ interface ScheduleFiltersPanelProps {
     listDisplayMode: ListDisplayMode;
     onListDisplayModeChange: (mode: ListDisplayMode) => void;
     onToggle: () => void;
-    onFilterChange: (filter: keyof ScheduleFilters, value: string) => void;
+    onFilterChange: (
+        filter: keyof ScheduleFilters,
+        value: ScheduleFilters[keyof ScheduleFilters]
+    ) => void;
     onClear: () => void;
 }
 
@@ -77,21 +81,33 @@ export const ScheduleFiltersPanel = ({
                             type="search"
                             aria-label={filterInputConfig.emptyLabel}
                             placeholder={filterInputConfig.emptyLabel}
-                            value={filters[filterInputConfig.filterKey]}
-                            onChange={(value) => onFilterChange(filterInputConfig.filterKey, value)}
+                            value={filters.search}
+                            onChange={(value) => onFilterChange("search", value)}
                         />
                     </FilterLabel>
                     {filterSelectConfigs.map(({ label, filterKey, emptyLabel }) => (
                         <FilterLabel key={filterKey}>
                             {label}
-                            <SelectComponent
-                                size="m"
-                                aria-label={`Filter by ${label.toLocaleLowerCase()}`}
-                                value={filters[filterKey]}
-                                options={filterOptions[filterKey]}
-                                emptyLabel={emptyLabel}
-                                onChange={(value) => onFilterChange(filterKey, value)}
-                            />
+                            {filterKey === "room" ? (
+                                <MultiSelectComponent
+                                    aria-label={`Filter by ${label.toLocaleLowerCase()}`}
+                                    searchable
+                                    value={filters.room}
+                                    options={filterOptions.room}
+                                    emptyLabel={emptyLabel}
+                                    onChange={(value) => onFilterChange("room", value)}
+                                />
+                            ) : (
+                                <SelectComponent
+                                    size="m"
+                                    aria-label={`Filter by ${label.toLocaleLowerCase()}`}
+                                    searchable
+                                    value={filters[filterKey]}
+                                    options={filterOptions[filterKey]}
+                                    emptyLabel={emptyLabel}
+                                    onChange={(value) => onFilterChange(filterKey, value)}
+                                />
+                            )}
                         </FilterLabel>
                     ))}
                 </FilterControls>

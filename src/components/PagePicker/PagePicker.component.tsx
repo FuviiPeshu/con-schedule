@@ -3,8 +3,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { normalizeText, padNumber } from "../../utils/text.utils";
 import { InputComponent } from "../Input";
 import { PopoverComponent } from "../Popover";
+import { PopoverEmpty } from "../Popover/Popover.styled";
 import {
-    PagePickerEmpty,
+    PagePickerForm,
     PagePickerItem,
     PagePickerList,
     PagePickerStatus,
@@ -116,7 +117,7 @@ export const PagePickerComponent = ({
                 </PagePickerTrigger>
             }
         >
-            <form onSubmit={handleSubmit}>
+            <PagePickerForm onSubmit={handleSubmit}>
                 <InputComponent
                     id="page-search"
                     type="search"
@@ -127,9 +128,9 @@ export const PagePickerComponent = ({
                     value={query}
                     onChange={setQuery}
                 />
-            </form>
+            </PagePickerForm>
             {matchingPages.length === 0 ? (
-                <PagePickerEmpty>No matching pages.</PagePickerEmpty>
+                <PopoverEmpty>No matching pages.</PopoverEmpty>
             ) : (
                 <PagePickerList ref={listRef}>
                     {matchingPages.map(({ page, text }) => (
@@ -137,6 +138,7 @@ export const PagePickerComponent = ({
                             <PagePickerItem
                                 type="button"
                                 aria-current={page === currentPage ? "page" : undefined}
+                                data-popover-item
                                 onClick={() => selectPage(page)}
                             >
                                 {text}

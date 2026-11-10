@@ -19,6 +19,7 @@ export const CheckboxLabel = styled.label`
 
 export const CheckboxInput = styled.input`
     appearance: none;
+    flex: none;
     width: 20px;
     height: 20px;
     margin: 0;

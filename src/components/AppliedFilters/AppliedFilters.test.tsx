@@ -5,10 +5,17 @@ import type { FilterOptions } from "../../schedule.types";
 import { emptyFilters } from "../../utils/scheduleFilters.utils";
 import { AppliedFiltersComponent } from "./AppliedFilters.component";
 
-const filters = { ...emptyFilters, room: "Fursuit Lounge", date: "2026-08-20" };
+const filters = { ...emptyFilters, room: ["Fursuit Lounge"], date: "2026-08-20" };
+const multipleRoomFilters = {
+    ...emptyFilters,
+    room: ["Fursuit Lounge", "Auditorium"],
+};
 const speakerFilters = { ...emptyFilters, speaker: "SPEAK1" };
 const filterOptions: FilterOptions = {
-    room: [{ value: "Fursuit Lounge", label: "Fursuit Lounge" }],
+    room: [
+        { value: "Fursuit Lounge", label: "Fursuit Lounge" },
+        { value: "Auditorium", label: "Auditorium" },
+    ],
     date: [{ value: "2026-08-20", label: "2026-08-20" }],
     tag: [],
     speaker: [{ value: "SPEAK1", label: "Conops" }],
@@ -59,6 +66,19 @@ describe("Components / AppliedFilters", () => {
             fireEvent.click(pageElements.removeRoomButton);
 
             expect(onRemove).toHaveBeenCalledWith("room");
+        });
+
+        it("should show selected room labels together in one filter", () => {
+            render(
+                <AppliedFiltersComponent
+                    filters={multipleRoomFilters}
+                    filterOptions={filterOptions}
+                    onRemove={vi.fn()}
+                />
+            );
+
+            expect(screen.getByTitle("ROOM: Fursuit Lounge, Auditorium")).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Remove room filter" })).toBeInTheDocument();
         });
 
         it("should show the speaker name instead of its filter code", () => {

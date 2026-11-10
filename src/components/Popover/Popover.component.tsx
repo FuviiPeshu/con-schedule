@@ -1,9 +1,19 @@
 import { useEffect, useRef } from "react";
-import type { ReactNode } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { autoUpdate, flip, offset, shift, size, useFloating } from "@floating-ui/react-dom";
 
 import { containsNode } from "../../utils/dom.utils";
 import { PopoverAnchor, PopoverPanel } from "./Popover.styled";
 import type { PopoverAlign, PopoverPlacement } from "./Popover.styled";
+
+const anchorGap = 4;
+const viewportMargin = 8;
+const minPanelWidth = { center: 200, stretch: 240, end: 0 } as const;
+const floatingPlacement = {
+    below: { center: "bottom", stretch: "bottom-start", end: "bottom-end" },
+    above: { center: "top", stretch: "top-start", end: "top-end" },
+} as const;
 
 export interface PopoverProps {
     open: boolean;
@@ -12,10 +22,33 @@ export interface PopoverProps {
     trigger: ReactNode;
     children: ReactNode;
     id?: string;
+    /** Preferred side; flips when the panel does not fit */
     placement?: PopoverPlacement;
     align?: PopoverAlign;
 }
 
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
+
+/** Moves focus between `[data-popover-item]` rows with the arrow keys */
+const handleArrowKeys = (event: ReactKeyboardEvent<HTMLElement>) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
+        return;
+    }
+
+    const items = [...event.currentTarget.querySelectorAll<HTMLElement>("[data-popover-item]")];
+
+    if (items.length === 0) {
+        return;
+    }
+
+    const current = items.findIndex((item) => item === document.activeElement);
+    const next = event.key === "ArrowDown" ? current + 1 : current - 1;
+
+    items[clamp(next, 0, items.length - 1)].focus();
+    event.preventDefault();
+};
+
+/** Dropdown panel rendered above all parent containers; Floating UI keeps it on its trigger, on the best side, inside the viewport */
 export const PopoverComponent = ({
     open,
     onClose,
@@ -26,9 +59,47 @@ export const PopoverComponent = ({
     placement = "below",
     align = "center",
 }: PopoverProps) => {
-    const anchorRef = useRef<HTMLDivElement>(null);
-    const panelRef = useRef<HTMLDivElement>(null);
     const onCloseRef = useRef(onClose);
+
+    const { refs, floatingStyles } = useFloating({
+        open,
+        strategy: "fixed",
+        placement: floatingPlacement[placement][align],
+        middleware: [
+            offset(anchorGap),
+            flip({ padding: viewportMargin }),
+            shift({ padding: viewportMargin }),
+            size({
+                padding: viewportMargin,
+                apply: ({ availableHeight, elements }) => {
+                    elements.floating.style.maxHeight = `${availableHeight}px`;
+                },
+            }),
+        ],
+        whileElementsMounted: (reference, floating, update) =>
+            autoUpdate(reference, floating, () => {
+                floating.style.maxHeight = "";
+                floating.style.minWidth = `${Math.max(
+                    minPanelWidth[align],
+                    align === "center" ? 0 : reference.getBoundingClientRect().width
+                )}px`;
+                update();
+            }),
+    });
+
+    const panel = (
+        <PopoverPanel
+            ref={refs.setFloating}
+            id={id}
+            role="dialog"
+            aria-label={label}
+            tabIndex={-1}
+            style={floatingStyles}
+            onKeyDown={handleArrowKeys}
+        >
+            {children}
+        </PopoverPanel>
+    );
 
     useEffect(() => {
         onCloseRef.current = onClose;
@@ -40,12 +111,16 @@ export const PopoverComponent = ({
         }
 
         const previouslyFocused = document.activeElement;
-        const panel = panelRef.current;
+        const panel = refs.floating.current;
 
-        (panel?.querySelector<HTMLElement>("input") ?? panel)?.focus();
+        (panel?.querySelector<HTMLElement>("input, [aria-selected='true']") ?? panel)?.focus();
 
         const handlePointerDown = (event: PointerEvent) => {
-            if (anchorRef.current && !containsNode(anchorRef.current, event.target)) {
+            const isInside = [refs.reference.current, refs.floating.current].some(
+                (element) => element instanceof Node && containsNode(element, event.target)
+            );
+
+            if (!isInside) {
                 onCloseRef.current();
             }
         };
@@ -63,32 +138,28 @@ export const PopoverComponent = ({
             document.removeEventListener("pointerdown", handlePointerDown);
             document.removeEventListener("keydown", handleKeyDown);
 
-            // Focus is lost to <body> when the focused panel content unmounts; hand it back to the trigger
+            const activeElement = document.activeElement;
+            const focusWasInPanel =
+                activeElement === document.body ||
+                activeElement === null ||
+                (activeElement instanceof HTMLElement &&
+                    (!activeElement.isConnected || panel?.contains(activeElement)));
+
             if (
-                (document.activeElement === document.body || document.activeElement === null) &&
-                previouslyFocused instanceof HTMLElement
+                focusWasInPanel &&
+                previouslyFocused instanceof HTMLElement &&
+                previouslyFocused !== document.body &&
+                previouslyFocused.isConnected
             ) {
                 previouslyFocused.focus();
             }
         };
-    }, [open]);
+    }, [open, refs]);
 
     return (
-        <PopoverAnchor ref={anchorRef} $align={align}>
+        <PopoverAnchor ref={refs.setReference} $align={align}>
             {trigger}
-            {open && (
-                <PopoverPanel
-                    ref={panelRef}
-                    id={id}
-                    role="dialog"
-                    aria-label={label}
-                    tabIndex={-1}
-                    $placement={placement}
-                    $align={align}
-                >
-                    {children}
-                </PopoverPanel>
-            )}
+            {open && createPortal(panel, document.body)}
         </PopoverAnchor>
     );
 };

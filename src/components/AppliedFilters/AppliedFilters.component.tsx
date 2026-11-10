@@ -41,17 +41,25 @@ export const AppliedFiltersComponent = ({
         () =>
             appliedFilterConfigs.flatMap(({ filterKey, label }) => {
                 const value = filters[filterKey];
-                if (!value) {
+                const selectedValues = Array.isArray(value) ? value : value ? [value] : [];
+
+                if (selectedValues.length === 0) {
                     return [];
                 }
 
                 const displayValue =
                     filterKey === "search"
-                        ? value
-                        : (filterOptions[filterKey].find((option) => option.value === value)
-                              ?.label ?? value);
+                        ? selectedValues.join(", ")
+                        : selectedValues
+                              .map(
+                                  (selectedValue) =>
+                                      filterOptions[filterKey].find(
+                                          (option) => option.value === selectedValue
+                                      )?.label ?? selectedValue
+                              )
+                              .join(", ");
 
-                return [{ filterKey, label, value, displayValue }];
+                return [{ filterKey, label, displayValue }];
             }),
         [filterOptions, filters]
     );

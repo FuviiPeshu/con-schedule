@@ -86,8 +86,15 @@ describe("Utils / Schedule Filters", () => {
     });
 
     it("should filter by room", () => {
-        expect(eventMatchesFilters(openingEvent, withFilters({ room: "Auditorium" }))).toBe(true);
-        expect(eventMatchesFilters(loungeEvent, withFilters({ room: "Auditorium" }))).toBe(false);
+        expect(eventMatchesFilters(openingEvent, withFilters({ room: ["Auditorium"] }))).toBe(true);
+        expect(eventMatchesFilters(loungeEvent, withFilters({ room: ["Auditorium"] }))).toBe(false);
+    });
+
+    it("should match any selected room", () => {
+        const selectedRooms = ["Auditorium", "Fursuit Lounge"];
+
+        expect(eventMatchesFilters(openingEvent, withFilters({ room: selectedRooms }))).toBe(true);
+        expect(eventMatchesFilters(loungeEvent, withFilters({ room: selectedRooms }))).toBe(true);
     });
 
     it("should filter by date", () => {
@@ -146,13 +153,13 @@ describe("Utils / Schedule Filters", () => {
         expect(
             eventMatchesFilters(
                 openingEvent,
-                withFilters({ room: "Auditorium", date: "2026-08-20" })
+                withFilters({ room: ["Auditorium"], date: "2026-08-20" })
             )
         ).toBe(true);
         expect(
             eventMatchesFilters(
                 openingEvent,
-                withFilters({ room: "Auditorium", date: "2026-08-21" })
+                withFilters({ room: ["Auditorium"], date: "2026-08-21" })
             )
         ).toBe(false);
     });

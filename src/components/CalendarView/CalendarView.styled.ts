@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { css, styled } from "styled-components";
 
-import { ellipsis } from "../../styles/mixins";
+import { ellipsis, scrollbar } from "../../styles/mixins";
 import { borderWidth, transition } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { fontSize, textStyle, typography } from "../../styles/typography";
@@ -158,20 +158,7 @@ export const CalendarHorizontalScroll = styled.div`
     overflow-y: hidden;
     border-top: ${borderWidth.thin} solid ${theme.primaryAccent};
     background: ${theme.surfaceDark};
-    scrollbar-color: ${theme.primaryAccent} ${theme.surfaceBase};
-
-    &::-webkit-scrollbar {
-        height: 12px;
-    }
-
-    &::-webkit-scrollbar-track {
-        background: ${theme.surfaceBase};
-    }
-
-    &::-webkit-scrollbar-thumb {
-        border: ${borderWidth.medium} solid ${theme.surfaceBase};
-        background: ${theme.primaryAccent};
-    }
+    ${scrollbar({ thumb: theme.primaryAccent })}
 `;
 
 export const CalendarHorizontalScrollContent = styled.div`

@@ -22,6 +22,12 @@ const Harness = () => {
                 }
             >
                 <input aria-label="Inner search" />
+                <button type="button" data-popover-item>
+                    One
+                </button>
+                <button type="button" data-popover-item onClick={() => setOpen(false)}>
+                    Two
+                </button>
             </PopoverComponent>
         </>
     );
@@ -57,6 +63,18 @@ describe("Components / Popover", () => {
         await user.keyboard("{Escape}");
 
         expect(pageElements.panel).not.toBeInTheDocument();
+        expect(screen.queryByRole("textbox", { name: "Inner search" })).not.toBeInTheDocument();
+        expect(pageElements.trigger).toHaveFocus();
+    });
+
+    it("should remove focused inputs and return focus when panel content closes it", async () => {
+        const user = userEvent.setup();
+        render(<Harness />);
+        await user.click(pageElements.trigger);
+        await user.click(screen.getByRole("button", { name: "Two" }));
+
+        expect(pageElements.panel).not.toBeInTheDocument();
+        expect(screen.queryByRole("textbox", { name: "Inner search" })).not.toBeInTheDocument();
         expect(pageElements.trigger).toHaveFocus();
     });
 
@@ -69,5 +87,34 @@ describe("Components / Popover", () => {
 
         expect(pageElements.panel).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Outside" })).toHaveFocus();
+    });
+
+    it("should render panel outside its parent containers and stay open on inside clicks", async () => {
+        const user = userEvent.setup();
+        const { container } = render(<Harness />);
+        await user.click(pageElements.trigger);
+
+        expect(container).not.toContainElement(pageElements.panel);
+        expect(document.body).toContainElement(pageElements.panel);
+        expect(pageElements.panel).toHaveStyle({ position: "fixed" });
+
+        await user.click(screen.getByRole("button", { name: "One" }));
+
+        expect(pageElements.panel).toBeInTheDocument();
+    });
+
+    it("should move focus between items with the arrow keys", async () => {
+        const user = userEvent.setup();
+        render(<Harness />);
+        await user.click(pageElements.trigger);
+
+        await user.keyboard("{ArrowDown}");
+        expect(screen.getByRole("button", { name: "One" })).toHaveFocus();
+
+        await user.keyboard("{ArrowDown}{ArrowDown}");
+        expect(screen.getByRole("button", { name: "Two" })).toHaveFocus();
+
+        await user.keyboard("{ArrowUp}");
+        expect(screen.getByRole("button", { name: "One" })).toHaveFocus();
     });
 });

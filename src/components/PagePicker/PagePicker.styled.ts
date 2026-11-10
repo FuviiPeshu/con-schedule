@@ -1,13 +1,24 @@
 import { styled } from "styled-components";
 
-import { ellipsis, slashPrefix } from "../../styles/mixins";
+import { ellipsis } from "../../styles/mixins";
 import { borderWidth, transition } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
+import { popoverItem, popoverList, popoverSelectedItem } from "../Popover/Popover.styled";
+
+export const PagePickerForm = styled.form`
+    display: inline-flex;
+    align-items: center;
+
+    input {
+        border-top: none;
+        border-left: none;
+        border-right: none;
+    }
+`;
 
 export const PagePickerStatus = styled.span<{ $minWidth?: number }>`
-    width: ${({ $minWidth }) => ($minWidth ? `calc(${$minWidth}ch + 1ch)` : "auto")};
-    min-width: ${({ $minWidth }) => ($minWidth ? `${$minWidth}ch` : "auto")};
+    width: ${({ $minWidth }) => ($minWidth ? `${$minWidth + 2}ch` : "auto")};
     padding: 0 8px;
     ${ellipsis}
     color: ${theme.textSubtle};
@@ -16,8 +27,7 @@ export const PagePickerStatus = styled.span<{ $minWidth?: number }>`
 `;
 
 export const PagePickerTrigger = styled.button<{ $minWidth?: number }>`
-    width: ${({ $minWidth }) => ($minWidth ? `calc(${$minWidth}ch + 1ch)` : "auto")};
-    min-width: ${({ $minWidth }) => ($minWidth ? `${$minWidth}ch` : "auto")};
+    width: ${({ $minWidth }) => ($minWidth ? `${$minWidth + 2}ch` : "auto")};
     min-height: 32px;
     padding: 0 8px;
     border: ${borderWidth.base} solid transparent;
@@ -39,46 +49,14 @@ export const PagePickerTrigger = styled.button<{ $minWidth?: number }>`
 `;
 
 export const PagePickerList = styled.ul`
-    display: grid;
-    max-height: 240px;
-    margin: 0;
-    padding: 0;
-    overflow-y: auto;
-    list-style: none;
+    ${popoverList}
 `;
 
 export const PagePickerItem = styled.button`
-    width: 100%;
-    padding: 6px 8px;
-    border: 0;
-    border-left: ${borderWidth.base} solid transparent;
-    background: transparent;
-    color: ${theme.text};
-    cursor: pointer;
-    text-align: left;
-    ${textStyle({ size: "m", spacing: "s" })}
+    ${popoverItem}
     ${ellipsis}
 
     &[aria-current="page"] {
-        padding-left: 2px;
-        ${slashPrefix({ gap: "8px", size: "m" })}
-        color: ${theme.primaryAccent};
-
-        &::before {
-            color: ${theme.primaryAction};
-        }
+        ${popoverSelectedItem}
     }
-
-    &:hover,
-    &:focus-visible {
-        background: ${theme.surfaceHover};
-        color: ${theme.primaryAction};
-    }
-`;
-
-export const PagePickerEmpty = styled.p`
-    margin: 0;
-    padding: 4px 8px;
-    color: ${theme.textMuted};
-    ${textStyle({ size: "s", spacing: "xs", uppercase: true })}
 `;

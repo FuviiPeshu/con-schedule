@@ -5,8 +5,11 @@ import { theme } from "../../styles/theme";
 import { textStyle, type FontSize } from "../../styles/typography";
 import type { InputSize } from "./Input.component";
 
-const minSizes: Record<InputSize, { width: string; height: string; padding: string; fontSize: FontSize }> = {
-    s: { width: "32px", height: "32px", padding: "2px 4px", fontSize: "m" },
+const minSizes: Record<
+    InputSize,
+    { width: string; height: string; padding: string; fontSize: FontSize }
+> = {
+    s: { width: "32px", height: "32px", padding: "4px 6px", fontSize: "m" },
     m: { width: "64px", height: "42px", padding: "8px 10px", fontSize: "base" },
     l: { width: "128px", height: "48px", padding: "12px 16px", fontSize: "l" },
 };

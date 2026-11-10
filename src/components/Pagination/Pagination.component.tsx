@@ -93,7 +93,9 @@ export const PaginationComponent = ({
             <PageSizeLabel>Page size:</PageSizeLabel>
             <SelectComponent
                 size="s"
+                searchable
                 aria-label={`Page size (${position})`}
+                placement={position === "bottom" ? "above" : "below"}
                 value={String(pageSize)}
                 options={pageSizeOptions.map((option) => ({
                     value: String(option),

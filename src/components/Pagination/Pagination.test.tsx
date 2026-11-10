@@ -21,6 +21,8 @@ describe("Components / Pagination", () => {
         );
 
         expect(screen.getByText("Showing 011-020 / 100 items")).toBeInTheDocument();
-        expect(screen.getByText("Page 02 / 12")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Select page (top)" })).toHaveTextContent(
+            "Page 02 / 12"
+        );
     });
 });
