@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { FC } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
+import { TfiClose, TfiExchangeVertical } from "react-icons/tfi";
 
 import type { EventSlot } from "../../api";
 import { useCalendarGridInteractions } from "../../hooks/useCalendarGridInteractions";
@@ -43,7 +44,7 @@ import {
     CalendarHorizontalScrollContent,
     CalendarHourLabel,
     CalendarHourLine,
-    CalendarOrientationArrow,
+    CalendarOrientationArrowIcon,
     CalendarOrientationButton,
     CalendarRoomDivider,
     CalendarRoomHeader,
@@ -259,14 +260,15 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
                             }}
                         >
                             <CalendarOrientationButton
+                                variant="icon"
                                 type="button"
                                 aria-label="Swap columns and rows"
                                 title="Swap columns and rows"
                                 onClick={toggleOrientation}
                             >
-                                <CalendarOrientationArrow aria-hidden="true">
-                                    &lt;-&gt;
-                                </CalendarOrientationArrow>
+                                <CalendarOrientationArrowIcon aria-hidden="true">
+                                    <TfiExchangeVertical aria-hidden="true" focusable="false" />
+                                </CalendarOrientationArrowIcon>
                             </CalendarOrientationButton>
                             {orientation === CalendarOrientation.Rooms ? (
                                 gridRooms.map((room, roomIndex) => (
@@ -287,7 +289,7 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
                                                 title={`${hiddenRoomSet.has(room.value) ? "Show" : "Hide"} ${room.label}`}
                                                 onClick={() => toggleRoom(room.value)}
                                             >
-                                                x
+                                                <TfiClose aria-hidden="true" focusable="false" />
                                             </CalendarRoomHide>
                                         )}
                                         {!room.placeholder && (

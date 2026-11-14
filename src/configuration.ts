@@ -32,15 +32,15 @@ export const filterInputConfig: FilterUIConfig = {
     emptyLabel: "Search events",
 } as const;
 export const filterSelectConfigs: SelectFilterUIConfig[] = [
-    { label: "Room", filterKey: "room", emptyLabel: "All rooms" },
     { label: "Date", filterKey: "date", emptyLabel: "All dates" },
+    { label: "Room", filterKey: "room", emptyLabel: "All rooms" },
     { label: "Tag", filterKey: "tag", emptyLabel: "All tags" },
     { label: "Speaker", filterKey: "speaker", emptyLabel: "All speakers" },
 ] as const;
 export const appliedFilterConfigs: FilterAppliedConfig[] = [
     { label: "QUERY", filterKey: "search" },
-    { label: "ROOM", filterKey: "room" },
     { label: "DATE", filterKey: "date" },
+    { label: "ROOM", filterKey: "room" },
     { label: "TAG", filterKey: "tag" },
     { label: "SPEAKER", filterKey: "speaker" },
 ] as const;

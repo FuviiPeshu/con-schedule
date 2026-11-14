@@ -31,6 +31,7 @@ export const ScheduleViewControlsComponent = ({
         {view === ScheduleView.List && (
             <CheckboxComponent
                 label="Compact view"
+                bold
                 checked={listDisplayMode === ListDisplayMode.Compact}
                 onChange={(checked) =>
                     onListDisplayModeChange(

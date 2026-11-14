@@ -19,6 +19,9 @@ const pageElements = {
     get speakerFilter() {
         return screen.getByRole("button", { name: "Filter by speaker" });
     },
+    get tagFilter() {
+        return screen.getByRole("button", { name: "Filter by tag" });
+    },
     get roomFilterIfPresent() {
         return screen.queryByRole("button", { name: "Filter by room" });
     },
@@ -77,16 +80,19 @@ describe("Components / ScheduleFiltersPanel", () => {
         );
     });
 
-    it("should report picked values for multiselect and select filters", () => {
+    it("should report picked values for room, tag, and speaker multiselects", () => {
         const { onFilterChange } = setup();
 
         fireEvent.click(pageElements.roomFilter);
         fireEvent.click(screen.getByRole("checkbox", { name: "Auditorium" }));
         fireEvent.click(pageElements.speakerFilter);
-        fireEvent.click(screen.getByRole("option", { name: "Conops" }));
+        fireEvent.click(screen.getByRole("checkbox", { name: "Conops" }));
+        fireEvent.click(pageElements.tagFilter);
+        fireEvent.click(screen.getByRole("checkbox", { name: "Information" }));
 
         expect(onFilterChange).toHaveBeenCalledWith("room", ["Auditorium"]);
-        expect(onFilterChange).toHaveBeenCalledWith("speaker", "SPEAK1");
+        expect(onFilterChange).toHaveBeenCalledWith("speaker", ["SPEAK1"]);
+        expect(onFilterChange).toHaveBeenCalledWith("tag", ["Information"]);
     });
 
     it("should report search text", () => {

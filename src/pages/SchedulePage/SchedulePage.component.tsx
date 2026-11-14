@@ -78,10 +78,10 @@ export const SchedulePage = () => {
 
     const filters = useMemo<ScheduleFilters>(
         () => ({
-            room: [...new Set(searchParams.getAll("room").filter(Boolean))],
+            room: searchParams.get("room")?.split(",").filter(Boolean) ?? [],
             date: searchParams.get("date") ?? "",
-            tag: searchParams.get("tag") ?? "",
-            speaker: searchParams.get("speaker") ?? "",
+            tag: searchParams.get("tag")?.split(",").filter(Boolean) ?? [],
+            speaker: searchParams.get("speaker")?.split(",").filter(Boolean) ?? [],
             search: searchParams.get("search") ?? "",
         }),
         [searchParams]
@@ -200,10 +200,13 @@ export const SchedulePage = () => {
     ) => {
         updateSearchParams((nextParams) => {
             if (Array.isArray(value)) {
-                nextParams.delete(filter);
-                value.filter(Boolean).forEach((selectedValue) => {
-                    nextParams.append(filter, selectedValue);
-                });
+                const selectedValues = value.filter(Boolean);
+
+                if (selectedValues.length > 0) {
+                    nextParams.set(filter, selectedValues.join(","));
+                } else {
+                    nextParams.delete(filter);
+                }
             } else if (value) {
                 nextParams.set(filter, value);
             } else {

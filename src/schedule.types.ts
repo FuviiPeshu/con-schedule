@@ -10,8 +10,8 @@ export type ScheduleData = {
 export interface ScheduleFilters {
     room: string[];
     date: string;
-    tag: string;
-    speaker: string;
+    tag: string[];
+    speaker: string[];
     search: string;
 }
 

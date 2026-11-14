@@ -1,3 +1,5 @@
+import { TfiAngleLeft, TfiAngleRight } from "react-icons/tfi";
+
 import { fullDayPageSize } from "../../configuration";
 import type { PageSize } from "../../schedule.types";
 import { padNumber } from "../../utils/text.utils";
@@ -67,7 +69,7 @@ export const PaginationComponent = ({
                 disabled={currentPage === 1}
                 onClick={() => onPageChange(Math.max(1, currentPage - 1))}
             >
-                &lt;
+                <TfiAngleLeft aria-hidden="true" focusable="false" />
             </ButtonComponent>
             <PagePickerComponent
                 currentPage={currentPage}
@@ -86,14 +88,13 @@ export const PaginationComponent = ({
                 disabled={currentPage === totalPages}
                 onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
             >
-                &gt;
+                <TfiAngleRight aria-hidden="true" focusable="false" />
             </ButtonComponent>
         </PaginationControls>
         <PageSizeControl>
             <PageSizeLabel>Page size:</PageSizeLabel>
             <SelectComponent
                 size="s"
-                searchable
                 aria-label={`Page size (${position})`}
                 placement={position === "bottom" ? "above" : "below"}
                 value={String(pageSize)}

@@ -114,13 +114,38 @@ describe("Utils / Schedule Filters", () => {
     });
 
     it("should filter by tag", () => {
-        expect(eventMatchesFilters(openingEvent, withFilters({ tag: "Information" }))).toBe(true);
-        expect(eventMatchesFilters(loungeEvent, withFilters({ tag: "Information" }))).toBe(false);
+        expect(eventMatchesFilters(openingEvent, withFilters({ tag: ["Information"] }))).toBe(true);
+        expect(eventMatchesFilters(loungeEvent, withFilters({ tag: ["Information"] }))).toBe(false);
     });
 
     it("should filter by speaker", () => {
-        expect(eventMatchesFilters(openingEvent, withFilters({ speaker: "SPEAK2" }))).toBe(true);
-        expect(eventMatchesFilters(loungeEvent, withFilters({ speaker: "SPEAK2" }))).toBe(false);
+        expect(eventMatchesFilters(openingEvent, withFilters({ speaker: ["SPEAK2"] }))).toBe(true);
+        expect(eventMatchesFilters(loungeEvent, withFilters({ speaker: ["SPEAK2"] }))).toBe(false);
+    });
+
+    it("should match any selected tags", () => {
+        const selectedTags = ["Information", "EF-Services"];
+
+        expect(eventMatchesFilters(openingEvent, withFilters({ tag: selectedTags }))).toBe(true);
+        expect(eventMatchesFilters(loungeEvent, withFilters({ tag: selectedTags }))).toBe(true);
+    });
+
+    it("should match any selected speakers", () => {
+        const secondSpeakerEvent = {
+            ...openingEvent,
+            speakers: [openingEvent.speakers[1]],
+        };
+        const selectedSpeakers = ["SPEAK1", "SPEAK2"];
+
+        expect(eventMatchesFilters(openingEvent, withFilters({ speaker: selectedSpeakers }))).toBe(
+            true
+        );
+        expect(eventMatchesFilters(secondSpeakerEvent, withFilters({ speaker: ["SPEAK2"] }))).toBe(
+            true
+        );
+        expect(eventMatchesFilters(loungeEvent, withFilters({ speaker: selectedSpeakers }))).toBe(
+            false
+        );
     });
 
     it.each([
@@ -168,13 +193,13 @@ describe("Utils / Schedule Filters", () => {
         expect(
             eventMatchesFilters(
                 openingEvent,
-                withFilters({ tag: "Information", search: "Opening Ceremony" })
+                withFilters({ tag: ["Information"], search: "Opening Ceremony" })
             )
         ).toBe(true);
         expect(
             eventMatchesFilters(
                 openingEvent,
-                withFilters({ tag: "Information", search: "Fursuit Lounge" })
+                withFilters({ tag: ["Information"], search: "Fursuit Lounge" })
             )
         ).toBe(false);
     });

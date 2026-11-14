@@ -105,7 +105,6 @@ export const CalendarViewport = styled.div`
     min-width: 0;
     min-height: 0;
     position: relative;
-    border-top: ${borderWidth.base} solid ${theme.primary};
 `;
 
 export const CalendarRoomHeaderViewport = styled.div`
@@ -114,7 +113,6 @@ export const CalendarRoomHeaderViewport = styled.div`
     z-index: 4;
     width: 100%;
     overflow: hidden;
-    border-bottom: ${borderWidth.base} solid ${theme.primary};
     background: ${theme.surfaceDark};
 `;
 
@@ -213,6 +211,10 @@ export const CalendarGridRoomLabel = styled.div<{ $height: number }>`
     color: ${theme.textSubtle};
     ${textStyle({ size: "m", weight: "bold", lineHeight: "tight" })}
     word-wrap: break-word;
+
+    ${CalendarGridRoomLabelColumn} &:first-child {
+        border-top: 0;
+    }
 `;
 
 export const CalendarRoomHeader = styled.div`
@@ -231,30 +233,19 @@ export const CalendarRoomCorner = styled.div`
     text-align: right;
 `;
 
-export const CalendarOrientationButton = styled.button`
-    display: grid;
-    place-items: center;
-    width: 100%;
-    min-height: 64px;
-    padding: 6px;
-    border: 0;
-    border-right: ${borderWidth.thin} solid ${theme.primary};
-    background: ${theme.surfaceDark};
-    color: ${theme.textSubtle};
-    cursor: pointer;
-    ${textStyle({ size: "xs", weight: "bold", spacing: "m", uppercase: true })}
+export const CalendarOrientationButton = styled(ButtonComponent)`
+    border-left: 0;
 
-    &:hover,
+    &:not(:disabled):hover,
     &:focus-visible {
         background: ${theme.surfaceHover};
         color: ${theme.primaryAction};
     }
 `;
 
-export const CalendarOrientationArrow = styled.span`
-    padding: 0 3px;
-    color: ${theme.primaryAction};
-    ${textStyle({ size: "s", spacing: "none" })}
+export const CalendarOrientationArrowIcon = styled.div`
+    width: 32px;
+    height: 32px;
 `;
 
 export const CalendarRoomLabel = styled.div<{ $hidden: boolean; $placeholder: boolean }>`
@@ -264,6 +255,8 @@ export const CalendarRoomLabel = styled.div<{ $hidden: boolean; $placeholder: bo
     justify-content: space-between;
     min-width: 0;
     padding: 8px 16px;
+    border-top: ${borderWidth.base} solid ${theme.primary};
+    border-bottom: ${borderWidth.base} solid ${theme.primary};
     border-right: ${borderWidth.thin} solid ${theme.primary};
     color: ${({ $hidden }) => ($hidden ? theme.textMuted : theme.textSubtle)};
     opacity: ${({ $hidden, $placeholder }) => ($hidden && !$placeholder ? 0.5 : 1)};
@@ -403,6 +396,8 @@ export const CalendarTimeGridHeaderTimeline = styled.div`
     grid-column: 2;
     position: relative;
     height: 64px;
+    border-top: ${borderWidth.base} solid ${theme.primaryDeep};
+    border-bottom: ${borderWidth.base} solid ${theme.primaryDeep};
 `;
 
 export const CalendarTimeGridHeaderLabel = styled.span<{ $left: number }>`

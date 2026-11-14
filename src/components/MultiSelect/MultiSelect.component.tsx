@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TfiAngleDown } from "react-icons/tfi";
 
 import { normalizeText } from "../../utils/text.utils";
 import { ButtonComponent } from "../Button";
@@ -7,7 +8,7 @@ import { InputComponent } from "../Input";
 import { PopoverComponent } from "../Popover";
 import { PopoverEmpty } from "../Popover/Popover.styled";
 import type { SelectOption, SelectSize } from "../Select/Select.component";
-import { SelectSummary, SelectTrigger } from "../Select/Select.styled";
+import { SelectCaret, SelectSummary, SelectTrigger } from "../Select/Select.styled";
 import { MultiSelectFooter, MultiSelectInputForm, MultiSelectOptions } from "./MultiSelect.styled";
 
 export interface MultiSelectProps {
@@ -75,6 +76,9 @@ export const MultiSelectComponent = ({
                     <SelectSummary>
                         {selectedLabels.length > 0 ? selectedLabels.join(", ") : emptyLabel}
                     </SelectSummary>
+                    <SelectCaret aria-hidden="true">
+                        <TfiAngleDown aria-hidden="true" focusable="false" />
+                    </SelectCaret>
                 </SelectTrigger>
             }
         >

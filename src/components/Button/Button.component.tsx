@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes } from "react";
 
 import { StyledButton } from "./Button.styled";
 
-export type ButtonVariant = "primary" | "secondary";
+export type ButtonVariant = "primary" | "secondary" | "icon";
 export type ButtonSize = "s" | "m" | "l";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

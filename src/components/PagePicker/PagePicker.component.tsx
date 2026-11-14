@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { TfiAngleRight } from "react-icons/tfi";
 
 import { normalizeText, padNumber } from "../../utils/text.utils";
 import { InputComponent } from "../Input";
 import { PopoverComponent } from "../Popover";
-import { PopoverEmpty } from "../Popover/Popover.styled";
+import { PopoverEmpty, PopoverSelectedIcon } from "../Popover/Popover.styled";
 import {
     PagePickerForm,
     PagePickerItem,
@@ -122,8 +123,8 @@ export const PagePickerComponent = ({
                     id="page-search"
                     type="search"
                     size="s"
-                    aria-label="Search page"
-                    placeholder="Search page"
+                    aria-label="Look for page"
+                    placeholder="Look for page"
                     autoComplete="off"
                     value={query}
                     onChange={setQuery}
@@ -141,6 +142,11 @@ export const PagePickerComponent = ({
                                 data-popover-item
                                 onClick={() => selectPage(page)}
                             >
+                                {page === currentPage && (
+                                    <PopoverSelectedIcon aria-hidden="true">
+                                        <TfiAngleRight aria-hidden="true" focusable="false" />
+                                    </PopoverSelectedIcon>
+                                )}
                                 {text}
                             </PagePickerItem>
                         </li>

@@ -1,3 +1,5 @@
+import { TfiClose } from "react-icons/tfi";
+
 import { CalendarOrientation } from "../../schedule.types";
 import type { CalendarRoom } from "../../schedule.types";
 import {
@@ -37,7 +39,7 @@ export const CalendarHiddenRoomsComponent = ({
                         title={`Show ${room.label}`}
                         onClick={() => onShowRoom(room.value)}
                     >
-                        x
+                        <TfiClose aria-hidden="true" focusable="false" />
                     </CalendarRoomHide>
                 </CalendarHiddenRoom>
             ))}

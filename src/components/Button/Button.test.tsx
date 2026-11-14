@@ -46,4 +46,18 @@ describe("Components / Button", () => {
 
         expect(pageElements.button).toHaveStyle({ minWidth: "40px", minHeight: "40px" });
     });
+
+    it("should fill its available space with icon variant", () => {
+        render(
+            <div style={{ width: 64, height: 48 }}>
+                <ButtonComponent variant="icon" aria-label="Calendar orientation">
+                    icon
+                </ButtonComponent>
+            </div>
+        );
+
+        const button = screen.getByRole("button", { name: "Calendar orientation" });
+        expect(button).toHaveStyle({ width: "100%", height: "100%", padding: "0" });
+        expect(button).toHaveStyle({ borderColor: "rgb(0, 80, 74)" });
+    });
 });

@@ -3,7 +3,7 @@ import { css, styled } from "styled-components";
 import { media } from "../../styles/media";
 import { borderWidth } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
-import { fontSize, textStyle, typography } from "../../styles/typography";
+import { textStyle, typography } from "../../styles/typography";
 import { ButtonComponent } from "../Button";
 
 export const FilterAside = styled.aside<{ $collapsed: boolean }>`
@@ -13,7 +13,7 @@ export const FilterAside = styled.aside<{ $collapsed: boolean }>`
     border-right: ${borderWidth.thin} solid ${theme.primaryDeep};
     color: ${theme.text};
     background: ${theme.surfaceDark};
-    padding: 24px 20px 32px;
+    padding: 20px 20px 32px;
 
     ${({ $collapsed }) =>
         $collapsed &&
@@ -64,6 +64,9 @@ export const FilterPanelTitle = styled.h2`
 `;
 
 export const CollapseButton = styled(ButtonComponent)`
+    width: 36px;
+    height: 36px;
+
     ${media.tablet} {
         width: 42px;
         height: 42px;
@@ -76,12 +79,10 @@ export const CollapseButton = styled(ButtonComponent)`
     }
 `;
 
-export const CollapseIcon = styled.span`
-    ${textStyle({ size: "l", lineHeight: "none" })}
-
-    ${media.tablet} {
-        font-size: ${fontSize.xxl};
-    }
+export const CollapseIcon = styled.div<{ $collapsed: boolean }>`
+    width: 32px;
+    height: 32px;
+    transform: translateX(${({ $collapsed }) => ($collapsed ? -4 : 4)}px);
 `;
 
 export const FilterControls = styled.div`

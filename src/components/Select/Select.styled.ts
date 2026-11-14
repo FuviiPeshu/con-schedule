@@ -1,6 +1,6 @@
 import { css, styled } from "styled-components";
 
-import { chevron, ellipsis, field } from "../../styles/mixins";
+import { ellipsis, field } from "../../styles/mixins";
 import { borderWidth } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
@@ -16,8 +16,6 @@ const selectFieldStyles: Record<SelectSize, ReturnType<typeof css>> = {
         &:not(:disabled):hover {
             border-color: ${theme.primaryAccent};
         }
-
-        ${chevron({ inset: 10 })}
     `,
     s: css`
         ${field};
@@ -32,8 +30,6 @@ const selectFieldStyles: Record<SelectSize, ReturnType<typeof css>> = {
             border-color: ${theme.primaryAction};
             color: ${theme.primaryAction};
         }
-
-        ${chevron({ inset: 4 })}
     `,
 };
 
@@ -45,6 +41,23 @@ export const SelectTrigger = styled.button<{ $size: SelectSize }>`
 
     &[aria-expanded="true"] {
         border-color: ${theme.primaryAccent};
+    }
+`;
+
+export const SelectCaret = styled.span`
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    margin-left: 8px;
+    color: ${theme.primaryAccent};
+
+    svg {
+        display: block;
+        width: 100%;
+        height: 100%;
     }
 `;
 
@@ -60,7 +73,12 @@ export const SelectInputForm = styled.form`
 `;
 
 export const SelectSummary = styled.span`
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    align-self: stretch;
     min-width: 0;
+    line-height: 1;
     ${ellipsis}
 `;
 
@@ -70,6 +88,8 @@ export const SelectList = styled.div`
 
 export const SelectItem = styled.button`
     ${popoverItem}
+    display: flex;
+    align-items: center;
 
     &[aria-selected="true"] {
         ${popoverSelectedItem}

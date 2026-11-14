@@ -104,7 +104,7 @@ describe("Pages / EventDetailsPage", () => {
                 screen.getByRole("img", { name: "Opening Ceremony event image" })
             ).toHaveAttribute("src", imageUrl);
             const closeButton = screen.getByRole("button", { name: "Close image" });
-            expect(closeButton).toHaveTextContent("x");
+            expect(closeButton.querySelector("svg")).toBeInTheDocument();
             expect(closeButton).toHaveStyle({
                 position: "absolute",
                 top: "16px",

@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { TfiClose } from "react-icons/tfi";
 
 import { appliedFilterConfigs } from "../../configuration";
 import { useExpandedFilter } from "../../hooks/useExpandedFilter";
@@ -155,7 +156,10 @@ export const AppliedFiltersComponent = ({
                                                     title={`Remove ${label.toLowerCase()} filter`}
                                                     onClick={() => handleRemove(filterKey)}
                                                 >
-                                                    x
+                                                    <TfiClose
+                                                        aria-hidden="true"
+                                                        focusable="false"
+                                                    />
                                                 </ExpandedAppliedFilterAction>
                                             </ExpandedAppliedFilterActions>
                                         </ExpandedAppliedFilterWrapper>
@@ -172,7 +176,7 @@ export const AppliedFiltersComponent = ({
                                             title={`Remove ${label.toLowerCase()} filter`}
                                             onClick={() => onRemove(filterKey)}
                                         >
-                                            x
+                                            <TfiClose aria-hidden="true" focusable="false" />
                                         </AppliedFiltersRemove>
                                     </AppliedFilterWrapperHeader>
                                     <AppliedFiltersValue title={displayValue}>

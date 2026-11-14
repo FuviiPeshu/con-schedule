@@ -1,4 +1,5 @@
 import { useLocation } from "react-router-dom";
+import { TfiBackLeft } from "react-icons/tfi";
 
 import { getScheduleLinkProps } from "../../utils/navigation.utils";
 import { BackArrow, BackLink } from "./BackToScheduleLink.styled";
@@ -12,7 +13,9 @@ export const BackToScheduleLinkComponent = ({ fallbackSearch }: BackToScheduleLi
 
     return (
         <BackLink {...getScheduleLinkProps(location.state, location.search, fallbackSearch)}>
-            <BackArrow aria-hidden="true">&lt;</BackArrow>
+            <BackArrow aria-hidden="true">
+                <TfiBackLeft aria-hidden="true" focusable="false" />
+            </BackArrow>
             Back to schedule
         </BackLink>
     );

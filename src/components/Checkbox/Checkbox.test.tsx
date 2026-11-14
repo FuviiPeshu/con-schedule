@@ -10,10 +10,21 @@ const pageElements = {
 };
 
 describe("Components / Checkbox", () => {
-    it("should reflect the checked state", () => {
+    it("should reflect checked state", () => {
         render(<CheckboxComponent label="Compact view" checked onChange={vi.fn()} />);
 
         expect(pageElements.checkbox).toBeChecked();
+        expect(screen.getByText("Compact view").closest("label")).toHaveStyle({
+            fontWeight: "700",
+        });
+    });
+
+    it("should keep label regular when unchecked", () => {
+        render(<CheckboxComponent label="Compact view" checked={false} onChange={vi.fn()} />);
+
+        expect(screen.getByText("Compact view").closest("label")).not.toHaveStyle({
+            fontWeight: "700",
+        });
     });
 
     it("should trigger change event", () => {

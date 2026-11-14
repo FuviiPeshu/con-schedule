@@ -19,6 +19,12 @@ const pageElements = {
     get dateFilter() {
         return screen.getByRole("button", { name: "Filter by date" });
     },
+    get tagFilter() {
+        return screen.getByRole("button", { name: "Filter by tag" });
+    },
+    get speakerFilter() {
+        return screen.getByRole("button", { name: "Filter by speaker" });
+    },
     get searchInput() {
         return screen.getByRole("searchbox", { name: "Search events" });
     },
@@ -69,7 +75,7 @@ describe("Pages / SchedulePage", () => {
         expect(screen.getByText("Fursuit Lounge - Fri")).toBeInTheDocument();
     });
 
-    it("should filter by any selected room and share repeated room parameters", async () => {
+    it("should filter by any selected room and use one URL parameter for all selected values", async () => {
         const user = userEvent.setup();
 
         renderPage();
@@ -81,10 +87,30 @@ describe("Pages / SchedulePage", () => {
         expect(screen.getByText("Opening Ceremony")).toBeInTheDocument();
         expect(screen.getByText("Fursuit Lounge - Fri")).toBeInTheDocument();
         expect(screen.getByTitle("ROOM: Fursuit Lounge, Auditorium")).toBeInTheDocument();
-        expect(new URLSearchParams(window.location.search).getAll("room")).toEqual([
-            "Fursuit Lounge",
-            "Auditorium",
-        ]);
+        const params = new URLSearchParams(window.location.search);
+        expect(params.get("room")).toBe("Fursuit Lounge,Auditorium");
+        expect(params.getAll("room")).toHaveLength(1);
+    });
+
+    it("should put tag and speaker values in URL and show their labels", async () => {
+        const user = userEvent.setup();
+
+        renderPage();
+
+        await user.click(pageElements.tagFilter);
+        await user.click(screen.getByRole("checkbox", { name: "Information" }));
+        await user.click(screen.getByRole("checkbox", { name: "EF-Services" }));
+        await user.click(pageElements.speakerFilter);
+        await user.click(screen.getByRole("checkbox", { name: "Conops" }));
+        await user.click(screen.getByRole("checkbox", { name: "John Eurofurence" }));
+
+        const params = new URLSearchParams(window.location.search);
+        expect(params.get("tag")).toBe("Information,EF-Services");
+        expect(params.get("speaker")).toBe("SPEAK1,SPEAK2");
+        expect(params.getAll("tag")).toHaveLength(1);
+        expect(params.getAll("speaker")).toHaveLength(1);
+        expect(screen.getByTitle("TAG: Information, EF-Services")).toBeInTheDocument();
+        expect(screen.getByTitle("SPEAKER: Conops, John Eurofurence")).toBeInTheDocument();
     });
 
     it("should switch to a day grid view", async () => {

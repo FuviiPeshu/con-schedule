@@ -6,8 +6,8 @@ import { normalizeText } from "./text.utils";
 export const emptyFilters: ScheduleFilters = {
     room: [],
     date: "",
-    tag: "",
-    speaker: "",
+    tag: [],
+    speaker: [],
     search: "",
 };
 
@@ -95,8 +95,9 @@ export const eventMatchesFilters = (event: EventSlot, filters: ScheduleFilters) 
     return (
         (filters.room.length === 0 || filters.room.includes(event.room.name)) &&
         (!filters.date || getEventDayKey(event) === filters.date) &&
-        (!filters.tag || event.tags.some((tag) => tag.tag === filters.tag)) &&
-        (!filters.speaker || event.speakers.some((speaker) => speaker.code === filters.speaker)) &&
+        (filters.tag.length === 0 || event.tags.some((tag) => filters.tag.includes(tag.tag))) &&
+        (filters.speaker.length === 0 ||
+            event.speakers.some((speaker) => filters.speaker.includes(speaker.code))) &&
         (!searchQuery || getEventSearchText(event).includes(searchQuery))
     );
 };

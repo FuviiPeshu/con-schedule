@@ -1,6 +1,6 @@
 import { css, styled } from "styled-components";
 
-import { scrollbar, slashPrefix } from "../../styles/mixins";
+import { scrollbar } from "../../styles/mixins";
 import { borderWidth } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { textStyle, typography } from "../../styles/typography";
@@ -66,17 +66,26 @@ export const popoverItem = css`
 `;
 
 export const popoverSelectedItem = css`
-    padding-left: 8px;
     color: ${theme.primaryAction};
-    ${slashPrefix({ gap: "8px", size: "m" })}
-
-    &::before {
-        color: ${theme.primaryAction};
-    }
 
     &:hover,
     &:focus-visible {
         color: ${theme.primaryAction};
+    }
+`;
+
+export const PopoverSelectedIcon = styled.span`
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    margin-right: 4px;
+
+    svg {
+        display: block;
+        width: 100%;
+        height: 100%;
     }
 `;
 

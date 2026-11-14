@@ -1,6 +1,7 @@
 import type { InputHTMLAttributes } from "react";
+import { TfiClose } from "react-icons/tfi";
 
-import { CheckboxInput, CheckboxLabel } from "./Checkbox.styled";
+import { CheckboxControl, CheckboxInput, CheckboxLabel, CheckboxMark } from "./Checkbox.styled";
 
 export interface CheckboxProps extends Omit<
     InputHTMLAttributes<HTMLInputElement>,
@@ -8,15 +9,21 @@ export interface CheckboxProps extends Omit<
 > {
     label: string;
     onChange: (checked: boolean) => void;
+    bold?: boolean;
 }
 
-export const CheckboxComponent = ({ label, onChange, ...props }: CheckboxProps) => (
-    <CheckboxLabel>
-        <CheckboxInput
-            {...props}
-            type="checkbox"
-            onChange={(event) => onChange(event.target.checked)}
-        />
+export const CheckboxComponent = ({ label, onChange, bold, ...props }: CheckboxProps) => (
+    <CheckboxLabel $bold={bold}>
+        <CheckboxControl>
+            <CheckboxInput
+                {...props}
+                type="checkbox"
+                onChange={(event) => onChange(event.target.checked)}
+            />
+            <CheckboxMark aria-hidden="true">
+                <TfiClose aria-hidden="true" focusable="false" />
+            </CheckboxMark>
+        </CheckboxControl>
         {label}
     </CheckboxLabel>
 );

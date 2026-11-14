@@ -50,9 +50,25 @@ const secondaryStyles = css<StyledButtonProps>`
     color: ${theme.text};
     ${({ $size }) => textStyle({ size: minSizes[$size].fontSize, lineHeight: "none" })}
 
+    &:focus-visible,
     &:not(:disabled):hover {
+        background: ${theme.surfaceHover};
         border-color: ${theme.primaryAction};
         color: ${theme.primaryAction};
+    }
+`;
+
+const iconStyles = css<StyledButtonProps>`
+    ${secondaryStyles}
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    color: ${theme.textSubtle};
+
+    svg {
+        display: block;
+        width: 100%;
+        height: 100%;
     }
 `;
 
@@ -70,5 +86,6 @@ export const StyledButton = styled.button<StyledButtonProps>`
         opacity: 0.5;
     }
 
-    ${({ $variant }) => ($variant === "primary" ? primaryStyles : secondaryStyles)}
+    ${({ $variant }) =>
+        $variant === "primary" ? primaryStyles : $variant === "icon" ? iconStyles : secondaryStyles}
 `;

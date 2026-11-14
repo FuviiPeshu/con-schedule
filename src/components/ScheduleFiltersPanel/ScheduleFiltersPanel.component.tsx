@@ -1,3 +1,5 @@
+import { TfiShiftLeftAlt, TfiShiftRightAlt } from "react-icons/tfi";
+
 import { filterInputConfig, filterSelectConfigs } from "../../configuration";
 import type {
     FilterOptions,
@@ -56,14 +58,20 @@ export const ScheduleFiltersPanel = ({
         <FilterHeader $collapsed={!filtersOpen}>
             {filtersOpen && <FilterPanelTitle>Control panel</FilterPanelTitle>}
             <CollapseButton
-                variant="secondary"
+                variant="icon"
                 aria-label={filtersOpen ? "Collapse filters" : "Expand filters"}
                 aria-expanded={filtersOpen}
                 aria-controls="schedule-filters"
                 title={filtersOpen ? "Collapse filters" : "Expand filters"}
                 onClick={onToggle}
             >
-                <CollapseIcon aria-hidden="true">{filtersOpen ? "<" : ">"}</CollapseIcon>
+                <CollapseIcon aria-hidden="true" $collapsed={!filtersOpen}>
+                    {filtersOpen ? (
+                        <TfiShiftLeftAlt aria-hidden="true" focusable="false" />
+                    ) : (
+                        <TfiShiftRightAlt aria-hidden="true" focusable="false" />
+                    )}
+                </CollapseIcon>
             </CollapseButton>
         </FilterHeader>
         {filtersOpen ? (
@@ -88,14 +96,14 @@ export const ScheduleFiltersPanel = ({
                     {filterSelectConfigs.map(({ label, filterKey, emptyLabel }) => (
                         <FilterLabel key={filterKey}>
                             {label}
-                            {filterKey === "room" ? (
+                            {filterKey !== "date" ? (
                                 <MultiSelectComponent
                                     aria-label={`Filter by ${label.toLocaleLowerCase()}`}
                                     searchable
-                                    value={filters.room}
-                                    options={filterOptions.room}
+                                    value={filters[filterKey]}
+                                    options={filterOptions[filterKey]}
                                     emptyLabel={emptyLabel}
-                                    onChange={(value) => onFilterChange("room", value)}
+                                    onChange={(value) => onFilterChange(filterKey, value)}
                                 />
                             ) : (
                                 <SelectComponent

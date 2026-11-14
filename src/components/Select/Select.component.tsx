@@ -1,12 +1,14 @@
 import { useState } from "react";
 import type { KeyboardEvent } from "react";
+import { TfiAngleDown, TfiAngleRight } from "react-icons/tfi";
 
 import { normalizeText } from "../../utils/text.utils";
 import { InputComponent } from "../Input";
 import { PopoverComponent } from "../Popover";
-import { PopoverEmpty } from "../Popover/Popover.styled";
+import { PopoverEmpty, PopoverSelectedIcon } from "../Popover/Popover.styled";
 import type { PopoverPlacement } from "../Popover/Popover.styled";
 import {
+    SelectCaret,
     SelectInputForm,
     SelectItem,
     SelectList,
@@ -91,6 +93,9 @@ export const SelectComponent = ({
                     onKeyDown={openWithArrows}
                 >
                     <SelectSummary>{selectedLabel}</SelectSummary>
+                    <SelectCaret aria-hidden="true">
+                        <TfiAngleDown aria-hidden="true" focusable="false" />
+                    </SelectCaret>
                 </SelectTrigger>
             }
         >
@@ -117,6 +122,11 @@ export const SelectComponent = ({
                         data-popover-item
                         onClick={() => selectValue(choice.value)}
                     >
+                        {choice.value === value && (
+                            <PopoverSelectedIcon aria-hidden="true">
+                                <TfiAngleRight aria-hidden="true" focusable="false" />
+                            </PopoverSelectedIcon>
+                        )}
                         {choice.label}
                     </SelectItem>
                 ))}

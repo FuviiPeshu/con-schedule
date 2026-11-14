@@ -1,4 +1,5 @@
 import { useLocation } from "react-router-dom";
+import { TfiMore } from "react-icons/tfi";
 
 import type { EventSlot } from "../../api";
 import { formatEventDuration, formatEventTime } from "../../utils/dateTime.utils";
@@ -60,7 +61,9 @@ export const EventCardComponent = ({ event }: EventCardProps) => {
             </CardContent>
             <CardArrow aria-hidden="true">
                 <CardArrowLabel>Inspect</CardArrowLabel>
-                <CardArrowIcon>&gt;</CardArrowIcon>
+                <CardArrowIcon>
+                    <TfiMore aria-hidden="true" focusable="false" />
+                </CardArrowIcon>
             </CardArrow>
         </CardWrapper>
     );

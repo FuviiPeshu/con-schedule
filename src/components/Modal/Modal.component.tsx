@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { TfiClose } from "react-icons/tfi";
 
 import { ModalCloseButton, ModalDialog } from "./Modal.styled";
 
@@ -99,7 +100,7 @@ export const ModalComponent = ({
                         title={closeLabel}
                         onClick={onClose}
                     >
-                        x
+                        <TfiClose aria-hidden="true" focusable="false" />
                     </ModalCloseButton>
                     {children}
                 </>

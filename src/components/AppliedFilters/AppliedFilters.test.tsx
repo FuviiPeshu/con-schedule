@@ -10,15 +10,26 @@ const multipleRoomFilters = {
     ...emptyFilters,
     room: ["Fursuit Lounge", "Auditorium"],
 };
-const speakerFilters = { ...emptyFilters, speaker: "SPEAK1" };
+const speakerFilters = { ...emptyFilters, speaker: ["SPEAK1"] };
+const multipleSelectFilters = {
+    ...emptyFilters,
+    tag: ["Information", "EF-Services"],
+    speaker: ["SPEAK1", "SPEAK2"],
+};
 const filterOptions: FilterOptions = {
     room: [
         { value: "Fursuit Lounge", label: "Fursuit Lounge" },
         { value: "Auditorium", label: "Auditorium" },
     ],
     date: [{ value: "2026-08-20", label: "2026-08-20" }],
-    tag: [],
-    speaker: [{ value: "SPEAK1", label: "Conops" }],
+    tag: [
+        { value: "Information", label: "Information" },
+        { value: "EF-Services", label: "EF-Services" },
+    ],
+    speaker: [
+        { value: "SPEAK1", label: "Conops" },
+        { value: "SPEAK2", label: "John Eurofurence" },
+    ],
 };
 
 const pageElements = {
@@ -93,6 +104,19 @@ describe("Components / AppliedFilters", () => {
             expect(screen.getByTitle("SPEAKER: Conops")).toBeInTheDocument();
             expect(screen.getByText("Conops")).toBeInTheDocument();
             expect(screen.queryByText("SPEAK1")).not.toBeInTheDocument();
+        });
+
+        it("should show all selected tag and speaker labels", () => {
+            render(
+                <AppliedFiltersComponent
+                    filters={multipleSelectFilters}
+                    filterOptions={filterOptions}
+                    onRemove={vi.fn()}
+                />
+            );
+
+            expect(screen.getByTitle("TAG: Information, EF-Services")).toBeInTheDocument();
+            expect(screen.getByTitle("SPEAKER: Conops, John Eurofurence")).toBeInTheDocument();
         });
     });
 
