@@ -162,6 +162,7 @@ export const ExpandedAppliedFilterActions = styled.div`
     left: 100%;
     display: grid;
     gap: 4px;
+    background: ${theme.surfaceBase};
 `;
 
 export const ExpandedAppliedFilterAction = styled(ButtonComponent)`

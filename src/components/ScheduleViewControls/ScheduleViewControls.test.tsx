@@ -6,20 +6,24 @@ import { ScheduleViewControlsComponent } from "./ScheduleViewControls.component"
 
 const pageElements = {
     get listViewButton() {
-        return screen.getByRole("button", { name: "List" });
+        return screen.getByRole("button", { name: "List view" });
     },
     get calendarViewButton() {
-        return screen.getByRole("button", { name: "Calendar" });
+        return screen.getByRole("button", { name: "Calendar view" });
     },
     get compactViewCheckbox() {
-        return screen.getByRole("checkbox", { name: "Compact view" });
+        return screen.getByRole("checkbox", { name: "Compact" });
     },
     get compactViewCheckboxIfPresent() {
-        return screen.queryByRole("checkbox", { name: "Compact view" });
+        return screen.queryByRole("checkbox", { name: "Compact" });
     },
 };
 
-const setup = (view: ScheduleView, listDisplayMode: ListDisplayMode = ListDisplayMode.Full) => {
+const setup = (
+    view: ScheduleView,
+    listDisplayMode: ListDisplayMode = ListDisplayMode.Full,
+    collapsed = false
+) => {
     const onViewChange = vi.fn();
     const onListDisplayModeChange = vi.fn();
 
@@ -29,6 +33,7 @@ const setup = (view: ScheduleView, listDisplayMode: ListDisplayMode = ListDispla
             onViewChange={onViewChange}
             listDisplayMode={listDisplayMode}
             onListDisplayModeChange={onListDisplayModeChange}
+            collapsed={collapsed}
         />
     );
 
@@ -65,9 +70,36 @@ describe("Components / ScheduleViewControls", () => {
         expect(onListDisplayModeChange).toHaveBeenCalledWith(ListDisplayMode.Full);
     });
 
-    it("should hide compact option in the calendar view", () => {
+    it("should disable compact option in the calendar view", () => {
         setup(ScheduleView.Calendar);
 
-        expect(pageElements.compactViewCheckboxIfPresent).not.toBeInTheDocument();
+        expect(pageElements.compactViewCheckbox).toBeDisabled();
+    });
+
+    it("should show compact vertical controls when the panel is collapsed", () => {
+        const { onViewChange, onListDisplayModeChange } = setup(
+            ScheduleView.List,
+            ListDisplayMode.Compact,
+            true
+        );
+
+        expect(pageElements.listViewButton).toHaveAttribute("aria-pressed", "true");
+        expect(pageElements.calendarViewButton).toHaveAttribute("aria-pressed", "false");
+        expect(pageElements.listViewButton.querySelector("svg")).toBeInTheDocument();
+        expect(pageElements.compactViewCheckbox).toBeChecked();
+        expect(screen.queryByText("Compact")).not.toBeInTheDocument();
+
+        fireEvent.click(pageElements.calendarViewButton);
+        fireEvent.click(pageElements.compactViewCheckbox);
+
+        expect(onViewChange).toHaveBeenCalledWith(ScheduleView.Calendar);
+        expect(onListDisplayModeChange).toHaveBeenCalledWith(ListDisplayMode.Full);
+    });
+
+    it("should disable compact control when a collapsed panel shows calendar view", () => {
+        setup(ScheduleView.Calendar, ListDisplayMode.Full, true);
+
+        expect(pageElements.compactViewCheckbox).toBeDisabled();
+        expect(pageElements.calendarViewButton).toHaveAttribute("aria-pressed", "true");
     });
 });

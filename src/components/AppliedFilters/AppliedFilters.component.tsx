@@ -198,7 +198,7 @@ export const AppliedFiltersComponent = ({
                     title="Clear all filters"
                     onClick={handleClear}
                 >
-                    DEL
+                    CLEAR
                 </AppliedFiltersClear>
             )}
         </AppliedFiltersWrapper>

@@ -29,7 +29,7 @@ const pageElements = {
         return screen.getByRole("searchbox", { name: "Search events" });
     },
     get clearFiltersButton() {
-        return screen.getByRole("button", { name: "Clear filters" });
+        return screen.getByRole("button", { name: "Clear all filters" });
     },
 };
 
@@ -118,7 +118,7 @@ describe("Pages / SchedulePage", () => {
 
         renderPage();
 
-        await user.click(screen.getByRole("button", { name: "Calendar" }));
+        await user.click(screen.getByRole("button", { name: "Calendar view" }));
 
         expect(screen.getByRole("tab", { name: /Thursday,\s+Aug\s+20/ })).toBeInTheDocument();
         expect(screen.getByRole("tab", { name: /Friday,\s+Aug\s+21/ })).toBeInTheDocument();
@@ -143,7 +143,7 @@ describe("Pages / SchedulePage", () => {
 
         await user.click(pageElements.dateFilter);
         await user.click(screen.getByRole("option", { name: "2026-08-20" }));
-        await user.click(screen.getByRole("button", { name: "Calendar" }));
+        await user.click(screen.getByRole("button", { name: "Calendar view" }));
 
         const selectedDay = screen.getByRole("tab", { name: /Thursday,\s+Aug\s+20/ });
         const otherDay = screen.getByRole("tab", { name: /Friday,\s+Aug\s+21/ });
@@ -170,13 +170,13 @@ describe("Pages / SchedulePage", () => {
         expect(params.get("room")).toBe("Fursuit Lounge");
         expect(params.get("page")).toBe("1");
 
-        await user.click(screen.getByRole("button", { name: "Calendar" }));
+        await user.click(screen.getByRole("button", { name: "Calendar view" }));
         params = new URLSearchParams(window.location.search);
         expect(params.get("room")).toBe("Fursuit Lounge");
         expect(params.get("date")).toBe("2026-08-21");
         expect(params.has("page")).toBe(false);
 
-        await user.click(screen.getByRole("button", { name: "List" }));
+        await user.click(screen.getByRole("button", { name: "List view" }));
         params = new URLSearchParams(window.location.search);
         expect(params.has("date")).toBe(false);
         expect(params.get("page")).toBe("1");
@@ -186,11 +186,11 @@ describe("Pages / SchedulePage", () => {
         const user = userEvent.setup();
 
         const firstRender = renderPage();
-        await user.click(screen.getByRole("button", { name: "Calendar" }));
+        await user.click(screen.getByRole("button", { name: "Calendar view" }));
         firstRender.unmount();
         renderPage();
 
-        expect(screen.getByRole("button", { name: "Calendar" })).toHaveAttribute(
+        expect(screen.getByRole("button", { name: "Calendar view" })).toHaveAttribute(
             "aria-pressed",
             "true"
         );
@@ -203,7 +203,7 @@ describe("Pages / SchedulePage", () => {
         renderPage();
 
         await waitFor(() => {
-            expect(screen.getByRole("button", { name: "Calendar" })).toHaveAttribute(
+            expect(screen.getByRole("button", { name: "Calendar view" })).toHaveAttribute(
                 "aria-pressed",
                 "true"
             );

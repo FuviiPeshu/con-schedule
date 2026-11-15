@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ListDisplayMode, ScheduleView, type FilterOptions } from "../../schedule.types";
@@ -29,7 +29,10 @@ const pageElements = {
         return screen.getByRole("searchbox", { name: "Search events" });
     },
     get clearFiltersButton() {
-        return screen.getByRole("button", { name: "Clear filters" });
+        return screen.getByRole("button", { name: "Clear all filters" });
+    },
+    get collapsedFiltersButton() {
+        return screen.getByRole("button", { name: "Open filters" });
     },
     get removeRoomButton() {
         return screen.getByRole("button", { name: "Remove room filter" });
@@ -69,7 +72,7 @@ describe("Components / ScheduleFiltersPanel", () => {
         setup();
 
         const title = screen.getByRole("heading", { name: "Control panel" });
-        const listViewButton = screen.getByRole("button", { name: "List" });
+        const listViewButton = screen.getByRole("button", { name: "List view" });
         const searchInput = pageElements.searchInput;
 
         expect(title.compareDocumentPosition(listViewButton)).toBe(
@@ -134,9 +137,59 @@ describe("Components / ScheduleFiltersPanel", () => {
 
         expect(pageElements.roomFilterIfPresent).not.toBeInTheDocument();
         expect(screen.getByTitle("ROOM: Auditorium")).toBeInTheDocument();
+        expect(screen.getByRole("group", { name: "Schedule view" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "List view" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Calendar view" })).toBeInTheDocument();
+        expect(screen.getByRole("checkbox", { name: "Compact" })).toBeInTheDocument();
 
         fireEvent.click(pageElements.expandFiltersButton);
 
         expect(onToggle).toHaveBeenCalledOnce();
+    });
+
+    it("should show Search tab first and search events from the collapsed panel", () => {
+        const { onFilterChange } = setup({ filtersOpen: false });
+
+        fireEvent.click(pageElements.collapsedFiltersButton);
+
+        const searchTab = screen.getByRole("button", { name: "Search" });
+        const dateTab = screen.getByRole("button", { name: "Date" });
+
+        expect(searchTab).toHaveAttribute("aria-pressed", "true");
+        expect(searchTab.compareDocumentPosition(dateTab)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+        fireEvent.change(pageElements.searchInput, {
+            target: { value: "conops" },
+        });
+
+        expect(onFilterChange).toHaveBeenCalledWith("search", "conops");
+    });
+
+    it("should count search query as one active collapsed filter", () => {
+        setup({
+            filtersOpen: false,
+            filters: { ...emptyFilters, search: "conops" },
+            hasActiveFilters: true,
+        });
+
+        const filtersButton = pageElements.collapsedFiltersButton;
+
+        expect(filtersButton).toHaveAttribute("title", "Filters (1 active)");
+        expect(within(filtersButton).getByText("1")).toBeInTheDocument();
+    });
+
+    it("should update multiselect and date filters from the collapsed panel", () => {
+        const { onFilterChange } = setup({ filtersOpen: false });
+
+        fireEvent.click(pageElements.collapsedFiltersButton);
+        fireEvent.click(screen.getByRole("button", { name: "Tag" }));
+        fireEvent.click(screen.getByRole("checkbox", { name: "Information" }));
+
+        expect(onFilterChange).toHaveBeenCalledWith("tag", ["Information"]);
+
+        fireEvent.click(screen.getByRole("button", { name: "Date" }));
+        fireEvent.click(screen.getByRole("option", { name: "2026-08-20" }));
+
+        expect(onFilterChange).toHaveBeenCalledWith("date", "2026-08-20");
     });
 });

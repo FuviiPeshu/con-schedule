@@ -12,6 +12,7 @@ import { InputComponent } from "../Input";
 import { MultiSelectComponent } from "../MultiSelect";
 import { ScheduleViewControlsComponent } from "../ScheduleViewControls";
 import { SelectComponent } from "../Select";
+import { CollapsedFilterControls } from "./CollapsedFilterControls.component";
 import {
     CollapseButton,
     CollapseIcon,
@@ -99,21 +100,21 @@ export const ScheduleFiltersPanel = ({
                             {filterKey !== "date" ? (
                                 <MultiSelectComponent
                                     aria-label={`Filter by ${label.toLocaleLowerCase()}`}
-                                    searchable
                                     value={filters[filterKey]}
                                     options={filterOptions[filterKey]}
                                     emptyLabel={emptyLabel}
                                     onChange={(value) => onFilterChange(filterKey, value)}
+                                    searchable
                                 />
                             ) : (
                                 <SelectComponent
                                     size="m"
                                     aria-label={`Filter by ${label.toLocaleLowerCase()}`}
-                                    searchable
                                     value={filters[filterKey]}
                                     options={filterOptions[filterKey]}
                                     emptyLabel={emptyLabel}
                                     onChange={(value) => onFilterChange(filterKey, value)}
+                                    searchable
                                 />
                             )}
                         </FilterLabel>
@@ -125,17 +126,31 @@ export const ScheduleFiltersPanel = ({
                     onRemove={(filter) => onFilterChange(filter, "")}
                 />
                 <ResetButton variant="primary" disabled={!hasActiveFilters} onClick={onClear}>
-                    Clear filters
+                    Clear all filters
                 </ResetButton>
             </FilterBody>
         ) : (
-            <AppliedFiltersComponent
-                filters={filters}
-                filterOptions={filterOptions}
-                compact
-                onRemove={(filter) => onFilterChange(filter, "")}
-                onClear={onClear}
-            />
+            <>
+                <ScheduleViewControlsComponent
+                    view={view}
+                    onViewChange={onViewChange}
+                    listDisplayMode={listDisplayMode}
+                    onListDisplayModeChange={onListDisplayModeChange}
+                    collapsed
+                />
+                <CollapsedFilterControls
+                    filters={filters}
+                    filterOptions={filterOptions}
+                    onFilterChange={onFilterChange}
+                />
+                <AppliedFiltersComponent
+                    filters={filters}
+                    filterOptions={filterOptions}
+                    onRemove={(filter) => onFilterChange(filter, "")}
+                    onClear={onClear}
+                    compact
+                />
+            </>
         )}
     </FilterAside>
 );

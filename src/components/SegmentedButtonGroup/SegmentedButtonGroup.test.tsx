@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { TfiViewListAlt } from "react-icons/tfi";
 import { describe, expect, it, vi } from "vitest";
 
 import { SegmentedButtonGroupComponent } from "./SegmentedButtonGroup.component";
@@ -50,5 +51,26 @@ describe("Components / SegmentedButtonGroup", () => {
         fireEvent.click(pageElements.twoButton);
 
         expect(onChange).toHaveBeenCalledWith("two");
+    });
+
+    it("should show provided icons in vertical mode with accessible names", () => {
+        render(
+            <SegmentedButtonGroupComponent
+                aria-label="Numbers"
+                orientation="vertical"
+                options={options.map((option) => ({
+                    ...option,
+                    icon: <TfiViewListAlt aria-hidden="true" />,
+                }))}
+                value="one"
+                onChange={vi.fn()}
+            />
+        );
+
+        expect(pageElements.group).toHaveStyle({ flexDirection: "column" });
+        expect(pageElements.oneButton).toContainElement(
+            pageElements.oneButton.querySelector("svg")
+        );
+        expect(pageElements.oneButton).toHaveAccessibleName("One");
     });
 });

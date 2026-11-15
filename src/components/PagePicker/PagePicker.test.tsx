@@ -26,7 +26,7 @@ const pageElements = {
         return screen.getByRole("button", { name: "Select page (top)" });
     },
     get search() {
-        return screen.getByRole("searchbox", { name: "Search page" });
+        return screen.getByRole("searchbox", { name: "Look for page" });
     },
 };
 

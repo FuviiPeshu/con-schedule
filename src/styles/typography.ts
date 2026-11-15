@@ -9,7 +9,7 @@ export const fontSize = {
     l: "1.1rem",
     xl: "1.2rem",
     xxl: "1.28rem",
-    display: "1.4rem",
+    display: "1.5rem",
     title: "2rem",
     big: "3rem",
     giant: "4.4rem",

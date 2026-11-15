@@ -25,6 +25,8 @@ export interface PopoverProps {
     /** Preferred side; flips when the panel does not fit */
     placement?: PopoverPlacement;
     align?: PopoverAlign;
+    /** Preferred panel width in pixels (constrained to the available viewport width) */
+    panelWidth?: number;
 }
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
@@ -48,7 +50,7 @@ const handleArrowKeys = (event: ReactKeyboardEvent<HTMLElement>) => {
     event.preventDefault();
 };
 
-/** Dropdown panel rendered above all parent containers; Floating UI keeps it on its trigger, on the best side, inside the viewport */
+/** Dropdown panel rendered above all parent containers - FloatingUI keeps it on its trigger, on the best side, inside the viewport */
 export const PopoverComponent = ({
     open,
     onClose,
@@ -58,6 +60,7 @@ export const PopoverComponent = ({
     id,
     placement = "below",
     align = "center",
+    panelWidth,
 }: PopoverProps) => {
     const onCloseRef = useRef(onClose);
 
@@ -71,18 +74,22 @@ export const PopoverComponent = ({
             shift({ padding: viewportMargin }),
             size({
                 padding: viewportMargin,
-                apply: ({ availableHeight, elements }) => {
+                apply: ({ availableHeight, availableWidth, elements }) => {
                     elements.floating.style.maxHeight = `${availableHeight}px`;
+                    elements.floating.style.maxWidth = `${Math.max(0, availableWidth)}px`;
                 },
             }),
         ],
         whileElementsMounted: (reference, floating, update) =>
             autoUpdate(reference, floating, () => {
                 floating.style.maxHeight = "";
-                floating.style.minWidth = `${Math.max(
+                floating.style.maxWidth = "";
+                const availableWidth = Math.max(0, window.innerWidth - viewportMargin * 2);
+                const preferredMinWidth = Math.max(
                     minPanelWidth[align],
                     align === "center" ? 0 : reference.getBoundingClientRect().width
-                )}px`;
+                );
+                floating.style.minWidth = `${Math.min(availableWidth, preferredMinWidth)}px`;
                 update();
             }),
     });
@@ -94,7 +101,10 @@ export const PopoverComponent = ({
             role="dialog"
             aria-label={label}
             tabIndex={-1}
-            style={floatingStyles}
+            style={{
+                ...floatingStyles,
+                ...(panelWidth === undefined ? {} : { width: panelWidth }),
+            }}
             onKeyDown={handleArrowKeys}
         >
             {children}

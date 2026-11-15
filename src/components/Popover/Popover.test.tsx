@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { PopoverComponent } from "./Popover.component";
 
-const Harness = () => {
+const Harness = ({ panelWidth }: { panelWidth?: number } = {}) => {
     const [open, setOpen] = useState(false);
 
     return (
@@ -15,6 +15,7 @@ const Harness = () => {
                 open={open}
                 onClose={() => setOpen(false)}
                 label="Panel"
+                panelWidth={panelWidth}
                 trigger={
                     <button type="button" onClick={() => setOpen((current) => !current)}>
                         Toggle
@@ -53,6 +54,15 @@ describe("Components / Popover", () => {
 
         expect(pageElements.panel).toBeInTheDocument();
         expect(screen.getByRole("textbox", { name: "Inner search" })).toHaveFocus();
+    });
+
+    it("should apply preferred panel width", async () => {
+        const user = userEvent.setup();
+        render(<Harness panelWidth={320} />);
+
+        await user.click(pageElements.trigger);
+
+        expect(pageElements.panel).toHaveStyle({ width: "320px" });
     });
 
     it("should close on Escape and return focus to the trigger", async () => {

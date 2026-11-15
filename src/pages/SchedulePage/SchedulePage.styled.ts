@@ -5,12 +5,12 @@ import { scrollbar } from "../../styles/mixins";
 import { theme } from "../../styles/theme";
 
 export const SchedulePageShell = styled.div<{ $filtersOpen: boolean }>`
-    --schedule-sidebar-width: ${({ $filtersOpen }) => ($filtersOpen ? "320px" : "64px")};
+    --schedule-sidebar-width: ${({ $filtersOpen }) => ($filtersOpen ? "360px" : "80px")};
     --schedule-scrollbar-width: 0px;
 
     display: grid;
     grid-template-columns: ${({ $filtersOpen }) =>
-        $filtersOpen ? "320px minmax(0, 1fr)" : "64px minmax(0, 1fr)"};
+        $filtersOpen ? "360px minmax(0, 1fr)" : "80px minmax(0, 1fr)"};
     grid-template-areas: "aside content";
     flex: 1 1 auto;
     min-width: 0;
@@ -19,9 +19,9 @@ export const SchedulePageShell = styled.div<{ $filtersOpen: boolean }>`
     background: ${theme.surfaceBase};
 
     ${media.tablet} {
-        --schedule-sidebar-width: ${({ $filtersOpen }) => ($filtersOpen ? "220px" : "64px")};
+        --schedule-sidebar-width: ${({ $filtersOpen }) => ($filtersOpen ? "256px" : "80px")};
         grid-template-columns: ${({ $filtersOpen }) =>
-            $filtersOpen ? "220px minmax(0, 1fr)" : "64px minmax(0, 1fr)"};
+            $filtersOpen ? "256px minmax(0, 1fr)" : "80px minmax(0, 1fr)"};
     }
 
     ${media.mobile} {
