@@ -1,5 +1,11 @@
 import { css, styled } from "styled-components";
 
+import {
+    SegmentedButton,
+    SegmentedButtonIcon,
+    SegmentedGroup,
+} from "../SegmentedButtonGroup/SegmentedButtonGroup.styled";
+
 export const ViewControls = styled.div<{ $collapsed?: boolean }>`
     display: flex;
     flex: 0 0 auto;
@@ -13,10 +19,24 @@ export const ViewControls = styled.div<{ $collapsed?: boolean }>`
         $collapsed &&
         css`
             width: 100%;
-            align-items: stretch;
             gap: 8px;
             min-height: 0;
             margin: 16px 0;
-            padding: 0 4px;
+
+            ${SegmentedGroup} {
+                width: 42px;
+            }
+
+            ${SegmentedButton} {
+                height: 42px;
+                min-height: 42px;
+                padding: 0;
+                place-items: center;
+            }
+
+            ${SegmentedButton}:has(${SegmentedButtonIcon}) ${SegmentedButtonIcon} {
+                width: 24px;
+                height: 24px;
+            }
         `}
 `;

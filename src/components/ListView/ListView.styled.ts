@@ -1,13 +1,34 @@
 import { styled } from "styled-components";
 
+import { borderWidth } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { textStyle, typography } from "../../styles/typography";
+import { CardWrapper } from "../EventCard/EventCard.styled";
 
 export const ListViewPanel = styled.section`
     flex: 1 0 auto;
 `;
 
-export const EventList = styled.div``;
+export const DayMarker = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 0 8px;
+
+    &:not(:first-of-type) {
+        padding-top: 32px;
+    }
+`;
+
+export const EventList = styled.div`
+    ${DayMarker} + ${CardWrapper} {
+        border-top-width: ${borderWidth.thick};
+    }
+
+    ${CardWrapper}:has(+ ${DayMarker}) {
+        border-bottom-width: ${borderWidth.thick};
+    }
+`;
 
 export const CompactEventRows = styled.div`
     display: grid;
@@ -32,17 +53,6 @@ export const CompactEventItems = styled.div`
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
-`;
-
-export const DayMarker = styled.div`
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 16px 0 8px;
-
-    &:not(:first-of-type) {
-        padding-top: 32px;
-    }
 `;
 
 export const DayLabel = styled.h3`

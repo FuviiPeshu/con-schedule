@@ -25,10 +25,10 @@ export const CardWrapper = styled(Link)<{ $trackColor: string }>`
     text-decoration: none;
     ${transition({ properties: "background-color", easing: "out" })}
 
-    &:first-child {
+    &:first-of-type {
         border-top-width: ${borderWidth.thick};
     }
-    &:last-child {
+    &:last-of-type {
         border-bottom-width: ${borderWidth.thick};
     }
 

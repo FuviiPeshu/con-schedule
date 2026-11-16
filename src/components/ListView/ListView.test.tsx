@@ -103,6 +103,50 @@ describe("Components / ListView", () => {
         window.localStorage.clear();
     });
 
+    describe("consistent list style", () => {
+        it("should apply outer borders only to first and last event cards", () => {
+            const events = [
+                makeEvent(1, "First event", onDay(20, 10)),
+                makeEvent(2, "Middle event", onDay(20, 11)),
+                makeEvent(3, "Last event", onDay(20, 12)),
+            ];
+
+            renderList({ events });
+
+            const firstCard = screen.getByRole("link", { name: /First event/ });
+            const middleCard = screen.getByRole("link", { name: /Middle event/ });
+            const lastCard = screen.getByRole("link", { name: /Last event/ });
+
+            expect(getComputedStyle(firstCard).borderTopWidth).toBe("4px");
+            expect(getComputedStyle(firstCard).borderBottomWidth).toBe("2px");
+            expect(getComputedStyle(middleCard).borderTopWidth).toBe("2px");
+            expect(getComputedStyle(middleCard).borderBottomWidth).toBe("2px");
+            expect(getComputedStyle(lastCard).borderTopWidth).toBe("2px");
+            expect(getComputedStyle(lastCard).borderBottomWidth).toBe("4px");
+        });
+
+        it("should apply outer borders at every day boundary", () => {
+            const events = [
+                makeEvent(1, "Single event day", onDay(20, 10)),
+                makeEvent(2, "Next day first event", onDay(21, 10)),
+                makeEvent(3, "Next day last event", onDay(21, 11)),
+            ];
+
+            renderList({ events });
+
+            const singleEvent = screen.getByRole("link", { name: /Single event day/ });
+            const nextDayFirst = screen.getByRole("link", { name: /Next day first event/ });
+            const nextDayLast = screen.getByRole("link", { name: /Next day last event/ });
+
+            expect(getComputedStyle(singleEvent).borderTopWidth).toBe("4px");
+            expect(getComputedStyle(singleEvent).borderBottomWidth).toBe("4px");
+            expect(getComputedStyle(nextDayFirst).borderTopWidth).toBe("4px");
+            expect(getComputedStyle(nextDayFirst).borderBottomWidth).toBe("2px");
+            expect(getComputedStyle(nextDayLast).borderTopWidth).toBe("2px");
+            expect(getComputedStyle(nextDayLast).borderBottomWidth).toBe("4px");
+        });
+    });
+
     describe("pagination", () => {
         it("should page through events and return to the top on each change", async () => {
             const user = userEvent.setup();

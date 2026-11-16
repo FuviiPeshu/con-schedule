@@ -62,35 +62,37 @@ export const PaginationComponent = ({
                 </>
             )}
         </PaginationRange>
-        <PaginationControls>
-            <ButtonComponent
-                variant="secondary"
-                aria-label={`Previous page (${position})`}
-                disabled={currentPage === 1}
-                onClick={() => onPageChange(Math.max(1, currentPage - 1))}
-            >
-                <TfiAngleLeft aria-hidden="true" focusable="false" />
-            </ButtonComponent>
-            <PagePickerComponent
-                currentPage={currentPage}
-                totalPages={totalPages}
-                statusText={
-                    statusText ?? `Page ${padNumber(currentPage, totalPages)} / ${totalPages}`
-                }
-                statusMinWidth={statusMinWidth}
-                pageLabels={pageLabels}
-                position={position}
-                onPageChange={onPageChange}
-            />
-            <ButtonComponent
-                variant="secondary"
-                aria-label={`Next page (${position})`}
-                disabled={currentPage === totalPages}
-                onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
-            >
-                <TfiAngleRight aria-hidden="true" focusable="false" />
-            </ButtonComponent>
-        </PaginationControls>
+        {totalItems > 0 && (
+            <PaginationControls>
+                <ButtonComponent
+                    variant="secondary"
+                    aria-label={`Previous page (${position})`}
+                    disabled={currentPage === 1}
+                    onClick={() => onPageChange(Math.max(1, currentPage - 1))}
+                >
+                    <TfiAngleLeft aria-hidden="true" focusable="false" />
+                </ButtonComponent>
+                <PagePickerComponent
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    statusText={
+                        statusText ?? `Page ${padNumber(currentPage, totalPages)} / ${totalPages}`
+                    }
+                    statusMinWidth={statusMinWidth}
+                    pageLabels={pageLabels}
+                    position={position}
+                    onPageChange={onPageChange}
+                />
+                <ButtonComponent
+                    variant="secondary"
+                    aria-label={`Next page (${position})`}
+                    disabled={currentPage === totalPages}
+                    onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
+                >
+                    <TfiAngleRight aria-hidden="true" focusable="false" />
+                </ButtonComponent>
+            </PaginationControls>
+        )}
         <PageSizeControl>
             <PageSizeLabel>Page size:</PageSizeLabel>
             <SelectComponent
