@@ -61,17 +61,6 @@ export const SelectCaret = styled.span`
     }
 `;
 
-export const SelectInputForm = styled.form`
-    display: inline-flex;
-    align-items: center;
-
-    input {
-        border-top: none;
-        border-left: none;
-        border-right: none;
-    }
-`;
-
 export const SelectSummary = styled.span`
     display: flex;
     flex: 1 1 auto;

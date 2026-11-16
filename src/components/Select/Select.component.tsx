@@ -7,14 +7,7 @@ import { InputComponent } from "../Input";
 import { PopoverComponent } from "../Popover";
 import { PopoverEmpty, PopoverSelectedIcon } from "../Popover/Popover.styled";
 import type { PopoverPlacement } from "../Popover/Popover.styled";
-import {
-    SelectCaret,
-    SelectInputForm,
-    SelectItem,
-    SelectList,
-    SelectSummary,
-    SelectTrigger,
-} from "./Select.styled";
+import { SelectCaret, SelectItem, SelectList, SelectSummary, SelectTrigger } from "./Select.styled";
 
 export type SelectSize = "s" | "m";
 
@@ -100,8 +93,9 @@ export const SelectComponent = ({
             }
         >
             {searchable && (
-                <SelectInputForm onSubmit={(e) => e.preventDefault()}>
+                <form onSubmit={(e) => e.preventDefault()}>
                     <InputComponent
+                        className="fill-space"
                         type="search"
                         size="s"
                         aria-label={`Search ${ariaLabel.toLocaleLowerCase()}`}
@@ -110,7 +104,7 @@ export const SelectComponent = ({
                         value={query}
                         onChange={setQuery}
                     />
-                </SelectInputForm>
+                </form>
             )}
             <SelectList role="listbox" aria-label={ariaLabel}>
                 {visibleChoices.map((choice) => (

@@ -33,6 +33,10 @@ export const PopoverPanel = styled.div`
     &:focus {
         outline: 0;
     }
+
+    &:has(.fill-space) {
+        overflow: visible;
+    }
 `;
 
 export const popoverList = css`

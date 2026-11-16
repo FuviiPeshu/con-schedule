@@ -32,4 +32,23 @@ describe("Components / Input", () => {
 
         expect(onChange).toHaveBeenCalledWith("robot");
     });
+
+    it("should apply 'border' shadow to the input with the fill-space class", () => {
+        render(
+            <InputComponent
+                aria-label="Search"
+                className="fill-space"
+                value=""
+                onChange={vi.fn()}
+            />
+        );
+
+        expect(pageElements.input).toHaveClass("fill-space");
+        const restingShadow = getComputedStyle(pageElements.input).boxShadow;
+        expect(restingShadow).not.toBe("none");
+
+        pageElements.input.focus();
+
+        expect(getComputedStyle(pageElements.input).boxShadow).not.toBe(restingShadow);
+    });
 });

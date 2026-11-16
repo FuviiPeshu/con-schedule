@@ -6,7 +6,6 @@ import { InputComponent } from "../Input";
 import { PopoverComponent } from "../Popover";
 import { PopoverEmpty, PopoverSelectedIcon } from "../Popover/Popover.styled";
 import {
-    PagePickerForm,
     PagePickerItem,
     PagePickerList,
     PagePickerStatus,
@@ -118,8 +117,9 @@ export const PagePickerComponent = ({
                 </PagePickerTrigger>
             }
         >
-            <PagePickerForm onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit}>
                 <InputComponent
+                    className="fill-space"
                     id="page-search"
                     type="search"
                     size="s"
@@ -129,7 +129,7 @@ export const PagePickerComponent = ({
                     value={query}
                     onChange={setQuery}
                 />
-            </PagePickerForm>
+            </form>
             {matchingPages.length === 0 ? (
                 <PopoverEmpty>No matching pages.</PopoverEmpty>
             ) : (

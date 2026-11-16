@@ -9,7 +9,7 @@ import { PopoverComponent } from "../Popover";
 import { PopoverEmpty } from "../Popover/Popover.styled";
 import type { SelectOption, SelectSize } from "../Select/Select.component";
 import { SelectCaret, SelectSummary, SelectTrigger } from "../Select/Select.styled";
-import { MultiSelectFooter, MultiSelectInputForm, MultiSelectOptions } from "./MultiSelect.styled";
+import { MultiSelectFooter, MultiSelectOptions } from "./MultiSelect.styled";
 
 export interface MultiSelectProps {
     options: readonly SelectOption[];
@@ -83,8 +83,9 @@ export const MultiSelectComponent = ({
             }
         >
             {searchable && (
-                <MultiSelectInputForm onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit}>
                     <InputComponent
+                        className="fill-space"
                         type="search"
                         size="s"
                         aria-label={`Search ${ariaLabel.toLocaleLowerCase()}`}
@@ -93,7 +94,7 @@ export const MultiSelectComponent = ({
                         value={query}
                         onChange={setQuery}
                     />
-                </MultiSelectInputForm>
+                </form>
             )}
             <MultiSelectOptions role="group" aria-label={ariaLabel}>
                 {visibleOptions.map((option) => (

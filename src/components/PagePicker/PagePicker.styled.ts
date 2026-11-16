@@ -6,17 +6,6 @@ import { theme } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
 import { popoverItem, popoverList, popoverSelectedItem } from "../Popover/Popover.styled";
 
-export const PagePickerForm = styled.form`
-    display: inline-flex;
-    align-items: center;
-
-    input {
-        border-top: none;
-        border-left: none;
-        border-right: none;
-    }
-`;
-
 export const PagePickerStatus = styled.span<{ $minWidth?: number }>`
     width: ${({ $minWidth }) => ($minWidth ? `${$minWidth + 2}ch` : "auto")};
     padding: 0 8px;

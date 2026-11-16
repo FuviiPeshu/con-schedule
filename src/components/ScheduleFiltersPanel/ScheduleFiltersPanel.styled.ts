@@ -110,11 +110,6 @@ export const CollapsedFilterPanel = styled.div`
     flex-direction: column;
     padding-top: 8px;
     gap: 8px;
-
-    input[type="search"] {
-        border-left: none;
-        border-right: none;
-    }
 `;
 
 export const CollapseButton = styled(ButtonComponent)`

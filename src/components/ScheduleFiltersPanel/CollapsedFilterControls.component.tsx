@@ -145,6 +145,7 @@ export const CollapsedFilterControls = ({
                     />
                     {activeFilter === "search" ? (
                         <InputComponent
+                            className="fill-space"
                             type="search"
                             size="l"
                             aria-label="Search events"
@@ -155,6 +156,7 @@ export const CollapsedFilterControls = ({
                     ) : (
                         <>
                             <InputComponent
+                                className="fill-space"
                                 type="search"
                                 size="s"
                                 aria-label={`Search ${activeFilterLabel.toLocaleLowerCase()} options`}
