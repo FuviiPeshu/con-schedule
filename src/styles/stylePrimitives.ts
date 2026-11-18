@@ -9,7 +9,7 @@ export const borderWidth = {
 export type BorderWidth = keyof typeof borderWidth;
 
 export const duration = {
-    fast: "160ms",
+    fast: "150ms",
     base: "256ms",
     slow: "500ms",
     pulse: "2s",

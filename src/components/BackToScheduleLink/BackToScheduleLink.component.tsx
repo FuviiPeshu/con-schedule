@@ -1,8 +1,8 @@
 import { useLocation } from "react-router-dom";
 import { TfiBackLeft } from "react-icons/tfi";
 
-import { ButtonLinkComponent } from "../Button";
 import { getScheduleLinkProps } from "../../utils/navigation.utils";
+import { ButtonLinkComponent } from "../Button";
 import {
     BackArrow,
     BackButtonContent,
@@ -40,12 +40,7 @@ export const BackToScheduleLinkComponent = ({
     }
 
     return (
-        <ButtonLinkComponent
-            className={className}
-            {...linkProps}
-            variant="primary"
-            size="l"
-        >
+        <ButtonLinkComponent className={className} {...linkProps} variant="primary" size="l">
             <BackButtonContent>
                 <BackArrow $button aria-hidden="true">
                     <TfiBackLeft aria-hidden="true" focusable="false" />

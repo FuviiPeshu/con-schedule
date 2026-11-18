@@ -17,15 +17,19 @@ import {
     ScheduleView,
 } from "../../schedule.types";
 import { mediaQuery } from "../../styles/media";
-import { isScheduleReset } from "../../utils/navigation.utils";
+import { isScheduleReset, isScheduleScrollReset } from "../../utils/navigation.utils";
 import { getCalendarDays } from "../../utils/scheduleEvents.utils";
 import {
     emptyFilters,
     eventMatchesFilters,
     getFilterOptions,
 } from "../../utils/scheduleFilters.utils";
-import { resolveScheduleView } from "../../utils/scheduleView.utils";
-import { booleanOr, oneOf, readStoredValue, writeStoredValue } from "../../utils/storage.utils";
+import {
+    readStoredScheduleView,
+    resolveScheduleView,
+    scheduleViewStorageKey,
+} from "../../utils/scheduleView.utils";
+import { booleanOr, oneOf, writeStoredValue } from "../../utils/storage.utils";
 import {
     ErrorBanner,
     ScheduleBody,
@@ -35,7 +39,6 @@ import {
 } from "./SchedulePage.styled";
 
 const storageKeys = {
-    view: `${storagePrefix}:view`,
     filtersOpen: `${storagePrefix}:filters-open`,
     listScrollY: `${storagePrefix}:scroll-y:list`,
     calendarScrollY: `${storagePrefix}:scroll-y:calendar`,
@@ -43,7 +46,6 @@ const storageKeys = {
     calendarOrientation: `${storagePrefix}:calendar-orientation`,
 } as const;
 
-const parseScheduleView = oneOf(Object.values(ScheduleView), ScheduleView.List);
 const parseListDisplayMode = oneOf(Object.values(ListDisplayMode), ListDisplayMode.Full);
 const parseCalendarOrientation = oneOf(
     Object.values(CalendarOrientation),
@@ -54,9 +56,7 @@ const noEvents: EventSlot[] = []; // stable reference so memos keyed on the even
 
 export const SchedulePage = () => {
     const [verticalScrollbarWidth, setVerticalScrollbarWidth] = useState(0);
-    const [scheduleView, setScheduleView] = useState<ScheduleView>(() =>
-        parseScheduleView(readStoredValue<unknown>(storageKeys.view, undefined))
-    );
+    const [scheduleView, setScheduleView] = useState<ScheduleView>(readStoredScheduleView);
     const [filtersOpen, setFiltersOpen] = usePersistedState(
         storageKeys.filtersOpen,
         booleanOr(true)
@@ -93,6 +93,7 @@ export const SchedulePage = () => {
     const debouncedSearch = useDebouncedValue(filters.search, inputDebounceMs);
     const searchForFiltering = filters.search ? debouncedSearch : "";
     const resetSchedule = isScheduleReset(location.state);
+    const resetScheduleScroll = isScheduleScrollReset(location.state);
     const activeScheduleView = resolveScheduleView({
         searchParams,
         reset: resetSchedule,
@@ -144,7 +145,7 @@ export const SchedulePage = () => {
     }, [activeScheduleView, appliedFilters, events.length, filteredEvents.length]);
 
     useEffect(() => {
-        writeStoredValue(storageKeys.view, activeScheduleView);
+        writeStoredValue(scheduleViewStorageKey, activeScheduleView);
     }, [activeScheduleView]);
 
     useEffect(() => {
@@ -168,7 +169,7 @@ export const SchedulePage = () => {
     const handleScheduleScroll = useScheduleScroll({
         contentRef: scheduleContentRef,
         storageKey: scrollStorageKey,
-        reset: resetSchedule,
+        reset: resetScheduleScroll,
         restoreKey: events.length,
     });
 

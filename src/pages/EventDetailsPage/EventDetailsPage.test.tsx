@@ -180,6 +180,44 @@ describe("Pages / EventDetailsPage", () => {
             expect(image).toHaveStyle({ width: "50%" });
         });
 
+        it("should link tags, speakers and location to the list filtered by only that value", () => {
+            renderEvent({ path: "/event/621?room=Fursuit+Lounge&tag=Music&page=3" });
+
+            expect(screen.getByRole("link", { name: "Information" })).toHaveAttribute(
+                "href",
+                "/?tag=Information&page=1"
+            );
+            expect(screen.getByRole("link", { name: "Conops" })).toHaveAttribute(
+                "href",
+                "/?speaker=SPEAK1&page=1"
+            );
+            expect(screen.getByRole("link", { name: "Auditorium" })).toHaveAttribute(
+                "href",
+                "/?room=Auditorium&page=1"
+            );
+        });
+
+        it("should link values to the calendar view if event was opened from it", () => {
+            renderEvent({ path: "/event/621?tag=Music&date=2026-08-21" });
+
+            expect(screen.getByRole("link", { name: "Information" })).toHaveAttribute(
+                "href",
+                "/?tag=Information&date=2026-08-20"
+            );
+        });
+
+        it("should keep the stored view when the details URL names none", () => {
+            window.localStorage.setItem("con-schedule:EF30:view", JSON.stringify("calendar"));
+            renderEvent();
+
+            expect(screen.getByRole("link", { name: "Auditorium" })).toHaveAttribute(
+                "href",
+                "/?room=Auditorium&date=2026-08-20"
+            );
+
+            window.localStorage.clear();
+        });
+
         it("should not produce invalid DOM nesting from sanitized HTML content", () => {
             const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
 

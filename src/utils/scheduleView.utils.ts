@@ -1,4 +1,14 @@
+import { storagePrefix } from "../configuration";
 import { ScheduleView } from "../schedule.types";
+import { oneOf, readStoredValue } from "./storage.utils";
+
+export const scheduleViewStorageKey = `${storagePrefix}:view`;
+
+const parseScheduleView = oneOf(Object.values(ScheduleView), ScheduleView.List);
+
+/** Reads the last view the user picked, defaulting to the list */
+export const readStoredScheduleView = (): ScheduleView =>
+    parseScheduleView(readStoredValue<unknown>(scheduleViewStorageKey, undefined));
 
 interface ResolveScheduleViewParams {
     searchParams: URLSearchParams;

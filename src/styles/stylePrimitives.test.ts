@@ -14,6 +14,6 @@ describe("Styles / Style Primitives", () => {
                 duration: "fast",
                 easing: "out",
             })
-        ).toBe("transition: background-color 160ms ease-out, border-color 160ms ease-out;");
+        ).toBe("transition: background-color 150ms ease-out, border-color 150ms ease-out;");
     });
 });

@@ -1,4 +1,4 @@
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, MemoryRouter } from "react-router-dom";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -211,6 +211,37 @@ describe("Pages / SchedulePage", () => {
                 "aria-selected",
                 "true"
             );
+        });
+    });
+
+    it("should keep the URL-selected view while resetting only its scroll position", async () => {
+        window.localStorage.setItem("con-schedule:EF30:view", JSON.stringify("list"));
+        window.localStorage.setItem("con-schedule:EF30:scroll-y:calendar", "240");
+
+        render(
+            <MemoryRouter
+                initialEntries={[
+                    {
+                        pathname: "/",
+                        search: "?tag=Information&date=2026-08-20",
+                        state: { resetScheduleScroll: true },
+                    },
+                ]}
+            >
+                <SchedulePage />
+            </MemoryRouter>
+        );
+
+        await waitFor(() => {
+            expect(screen.getByRole("button", { name: "Calendar view" })).toHaveAttribute(
+                "aria-pressed",
+                "true"
+            );
+            expect(screen.getByRole("tab", { name: /Thursday,\s+Aug\s+20/ })).toHaveAttribute(
+                "aria-selected",
+                "true"
+            );
+            expect(window.localStorage.getItem("con-schedule:EF30:scroll-y:calendar")).toBe("0");
         });
     });
 

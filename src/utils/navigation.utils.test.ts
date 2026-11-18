@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { ScheduleView } from "../schedule.types";
 import {
     getEventLinkProps,
+    getScheduleFilterLinkProps,
     getScheduleLinkProps,
     isOpenedFromSchedule,
     isScheduleReset,
+    isScheduleScrollReset,
 } from "./navigation.utils";
 
 describe("Utils / Navigation", () => {
@@ -18,6 +21,10 @@ describe("Utils / Navigation", () => {
         expect(isScheduleReset({ resetSchedule: true })).toBe(true);
         expect(isScheduleReset({ fromSchedule: true })).toBe(false);
         expect(isScheduleReset(undefined)).toBe(false);
+
+        expect(isScheduleScrollReset({ resetSchedule: true })).toBe(true);
+        expect(isScheduleScrollReset({ resetScheduleScroll: true })).toBe(true);
+        expect(isScheduleScrollReset({ fromSchedule: true })).toBe(false);
     });
 
     it("should build event links that carry the schedule query and origin", () => {
@@ -40,6 +47,34 @@ describe("Utils / Navigation", () => {
         expect(getScheduleLinkProps(null, "?ignored=1", "?page=1")).toEqual({
             to: { pathname: "/", search: "?page=1" },
             state: { resetSchedule: true },
+        });
+    });
+
+    it("should open list at its first page with only the chosen filter", () => {
+        expect(
+            getScheduleFilterLinkProps({
+                view: ScheduleView.List,
+                filter: "tag",
+                value: "Fur Suit & Art",
+                dayKey: "2026-08-20",
+            })
+        ).toEqual({
+            to: { pathname: "/", search: "?tag=Fur+Suit+%26+Art&page=1" },
+            state: { resetScheduleScroll: true },
+        });
+    });
+
+    it("should open calendar on the event day with only the chosen filter", () => {
+        expect(
+            getScheduleFilterLinkProps({
+                view: ScheduleView.Calendar,
+                filter: "room",
+                value: "Hall H",
+                dayKey: "2026-08-20",
+            })
+        ).toEqual({
+            to: { pathname: "/", search: "?room=Hall+H&date=2026-08-20" },
+            state: { resetScheduleScroll: true },
         });
     });
 });

@@ -1,9 +1,10 @@
+import { Link } from "react-router-dom";
 import { css, styled } from "styled-components";
 
 import { ButtonLinkComponent } from "../../components/Button";
 import { EventState } from "../../schedule.types";
 import { media } from "../../styles/media";
-import { borderWidth, textBlockMaxWidth } from "../../styles/stylePrimitives";
+import { borderWidth, textBlockMaxWidth, transition } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { fontSize, textStyle, typography } from "../../styles/typography";
 
@@ -192,47 +193,45 @@ export const DetailsHeaderTopPanel = styled.div`
 `;
 
 export const DetailsHeaderTab = styled(ButtonLinkComponent)`
-    && {
-        position: relative;
-        z-index: 1;
-        isolation: isolate;
-        display: flex;
-        gap: 8px;
-        min-height: ${TAB_HEIGHT}px;
-        padding: 0 ${TAB_CONTENT_INSET}px 0 16px;
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+    display: flex;
+    gap: 8px;
+    min-height: ${TAB_HEIGHT}px;
+    padding: 0 ${TAB_CONTENT_INSET}px 0 16px;
+    background: ${theme.primaryAction};
+    clip-path: polygon(0 0, calc(100% - ${TAB_BEVEL}px) 0, 100% 100%, 0 100%);
+    pointer-events: auto;
+
+    /* clip-path cuts the border, so the rim is the outer background and ::before is the fill */
+    &::before {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
         background: ${theme.primaryAction};
         clip-path: polygon(0 0, calc(100% - ${TAB_BEVEL}px) 0, 100% 100%, 0 100%);
-        pointer-events: auto;
+        content: "";
+    }
 
-        /* clip-path cuts the border, so the rim is the outer background and ::before is the fill */
+    &:focus-visible,
+    &:not(:disabled):hover {
+        background: ${theme.primaryAction};
+    }
+
+    &:focus-visible::before,
+    &:not(:disabled):hover::before {
+        background: ${theme.surfaceDark};
+    }
+
+    ${media.tablet} {
+        min-height: ${TAB_HEIGHT_COMPACT}px;
+        padding: 0 ${TAB_CONTENT_INSET_COMPACT}px 0 12px;
+        clip-path: polygon(0 0, calc(100% - ${TAB_BEVEL_COMPACT}px) 0, 100% 100%, 0 100%);
+        ${textStyle({ size: "s", weight: "bold", spacing: "l", lineHeight: "none", uppercase: true })}
+
         &::before {
-            position: absolute;
-            z-index: -1;
-            inset: 0;
-            background: ${theme.primaryAction};
-            clip-path: polygon(0 0, calc(100% - ${TAB_BEVEL}px) 0, 100% 100%, 0 100%);
-            content: "";
-        }
-
-        &:focus-visible,
-        &:not(:disabled):hover {
-            background: ${theme.primaryAction};
-        }
-
-        &:focus-visible::before,
-        &:not(:disabled):hover::before {
-            background: ${theme.surfaceDark};
-        }
-
-        ${media.tablet} {
-            min-height: ${TAB_HEIGHT_COMPACT}px;
-            padding: 0 ${TAB_CONTENT_INSET_COMPACT}px 0 12px;
             clip-path: polygon(0 0, calc(100% - ${TAB_BEVEL_COMPACT}px) 0, 100% 100%, 0 100%);
-            ${textStyle({ size: "s", weight: "bold", spacing: "l", lineHeight: "none", uppercase: true })}
-
-            &::before {
-                clip-path: polygon(0 0, calc(100% - ${TAB_BEVEL_COMPACT}px) 0, 100% 100%, 0 100%);
-            }
         }
     }
 `;
@@ -484,10 +483,32 @@ export const SpeakerList = styled.ul`
 
 export const Tag = styled.li`
     width: fit-content;
+`;
+
+export const FilterLink = styled(Link)`
+    display: inline-flex;
+    width: fit-content;
+    color: ${theme.text};
+    text-decoration: none;
+    ${textStyle({ size: "base", weight: "medium", spacing: "s" })}
+    ${transition({ properties: ["border-color", "color"], duration: "fast" })}
+
+    &:hover,
+    &:focus-visible {
+        color: ${theme.primaryAction};
+    }
+`;
+
+export const TagLink = styled(FilterLink)`
     padding: 6px 8px;
-    border: ${borderWidth.thin} solid ${theme.primaryAccent};
+    border: ${borderWidth.base} solid ${theme.primaryAccent};
     color: ${theme.primaryAccent};
     ${textStyle({ size: "m", spacing: "l" })}
+
+    &:hover,
+    &:focus-visible {
+        border-color: ${theme.primaryAction};
+    }
 `;
 
 export const TrackMark = styled.span<{ $trackColor: string }>`

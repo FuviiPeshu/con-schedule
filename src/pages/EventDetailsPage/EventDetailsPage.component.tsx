@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { TfiBackLeft } from "react-icons/tfi";
 
@@ -12,7 +12,9 @@ import {
     formatEventTime,
     getEventState,
 } from "../../utils/dateTime.utils";
-import { getScheduleLinkProps } from "../../utils/navigation.utils";
+import { getScheduleFilterLinkProps, getScheduleLinkProps } from "../../utils/navigation.utils";
+import { getEventDayKey } from "../../utils/scheduleFilters.utils";
+import { readStoredScheduleView, resolveScheduleView } from "../../utils/scheduleView.utils";
 import { renderEventHtml } from "../../utils/text.utils";
 import {
     DetailsBodySection,
@@ -31,6 +33,7 @@ import {
     EventImage,
     EventImageFrame,
     EventRecordLabel,
+    FilterLink,
     InfoBlock,
     InfoBlockGrid,
     InfoLabel,
@@ -41,6 +44,7 @@ import {
     SpeakerList,
     StatusPill,
     Tag,
+    TagLink,
     TrackMark,
 } from "./EventDetailsPage.styled";
 
@@ -56,6 +60,15 @@ export const EventDetailsPage = () => {
     const { eventId } = useParams<{ eventId: string }>();
     const location = useLocation();
     const scheduleLinkProps = getScheduleLinkProps(location.state, location.search, "?page=1");
+    const scheduleView = useMemo(
+        () =>
+            resolveScheduleView({
+                searchParams: new URLSearchParams(location.search),
+                reset: false,
+                storedView: readStoredScheduleView(),
+            }),
+        [location.search]
+    );
     const { data, isLoading } = useSchedule();
 
     const event = data?.events.find((candidate) => String(candidate.id) === eventId);
@@ -63,6 +76,14 @@ export const EventDetailsPage = () => {
     const portraitImage =
         imageUrl !== "" && imageOrientation?.image === imageUrl && imageOrientation.portrait;
     const eventState = event ? getEventState(event.start, event.end) : EventState.Unknown;
+
+    const getFilterLinkProps = (filter: "room" | "tag" | "speaker", value: string) =>
+        getScheduleFilterLinkProps({
+            view: scheduleView,
+            filter,
+            value,
+            dayKey: event ? getEventDayKey(event) : "",
+        });
 
     const handleImageLoad = (loadEvent: React.SyntheticEvent<HTMLImageElement, Event>) => {
         const { naturalWidth, naturalHeight } = loadEvent.currentTarget;
@@ -169,7 +190,11 @@ export const EventDetailsPage = () => {
                         </InfoBlock>
                         <InfoBlock>
                             <InfoLabel>Location</InfoLabel>
-                            <InfoValue>{event.room.name}</InfoValue>
+                            <InfoValue>
+                                <FilterLink {...getFilterLinkProps("room", event.room.name)}>
+                                    {event.room.name}
+                                </FilterLink>
+                            </InfoValue>
                         </InfoBlock>
                     </InfoBlockGrid>
 
@@ -186,7 +211,13 @@ export const EventDetailsPage = () => {
                                     <InfoLabel>Speakers</InfoLabel>
                                     <SpeakerList>
                                         {event.speakers.map((speaker) => (
-                                            <li key={speaker.code}>{speaker.name}</li>
+                                            <li key={speaker.code}>
+                                                <FilterLink
+                                                    {...getFilterLinkProps("speaker", speaker.code)}
+                                                >
+                                                    {speaker.name}
+                                                </FilterLink>
+                                            </li>
                                         ))}
                                     </SpeakerList>
                                 </MetaPanel>
@@ -203,7 +234,11 @@ export const EventDetailsPage = () => {
                                 {event.tags.length > 0 ? (
                                     <MetaList>
                                         {event.tags.map((tag) => (
-                                            <Tag key={tag.id}>{tag.tag}</Tag>
+                                            <Tag key={tag.id}>
+                                                <TagLink {...getFilterLinkProps("tag", tag.tag)}>
+                                                    {tag.tag}
+                                                </TagLink>
+                                            </Tag>
                                         ))}
                                     </MetaList>
                                 ) : (

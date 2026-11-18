@@ -31,9 +31,15 @@ describe("Utils / resolveScheduleView", () => {
         );
     });
 
-    it("should always open the list on reset", () => {
-        expect(
-            resolve("?date=2026-08-21", { reset: true, storedView: ScheduleView.Calendar })
-        ).toBe(ScheduleView.List);
+    it("should let reset take priority over a URL-selected view", () => {
+        expect(resolve("", { reset: true, storedView: ScheduleView.Calendar })).toBe(
+            ScheduleView.List
+        );
+        expect(resolve("?date=2026-08-21", { reset: true, storedView: ScheduleView.List })).toBe(
+            ScheduleView.List
+        );
+        expect(resolve("?page=1", { reset: true, storedView: ScheduleView.Calendar })).toBe(
+            ScheduleView.List
+        );
     });
 });
