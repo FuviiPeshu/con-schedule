@@ -35,8 +35,9 @@ const primaryStyles = css<StyledButtonProps>`
             uppercase: true,
         })}
 
+    &:focus-visible,
     &:not(:disabled):hover {
-        background: ${theme.surfaceHover};
+        background: ${theme.black}AA;
         color: ${theme.primaryAction};
     }
 `;
@@ -52,7 +53,7 @@ const secondaryStyles = css<StyledButtonProps>`
 
     &:focus-visible,
     &:not(:disabled):hover {
-        background: ${theme.surfaceHover};
+        background: ${theme.surfaceHover}AA;
         border-color: ${theme.primaryAction};
         color: ${theme.primaryAction};
     }
@@ -79,6 +80,7 @@ export const StyledButton = styled.button<StyledButtonProps>`
     border: ${borderWidth.base} solid transparent;
     cursor: pointer;
     text-align: center;
+    text-decoration: none;
     ${textStyle({ weight: "bold" })}
 
     &:disabled {

@@ -33,7 +33,7 @@ export const CardWrapper = styled(Link)<{ $trackColor: string }>`
     }
 
     &:hover {
-        background: ${theme.surfaceHover};
+        background: ${theme.surfaceHover}80;
     }
 
     &::before {

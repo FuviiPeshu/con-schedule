@@ -41,7 +41,7 @@ export const SegmentedButton = styled.button<{
     padding: 8px 10px;
     border: 0;
     border-right: ${borderWidth.thin} solid ${theme.primaryDeep};
-    background: ${({ $active }) => ($active ? theme.primaryDeep : theme.surfaceBase)};
+    background: ${({ $active }) => ($active ? theme.primaryDeep : theme.surfaceRaised)};
     color: ${({ $active }) => ($active ? theme.text : theme.textSubtle)};
     cursor: pointer;
     ${typography.boldUppercaseLabel}

@@ -13,10 +13,10 @@ export const themeBase = {
     primaryAction: "#ffd700",
     primaryAccent: "#7faca9",
 
-    surfaceBase: "#262c2c",
+    surfaceBase: "#181B1B",
     surfaceRaised: "#262c2c",
     surfaceDark: "#000000",
-    surfaceHover: "#404f4f40",
+    surfaceHover: "#424f4f",
 
     text: "#e5eeed",
     textAccent: "#D4DBDA",

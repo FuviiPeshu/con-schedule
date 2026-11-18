@@ -1,1 +1,1 @@
-export { ButtonComponent } from "./Button.component";
+export { ButtonComponent, ButtonLinkComponent } from "./Button.component";

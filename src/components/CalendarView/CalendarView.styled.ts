@@ -188,7 +188,7 @@ export const CalendarGridLane = styled.div<{
     left: ${({ $left }) => `${$left}px`};
     width: ${({ $width }) => `${$width}px`};
     height: ${({ $height }) => `${$height}px`};
-    background: ${theme.surfaceHover};
+    background: ${theme.surfaceBase};
 `;
 
 export const CalendarGridRoomLabelColumn = styled.div<{ $height: number }>`
@@ -238,7 +238,7 @@ export const CalendarOrientationButton = styled(ButtonComponent)`
 
     &:not(:disabled):hover,
     &:focus-visible {
-        background: ${theme.surfaceHover};
+        background: ${theme.surfaceHover}80;
         color: ${theme.primaryAction};
     }
 `;
@@ -325,7 +325,7 @@ export const CalendarEvent = styled(Link).attrs<CalendarEventLayoutProps>(
     position: absolute;
     overflow: auto;
     padding: 4px 8px;
-    background: ${theme.surfaceBase}EE;
+    background: ${theme.surfaceRaised}EE;
     color: ${theme.text};
     text-decoration: none;
     ${transition({ properties: ["background-color", "border-color"], duration: "fast" })}

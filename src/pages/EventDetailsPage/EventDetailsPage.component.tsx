@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
+import { TfiBackLeft } from "react-icons/tfi";
 
 import { BackToScheduleLinkComponent } from "../../components/BackToScheduleLink";
 import { ModalComponent } from "../../components/Modal";
@@ -11,11 +12,16 @@ import {
     formatEventTime,
     getEventState,
 } from "../../utils/dateTime.utils";
+import { getScheduleLinkProps } from "../../utils/navigation.utils";
 import { renderEventHtml } from "../../utils/text.utils";
 import {
     DetailsBodySection,
     DetailsHeader,
-    DetailsHeaderDetails,
+    DetailsHeaderBar,
+    DetailsHeaderContent,
+    DetailsHeaderTab,
+    DetailsHeaderTabIcon,
+    DetailsHeaderTopPanel,
     DetailsLayout,
     DetailsRail,
     DetailsTitle,
@@ -24,6 +30,7 @@ import {
     EventFullscreenImage,
     EventImage,
     EventImageFrame,
+    EventRecordLabel,
     InfoBlock,
     InfoBlockGrid,
     InfoLabel,
@@ -43,10 +50,13 @@ interface ImageOrientationState {
 }
 
 export const EventDetailsPage = () => {
-    const { eventId } = useParams<{ eventId: string }>();
-    const { data, isLoading } = useSchedule();
     const [imageOpen, setImageOpen] = useState(false);
     const [imageOrientation, setImageOrientation] = useState<ImageOrientationState | null>(null);
+
+    const { eventId } = useParams<{ eventId: string }>();
+    const location = useLocation();
+    const scheduleLinkProps = getScheduleLinkProps(location.state, location.search, "?page=1");
+    const { data, isLoading } = useSchedule();
 
     const event = data?.events.find((candidate) => String(candidate.id) === eventId);
     const imageUrl = event?.image ?? "";
@@ -66,13 +76,12 @@ export const EventDetailsPage = () => {
     };
 
     return isLoading ? (
-        <Panel>Loading event data...</Panel>
+        <Panel $loading>Loading event data...</Panel>
     ) : (
         <Panel>
-            <BackToScheduleLinkComponent fallbackSearch="?page=1" />
             {event ? (
                 <DetailsWrapper>
-                    <DetailsHeader $trackColor={event.track.color} $hasImage={Boolean(imageUrl)}>
+                    <DetailsHeader>
                         {imageUrl && (
                             <EventImageFrame
                                 type="button"
@@ -90,16 +99,29 @@ export const EventDetailsPage = () => {
                                 />
                             </EventImageFrame>
                         )}
-                        <DetailsHeaderDetails>
-                            <span>Event record / {event.code}</span>
-                            <StatusPill $state={eventState}>
-                                {eventState === EventState.Live ? "Live now" : eventState}
-                            </StatusPill>
-                        </DetailsHeaderDetails>
-                        <DetailsTitle>{event.title}</DetailsTitle>
-                        <EventAbstract>
-                            {renderEventHtml(event.abstract || "No event abstract available.")}
-                        </EventAbstract>
+                        <DetailsHeaderTopPanel>
+                            <DetailsHeaderTab {...scheduleLinkProps} variant="primary" size="l">
+                                <DetailsHeaderTabIcon aria-hidden="true">
+                                    <TfiBackLeft aria-hidden="true" focusable="false" />
+                                </DetailsHeaderTabIcon>
+                                Back to schedule
+                            </DetailsHeaderTab>
+                            <DetailsHeaderBar>
+                                <EventRecordLabel>{event.code}</EventRecordLabel>
+                                <StatusPill $state={eventState}>
+                                    {eventState === EventState.Live ? "Live now" : eventState}
+                                </StatusPill>
+                            </DetailsHeaderBar>
+                        </DetailsHeaderTopPanel>
+                        <DetailsHeaderContent
+                            $trackColor={event.track.color}
+                            $hasImage={Boolean(imageUrl)}
+                        >
+                            <DetailsTitle>{event.title}</DetailsTitle>
+                            <EventAbstract>
+                                {renderEventHtml(event.abstract || "No event abstract available.")}
+                            </EventAbstract>
+                        </DetailsHeaderContent>
                     </DetailsHeader>
                     {imageUrl && (
                         <ModalComponent
@@ -196,10 +218,13 @@ export const EventDetailsPage = () => {
                     </DetailsLayout>
                 </DetailsWrapper>
             ) : (
-                <DetailsBodySection>
-                    <InfoLabel>Record unavailable</InfoLabel>
-                    <p>Event not found...</p>
-                </DetailsBodySection>
+                <>
+                    <DetailsBodySection>
+                        <InfoLabel>Record unavailable</InfoLabel>
+                        <p>Event not found...</p>
+                    </DetailsBodySection>
+                    <BackToScheduleLinkComponent fallbackSearch="?page=1" variant="simple" />
+                </>
             )}
         </Panel>
     );

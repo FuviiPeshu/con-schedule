@@ -45,6 +45,13 @@ describe("Pages / EventDetailsPage", () => {
                 </Routes>
             </MemoryRouter>
         );
+        const backLink = screen.getByRole("link", { name: "Back to schedule" });
+        const eventRecord = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.code);
+        const metadataRow = backLink.parentElement;
+        const eventHeader = screen
+            .getByRole("heading", { name: EXAMPLE_EVENT_MOCK_DATA.title })
+            .closest("header");
+        const panel = screen.getByRole("article");
 
         expect(
             screen.getByRole("heading", { name: EXAMPLE_EVENT_MOCK_DATA.title })
@@ -52,7 +59,13 @@ describe("Pages / EventDetailsPage", () => {
         expect(screen.getByText(EXAMPLE_EVENT_MOCK_DATA.room.name)).toBeInTheDocument();
         expect(screen.getByText(EXAMPLE_EVENT_MOCK_DATA.track.name)).toBeInTheDocument();
         expect(screen.getByText(EXAMPLE_EVENT_MOCK_DATA.tags[0].tag)).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: /Back to schedule/i })).toBeInTheDocument();
+        expect(metadataRow).toContainElement(eventRecord);
+        expect(eventHeader).toContainElement(metadataRow);
+        expect(backLink.compareDocumentPosition(eventRecord)).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING
+        );
+        expect(getComputedStyle(panel).paddingTop).toBe("64px");
+        expect(getComputedStyle(metadataRow!).marginTop).toBe("0px");
     });
 
     describe("rendering edge cases", () => {
@@ -87,6 +100,18 @@ describe("Pages / EventDetailsPage", () => {
                 </MemoryRouter>
             );
         };
+
+        it("should keep schedule link interactive over an event image", () => {
+            renderEvent({ eventPatch: { image: "https://example.test/event.webp" } });
+
+            expect(screen.getByRole("link", { name: "Back to schedule" })).toHaveStyle({
+                pointerEvents: "auto",
+            });
+            expect(
+                getComputedStyle(screen.getByRole("heading", { name: "Opening Ceremony" }))
+                    .pointerEvents
+            ).toBe("auto");
+        });
 
         it("should open an event image in a full-screen dialog", async () => {
             const user = userEvent.setup();
@@ -152,7 +177,7 @@ describe("Pages / EventDetailsPage", () => {
             Object.defineProperty(image, "naturalHeight", { configurable: true, value: 500 });
             fireEvent.load(image);
 
-            expect(imageButton).toHaveStyle({ width: "50%", minWidth: "50%" });
+            expect(image).toHaveStyle({ width: "50%" });
         });
 
         it("should not produce invalid DOM nesting from sanitized HTML content", () => {
@@ -189,7 +214,7 @@ describe("Pages / EventDetailsPage", () => {
 
             expect(screen.getByText("Record unavailable")).toBeInTheDocument();
             expect(screen.getByText("Event not found...")).toBeInTheDocument();
-            expect(screen.getByRole("link", { name: /Back to schedule/i })).toBeInTheDocument();
+            expect(screen.getByRole("link", { name: "Go to schedule" })).toBeInTheDocument();
         });
     });
 });

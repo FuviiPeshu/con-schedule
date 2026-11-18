@@ -5,14 +5,17 @@ import { describe, expect, it } from "vitest";
 import { NotFoundPage } from "./NotFoundPage.component";
 
 describe("Pages / NotFoundPage", () => {
-    it("should render heading and a link back to the schedule", () => {
+    it("should have not-found heading and 'Go to schedule' link below it", () => {
         render(
             <BrowserRouter>
                 <NotFoundPage />
             </BrowserRouter>
         );
 
-        expect(screen.getByRole("heading", { name: "Page not found" })).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Back to schedule" })).toHaveAttribute("href", "/");
+        const heading = screen.getByRole("heading", { name: "Page not found" });
+        const link = screen.getByRole("link", { name: "Go to schedule" });
+
+        expect(heading.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+        expect(link).toHaveAttribute("href", "/");
     });
 });

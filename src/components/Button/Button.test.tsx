@@ -1,11 +1,15 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
-import { ButtonComponent } from "./Button.component";
+import { ButtonComponent, ButtonLinkComponent } from "./Button.component";
 
 const pageElements = {
     get button() {
         return screen.getByRole("button", { name: "Clear" });
+    },
+    get link() {
+        return screen.getByRole("link", { name: "Back to schedule" });
     },
 };
 
@@ -59,5 +63,18 @@ describe("Components / Button", () => {
         const button = screen.getByRole("button", { name: "Calendar orientation" });
         expect(button).toHaveStyle({ width: "100%", height: "100%", padding: "0" });
         expect(button).toHaveStyle({ borderColor: "rgb(0, 80, 74)" });
+    });
+
+    it("should render button styling on a router link", () => {
+        render(
+            <MemoryRouter>
+                <ButtonLinkComponent to="/schedule" variant="primary" size="l">
+                    Back to schedule
+                </ButtonLinkComponent>
+            </MemoryRouter>
+        );
+
+        expect(pageElements.link).toHaveAttribute("href", "/schedule");
+        expect(pageElements.link).toHaveStyle({ textDecoration: "none" });
     });
 });
