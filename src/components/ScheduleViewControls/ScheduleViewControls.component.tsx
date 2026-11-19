@@ -6,8 +6,8 @@ import { SegmentedButtonGroupComponent } from "../SegmentedButtonGroup";
 import { ViewControls } from "./ScheduleViewControls.styled";
 
 const viewOptions = [
-    { value: ScheduleView.List, label: "List view", icon: <TfiViewListAlt /> },
-    { value: ScheduleView.Calendar, label: "Calendar view", icon: <TfiCalendar /> },
+    { value: ScheduleView.List, content: "List view", icon: <TfiViewListAlt /> },
+    { value: ScheduleView.Calendar, content: "Calendar view", icon: <TfiCalendar /> },
 ] as const;
 
 interface ScheduleViewControlsProps {

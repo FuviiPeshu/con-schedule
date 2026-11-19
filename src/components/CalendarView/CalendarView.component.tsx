@@ -27,10 +27,11 @@ import {
     getCalendarTimeLabel,
     getPositionedEvents,
 } from "../../utils/scheduleEvents.utils";
-import { CalendarDayTabsComponent } from "./CalendarDayTabs.component";
 import { CalendarHiddenRoomsComponent } from "./CalendarHiddenRooms.component";
 import {
     CalendarCanvas,
+    CalendarDayLabel,
+    CalendarDayTabs,
     CalendarEmpty,
     CalendarEvent,
     CalendarEventMeta,
@@ -230,11 +231,22 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
 
     return (
         <CalendarViewWrapper>
-            <CalendarDayTabsComponent
-                days={calendarDays}
-                activeDay={activeDay}
-                disabledDays={disabledCalendarDays}
-                onSelectDay={setSelectedDay}
+            <CalendarDayTabs
+                value={activeDay}
+                onChange={setSelectedDay}
+                options={calendarDays.map((day) => ({
+                    value: day.value,
+                    disabled: disabledCalendarDays.has(day.value),
+                    "aria-label": `${day.label} (${day.eventsCount} events)`,
+                    content: (
+                        <>
+                            <CalendarDayLabel>{day.label}</CalendarDayLabel>
+                            <span>{day.eventsCount} events</span>
+                        </>
+                    ),
+                }))}
+                aria-label="Schedule days"
+                fill
             />
             <CalendarHiddenRoomsComponent
                 rooms={hiddenRoomDetails}

@@ -7,11 +7,7 @@ import { theme } from "../../styles/theme";
 import { fontSize, textStyle, typography } from "../../styles/typography";
 import { gridHalfCellHeight } from "../../utils/calendarLayout.utils";
 import { ButtonComponent } from "../Button";
-
-interface ButtonStateProps {
-    $active: boolean;
-    $disabled: boolean;
-}
+import { SegmentedButtonGroupComponent } from "../SegmentedButtonGroup";
 
 interface CalendarEventLayoutProps {
     $trackColor: string;
@@ -30,35 +26,8 @@ export const CalendarViewWrapper = styled.section`
     background: ${theme.surfaceDark};
 `;
 
-export const CalendarDaySelector = styled.div`
-    display: flex;
-    flex-wrap: wrap;
-    overflow: visible;
-    border: ${borderWidth.base} solid ${theme.primaryAction};
+export const CalendarDayTabs = styled(SegmentedButtonGroupComponent)`
     border-top: none;
-`;
-
-export const CalendarDayButton = styled.button<ButtonStateProps>`
-    display: grid;
-    flex: 1 1 128px;
-    gap: 4px;
-    min-width: 128px;
-    padding: 10px 12px;
-    border: none;
-    border-right: ${borderWidth.thin} solid ${theme.primaryDeep};
-    background: ${({ $active }) => ($active ? theme.primaryDeep : theme.surfaceRaised)};
-    color: ${({ $active }) => ($active ? theme.text : theme.textSubtle)};
-    cursor: ${({ $disabled }) => ($disabled ? "default" : "pointer")};
-    opacity: ${({ $disabled }) => ($disabled ? 0.5 : 1)};
-    text-align: left;
-
-    &:last-child {
-        border-right: none;
-    }
-
-    &:not(:disabled):hover {
-        color: ${theme.primaryAction};
-    }
 `;
 
 export const CalendarDayLabel = styled.strong`

@@ -35,11 +35,11 @@ const pageElements = {
             name: "16:50 Second room event Second Room / 30m",
         });
     },
-    get thursdayTab() {
-        return screen.getByRole("tab", { name: "Thursday, Aug\u00A020 2 events" });
+    get thursdayButton() {
+        return screen.getByRole("button", { name: "Thursday, Aug\u00A020 (2 events)" });
     },
-    get fridayTab() {
-        return screen.getByRole("tab", { name: "Friday, Aug\u00A021 1 events" });
+    get fridayButton() {
+        return screen.getByRole("button", { name: "Friday, Aug\u00A021 (1 events)" });
     },
     get hideSecondRoomButton() {
         return screen.getByRole("button", { name: "Hide Second Room" });
@@ -109,9 +109,9 @@ describe("Components / CalendarView", () => {
     it("should mark selected day and select another one through the URL", () => {
         renderCalendar();
 
-        expect(pageElements.thursdayTab).toHaveAttribute("aria-selected", "true");
+        expect(pageElements.thursdayButton).toHaveAttribute("aria-pressed", "true");
 
-        fireEvent.click(pageElements.fridayTab);
+        fireEvent.click(pageElements.fridayButton);
 
         expect(readUpdateParams(updateSearchParams, "page=2").get("date")).toBe("2026-08-21");
     });
@@ -119,8 +119,8 @@ describe("Components / CalendarView", () => {
     it("should disable days without matching events but keep them visible", () => {
         renderCalendar({ filteredEvents: [lounge], entry: "/?date=2026-08-21" });
 
-        expect(pageElements.thursdayTab).toBeDisabled();
-        expect(pageElements.fridayTab).toBeEnabled();
+        expect(pageElements.thursdayButton).toBeDisabled();
+        expect(pageElements.fridayButton).toBeEnabled();
     });
 
     it("should hide a room, list it as hidden, and show it again", () => {

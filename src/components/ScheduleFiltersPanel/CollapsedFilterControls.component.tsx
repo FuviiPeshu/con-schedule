@@ -131,10 +131,10 @@ export const CollapsedFilterControls = ({
                     <SegmentedButtonGroupComponent
                         aria-label="Filter category"
                         options={[
-                            { value: "search" as const, label: "Search" },
+                            { value: "search" as const, content: "Search" },
                             ...filterSelectConfigs.map(({ label, filterKey }) => ({
                                 value: filterKey,
-                                label,
+                                content: label,
                             })),
                         ]}
                         value={activeFilter}

@@ -10,8 +10,10 @@ export type SegmentedButtonOrientation = "horizontal" | "vertical";
 
 export interface SegmentedButtonOption<T extends string> {
     value: T;
-    label: string;
+    content: string | ReactNode;
+    "aria-label"?: string;
     icon?: ReactNode;
+    disabled?: boolean;
 }
 
 export interface SegmentedButtonGroupProps<T extends string> {
@@ -20,6 +22,8 @@ export interface SegmentedButtonGroupProps<T extends string> {
     onChange: (value: T) => void;
     "aria-label": string;
     orientation?: SegmentedButtonOrientation;
+    fill?: boolean;
+    className?: string;
 }
 
 export const SegmentedButtonGroupComponent = <T extends string>({
@@ -28,32 +32,41 @@ export const SegmentedButtonGroupComponent = <T extends string>({
     onChange,
     "aria-label": ariaLabel,
     orientation = "horizontal",
+    fill = false,
+    className,
 }: SegmentedButtonGroupProps<T>) => (
-    <SegmentedGroup role="group" aria-label={ariaLabel} $orientation={orientation}>
-        {options.map((option) => (
-            <SegmentedButton
-                key={option.value}
-                type="button"
-                $active={value === option.value}
-                $orientation={orientation}
-                aria-label={option.label}
-                title={orientation === "vertical" ? option.label : undefined}
-                aria-pressed={value === option.value}
-                onClick={() => onChange(option.value)}
-            >
-                {orientation === "vertical" && option.icon ? (
-                    <SegmentedButtonIcon aria-hidden="true">{option.icon}</SegmentedButtonIcon>
-                ) : (
-                    <>
-                        {option.label}
-                        {option.icon && (
-                            <SegmentedButtonIcon aria-hidden="true">
-                                {option.icon}
-                            </SegmentedButtonIcon>
-                        )}
-                    </>
-                )}
-            </SegmentedButton>
-        ))}
+    <SegmentedGroup
+        className={className}
+        role="group"
+        aria-label={ariaLabel}
+        $orientation={orientation}
+        $fill={fill}
+    >
+        {options.map((option) => {
+            const label =
+                option["aria-label"] ??
+                (typeof option.content === "string" ? option.content : undefined);
+
+            return (
+                <SegmentedButton
+                    key={option.value}
+                    type="button"
+                    $active={value === option.value}
+                    $orientation={orientation}
+                    $fill={fill}
+                    $custom={typeof option.content !== "string"}
+                    aria-label={label}
+                    title={label}
+                    aria-pressed={value === option.value}
+                    disabled={option.disabled}
+                    onClick={() => onChange(option.value)}
+                >
+                    {orientation !== "vertical" && option.content}
+                    {option.icon && (
+                        <SegmentedButtonIcon aria-hidden="true">{option.icon}</SegmentedButtonIcon>
+                    )}
+                </SegmentedButton>
+            );
+        })}
     </SegmentedGroup>
 );

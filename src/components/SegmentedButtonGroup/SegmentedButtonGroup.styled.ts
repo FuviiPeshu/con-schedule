@@ -4,7 +4,19 @@ import { borderWidth } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { typography } from "../../styles/typography";
 
-export const SegmentedGroup = styled.div<{ $orientation: "horizontal" | "vertical" }>`
+interface SegmentedGroupProps {
+    $orientation: "horizontal" | "vertical";
+    $fill: boolean;
+}
+
+interface SegmentedButtonProps {
+    $active: boolean;
+    $orientation: "horizontal" | "vertical";
+    $fill: boolean;
+    $custom: boolean;
+}
+
+export const SegmentedGroup = styled.div<SegmentedGroupProps>`
     display: inline-flex;
     flex: 0 0 auto;
     margin: 0 auto;
@@ -15,6 +27,13 @@ export const SegmentedGroup = styled.div<{ $orientation: "horizontal" | "vertica
         css`
             width: 100%;
             flex-direction: column;
+        `}
+
+    ${({ $fill }) =>
+        $fill &&
+        css`
+            flex: 1;
+            width: 100%;
         `}
 `;
 
@@ -30,12 +49,8 @@ export const SegmentedButtonIcon = styled.span`
     }
 `;
 
-export const SegmentedButton = styled.button<{
-    $active: boolean;
-    $orientation: "horizontal" | "vertical";
-}>`
+export const SegmentedButton = styled.button<SegmentedButtonProps>`
     display: inline-flex;
-    flex-direction: row;
     align-items: center;
     text-align: start;
     padding: 8px 10px;
@@ -44,7 +59,7 @@ export const SegmentedButton = styled.button<{
     background: ${({ $active }) => ($active ? theme.primaryDeep : theme.surfaceRaised)};
     color: ${({ $active }) => ($active ? theme.text : theme.textSubtle)};
     cursor: pointer;
-    ${typography.boldUppercaseLabel}
+    ${({ $custom }) => !$custom && typography.boldUppercaseLabel}
 
     &:has(${SegmentedButtonIcon}) {
         gap: 8px;
@@ -67,6 +82,19 @@ export const SegmentedButton = styled.button<{
         opacity: 0.5;
     }
 
+    ${({ $custom }) =>
+        $custom &&
+        css`
+            display: grid;
+            gap: 4px;
+        `}
+
+    ${({ $fill }) =>
+        $fill &&
+        css`
+            flex: 1;
+        `}
+
     ${({ $orientation }) =>
         $orientation === "vertical" &&
         css`
@@ -74,7 +102,6 @@ export const SegmentedButton = styled.button<{
             width: 100%;
             min-height: 36px;
             border-right: 0;
-            padding: 8px 10px;
             border-bottom: ${borderWidth.thin} solid ${theme.primaryDeep};
 
             &:last-child {

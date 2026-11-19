@@ -120,8 +120,8 @@ describe("Pages / SchedulePage", () => {
 
         await user.click(screen.getByRole("button", { name: "Calendar view" }));
 
-        expect(screen.getByRole("tab", { name: /Thursday,\s+Aug\s+20/ })).toBeInTheDocument();
-        expect(screen.getByRole("tab", { name: /Friday,\s+Aug\s+21/ })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /Thursday,\s+Aug\s+20/ })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /Friday,\s+Aug\s+21/ })).toBeInTheDocument();
         expect(
             screen.queryByRole("navigation", { name: "Schedule pagination (top)" })
         ).not.toBeInTheDocument();
@@ -130,7 +130,7 @@ describe("Pages / SchedulePage", () => {
         ).not.toBeInTheDocument();
         expect(screen.getByRole("link", { name: /Opening Ceremony/ })).toBeInTheDocument();
 
-        await user.click(screen.getByRole("tab", { name: /Friday,\s+Aug\s+21/ }));
+        await user.click(screen.getByRole("button", { name: /Friday,\s+Aug\s+21/ }));
 
         expect(screen.getByRole("link", { name: /Fursuit Lounge - Fri/ })).toBeInTheDocument();
         expect(screen.queryByRole("link", { name: /Opening Ceremony/ })).not.toBeInTheDocument();
@@ -145,17 +145,17 @@ describe("Pages / SchedulePage", () => {
         await user.click(screen.getByRole("option", { name: "2026-08-20" }));
         await user.click(screen.getByRole("button", { name: "Calendar view" }));
 
-        const selectedDay = screen.getByRole("tab", { name: /Thursday,\s+Aug\s+20/ });
-        const otherDay = screen.getByRole("tab", { name: /Friday,\s+Aug\s+21/ });
+        const selectedDay = screen.getByRole("button", { name: /Thursday,\s+Aug\s+20/ });
+        const otherDay = screen.getByRole("button", { name: /Friday,\s+Aug\s+21/ });
 
-        expect(selectedDay).toHaveAttribute("aria-selected", "true");
+        expect(selectedDay).toHaveAttribute("aria-pressed", "true");
         expect(otherDay).not.toBeDisabled();
         expect(screen.getByRole("link", { name: /Opening Ceremony/ })).toBeInTheDocument();
 
         await user.click(otherDay);
 
         expect(pageElements.dateFilter).toHaveTextContent("2026-08-21");
-        expect(otherDay).toHaveAttribute("aria-selected", "true");
+        expect(otherDay).toHaveAttribute("aria-pressed", "true");
         expect(screen.getByRole("link", { name: /Fursuit Lounge - Fri/ })).toBeInTheDocument();
     });
 
@@ -207,8 +207,8 @@ describe("Pages / SchedulePage", () => {
                 "aria-pressed",
                 "true"
             );
-            expect(screen.getByRole("tab", { name: /Friday,\s+Aug\s+21/ })).toHaveAttribute(
-                "aria-selected",
+            expect(screen.getByRole("button", { name: /Friday,\s+Aug\s+21/ })).toHaveAttribute(
+                "aria-pressed",
                 "true"
             );
         });
@@ -237,8 +237,8 @@ describe("Pages / SchedulePage", () => {
                 "aria-pressed",
                 "true"
             );
-            expect(screen.getByRole("tab", { name: /Thursday,\s+Aug\s+20/ })).toHaveAttribute(
-                "aria-selected",
+            expect(screen.getByRole("button", { name: /Thursday,\s+Aug\s+20/ })).toHaveAttribute(
+                "aria-pressed",
                 "true"
             );
             expect(window.localStorage.getItem("con-schedule:EF30:scroll-y:calendar")).toBe("0");
