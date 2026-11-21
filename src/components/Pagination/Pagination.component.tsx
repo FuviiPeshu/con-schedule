@@ -25,10 +25,14 @@ interface PaginationProps {
     rangeText?: string;
     /** Optional text override for the pagination status (middle section) */
     statusText?: string;
+    /** Optional tooltip for the pagination status */
+    statusTitle?: string;
     /** Optional minimum character width for the status to avoid layout shifts */
     statusMinWidth?: number;
     /** Optional description per page (index 0 = page 1) shown in the page picker */
     pageLabels?: readonly string[];
+    /** Optional tooltip per page (aligned with `pageLabels`) */
+    pageTitles?: readonly (string | undefined)[];
     pageSize: PageSize;
     pageSizeOptions: readonly PageSize[];
     position: "top" | "bottom";
@@ -45,8 +49,10 @@ export const PaginationComponent = ({
     itemLabel = "items",
     rangeText,
     statusText,
+    statusTitle,
     statusMinWidth,
     pageLabels,
+    pageTitles,
     pageSize,
     pageSizeOptions,
     position,
@@ -79,7 +85,9 @@ export const PaginationComponent = ({
                         statusText ?? `Page ${padNumber(currentPage, totalPages)} / ${totalPages}`
                     }
                     statusMinWidth={statusMinWidth}
+                    statusTitle={statusTitle}
                     pageLabels={pageLabels}
+                    pageTitles={pageTitles}
                     position={position}
                     onPageChange={onPageChange}
                 />

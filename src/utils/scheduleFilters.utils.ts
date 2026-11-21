@@ -1,6 +1,6 @@
 import type { EventSlot } from "../api";
 import type { FilterOption, FilterOptions, ScheduleFilters } from "../schedule.types";
-import { getScheduleDayKey } from "./dateTime.utils";
+import { formatScheduleDay, formatScheduleDayTooltip, getScheduleDayKey } from "./dateTime.utils";
 import { normalizeText } from "./text.utils";
 
 export const emptyFilters: ScheduleFilters = {
@@ -38,10 +38,26 @@ export const uniqueOptions = (options: FilterOption[]) => {
 const valuesToOptions = (values: string[]): FilterOption[] =>
     uniqueValues(values).map((value) => ({ value, label: value }));
 
+/** Gets schedule day key (yyyy-MM-dd from event start time) or the unscheduled value fallback */
+export const getEventDayKey = (event: EventSlot) =>
+    event.start ? getScheduleDayKey(event.start) : UNSCHEDULED_FILTER.value;
+
+/** Formats schedule day key for normal display */
+export const formatDayKey = (dayKey: string): string =>
+    dayKey === UNSCHEDULED_FILTER.value ? UNSCHEDULED_FILTER.label : formatScheduleDay(dayKey);
+
+/** Tooltip for formatted day label, or just none for the unscheduled value */
+export const getDayKeyTitle = (dayKey: string): string | undefined =>
+    dayKey === UNSCHEDULED_FILTER.value ? undefined : formatScheduleDayTooltip(dayKey);
+
 /** Gets unique filter options from provided events list */
 export const getFilterOptions = (events: EventSlot[]): FilterOptions => ({
     room: valuesToOptions(events.map((event) => event.room.name)),
-    date: valuesToOptions(events.map(getEventDayKey)),
+    date: uniqueValues(events.map(getEventDayKey)).map((value) => ({
+        value,
+        label: formatDayKey(value),
+        title: getDayKeyTitle(value),
+    })),
     tag: uniqueOptions(
         events.flatMap((event) => event.tags.map((tag) => ({ value: tag.tag, label: tag.tag })))
     ),
@@ -51,13 +67,6 @@ export const getFilterOptions = (events: EventSlot[]): FilterOptions => ({
         )
     ),
 });
-
-/** Gets schedule day key (yyyy-MM-dd, respecting the day start time) or "" for unscheduled events */
-export const getEventDate = (event: EventSlot) =>
-    event.start ? getScheduleDayKey(event.start) : "";
-
-/** Gets schedule day key of the event, or the unscheduled bucket value when it has no start */
-export const getEventDayKey = (event: EventSlot) => getEventDate(event) || UNSCHEDULED_FILTER.value;
 
 const searchTextCache = new WeakMap<EventSlot, string>();
 

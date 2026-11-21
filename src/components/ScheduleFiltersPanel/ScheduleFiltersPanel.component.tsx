@@ -55,7 +55,7 @@ export const ScheduleFiltersPanel = ({
     onFilterChange,
     onClear,
 }: ScheduleFiltersPanelProps) => (
-    <FilterAside $collapsed={!filtersOpen} aria-label="Schedule filters">
+    <FilterAside aria-label="Schedule filters" $collapsed={!filtersOpen}>
         <FilterHeader $collapsed={!filtersOpen}>
             {filtersOpen && <FilterPanelTitle>Control panel</FilterPanelTitle>}
             <CollapseButton

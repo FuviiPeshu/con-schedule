@@ -31,6 +31,24 @@ const pageElements = {
     get clearFiltersButton() {
         return screen.getByRole("button", { name: "Clear all filters" });
     },
+    get fursuitLoungeCheckbox() {
+        return screen.getByRole("checkbox", { name: "Fursuit Lounge" });
+    },
+    get calendarViewButton() {
+        return screen.getByRole("button", { name: "Calendar view" });
+    },
+    get thursdayDayButton() {
+        return screen.getByRole("button", { name: /Thursday\s+\(20th\s+August\)/ });
+    },
+    get fridayDayButton() {
+        return screen.getByRole("button", { name: /Friday\s+\(21st\s+August\)/ });
+    },
+    get openingCeremonyLink() {
+        return screen.getByRole("link", { name: /Opening Ceremony/ });
+    },
+    get fursuitLoungeEventLink() {
+        return screen.getByRole("link", { name: /Fursuit Lounge - Fri/ });
+    },
 };
 
 describe("Pages / SchedulePage", () => {
@@ -66,7 +84,7 @@ describe("Pages / SchedulePage", () => {
         renderPage();
 
         await user.click(pageElements.roomFilter);
-        await user.click(screen.getByRole("checkbox", { name: "Fursuit Lounge" }));
+        await user.click(pageElements.fursuitLoungeCheckbox);
         expect(screen.getByText("Fursuit Lounge - Fri")).toBeInTheDocument();
         expect(screen.queryByText("Opening Ceremony")).not.toBeInTheDocument();
 
@@ -81,7 +99,7 @@ describe("Pages / SchedulePage", () => {
         renderPage();
 
         await user.click(pageElements.roomFilter);
-        await user.click(screen.getByRole("checkbox", { name: "Fursuit Lounge" }));
+        await user.click(pageElements.fursuitLoungeCheckbox);
         await user.click(screen.getByRole("checkbox", { name: "Auditorium" }));
 
         expect(screen.getByText("Opening Ceremony")).toBeInTheDocument();
@@ -118,21 +136,21 @@ describe("Pages / SchedulePage", () => {
 
         renderPage();
 
-        await user.click(screen.getByRole("button", { name: "Calendar view" }));
+        await user.click(pageElements.calendarViewButton);
 
-        expect(screen.getByRole("button", { name: /Thursday,\s+Aug\s+20/ })).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: /Friday,\s+Aug\s+21/ })).toBeInTheDocument();
+        expect(pageElements.thursdayDayButton).toBeInTheDocument();
+        expect(pageElements.fridayDayButton).toBeInTheDocument();
         expect(
             screen.queryByRole("navigation", { name: "Schedule pagination (top)" })
         ).not.toBeInTheDocument();
         expect(
             screen.queryByRole("navigation", { name: "Schedule pagination (bottom)" })
         ).not.toBeInTheDocument();
-        expect(screen.getByRole("link", { name: /Opening Ceremony/ })).toBeInTheDocument();
+        expect(pageElements.openingCeremonyLink).toBeInTheDocument();
 
-        await user.click(screen.getByRole("button", { name: /Friday,\s+Aug\s+21/ }));
+        await user.click(pageElements.fridayDayButton);
 
-        expect(screen.getByRole("link", { name: /Fursuit Lounge - Fri/ })).toBeInTheDocument();
+        expect(pageElements.fursuitLoungeEventLink).toBeInTheDocument();
         expect(screen.queryByRole("link", { name: /Opening Ceremony/ })).not.toBeInTheDocument();
     });
 
@@ -142,21 +160,18 @@ describe("Pages / SchedulePage", () => {
         renderPage();
 
         await user.click(pageElements.dateFilter);
-        await user.click(screen.getByRole("option", { name: "2026-08-20" }));
-        await user.click(screen.getByRole("button", { name: "Calendar view" }));
+        await user.click(screen.getByRole("option", { name: /Thursday\s+\(20th\s+August\)/ }));
+        await user.click(pageElements.calendarViewButton);
 
-        const selectedDay = screen.getByRole("button", { name: /Thursday,\s+Aug\s+20/ });
-        const otherDay = screen.getByRole("button", { name: /Friday,\s+Aug\s+21/ });
+        expect(pageElements.thursdayDayButton).toHaveAttribute("aria-pressed", "true");
+        expect(pageElements.fridayDayButton).not.toBeDisabled();
+        expect(pageElements.openingCeremonyLink).toBeInTheDocument();
 
-        expect(selectedDay).toHaveAttribute("aria-pressed", "true");
-        expect(otherDay).not.toBeDisabled();
-        expect(screen.getByRole("link", { name: /Opening Ceremony/ })).toBeInTheDocument();
+        await user.click(pageElements.fridayDayButton);
 
-        await user.click(otherDay);
-
-        expect(pageElements.dateFilter).toHaveTextContent("2026-08-21");
-        expect(otherDay).toHaveAttribute("aria-pressed", "true");
-        expect(screen.getByRole("link", { name: /Fursuit Lounge - Fri/ })).toBeInTheDocument();
+        expect(pageElements.dateFilter).toHaveTextContent(/Friday\s+\(21st\s+August\)/);
+        expect(pageElements.fridayDayButton).toHaveAttribute("aria-pressed", "true");
+        expect(pageElements.fursuitLoungeEventLink).toBeInTheDocument();
     });
 
     it("should share filters and mode position through query params", async () => {
@@ -165,12 +180,12 @@ describe("Pages / SchedulePage", () => {
         renderPage();
 
         await user.click(pageElements.roomFilter);
-        await user.click(screen.getByRole("checkbox", { name: "Fursuit Lounge" }));
+        await user.click(pageElements.fursuitLoungeCheckbox);
         let params = new URLSearchParams(window.location.search);
         expect(params.get("room")).toBe("Fursuit Lounge");
         expect(params.get("page")).toBe("1");
 
-        await user.click(screen.getByRole("button", { name: "Calendar view" }));
+        await user.click(pageElements.calendarViewButton);
         params = new URLSearchParams(window.location.search);
         expect(params.get("room")).toBe("Fursuit Lounge");
         expect(params.get("date")).toBe("2026-08-21");
@@ -186,14 +201,11 @@ describe("Pages / SchedulePage", () => {
         const user = userEvent.setup();
 
         const firstRender = renderPage();
-        await user.click(screen.getByRole("button", { name: "Calendar view" }));
+        await user.click(pageElements.calendarViewButton);
         firstRender.unmount();
         renderPage();
 
-        expect(screen.getByRole("button", { name: "Calendar view" })).toHaveAttribute(
-            "aria-pressed",
-            "true"
-        );
+        expect(pageElements.calendarViewButton).toHaveAttribute("aria-pressed", "true");
     });
 
     it("should restore calendar view and selected day from a direct URL", async () => {
@@ -203,14 +215,8 @@ describe("Pages / SchedulePage", () => {
         renderPage();
 
         await waitFor(() => {
-            expect(screen.getByRole("button", { name: "Calendar view" })).toHaveAttribute(
-                "aria-pressed",
-                "true"
-            );
-            expect(screen.getByRole("button", { name: /Friday,\s+Aug\s+21/ })).toHaveAttribute(
-                "aria-pressed",
-                "true"
-            );
+            expect(pageElements.calendarViewButton).toHaveAttribute("aria-pressed", "true");
+            expect(pageElements.fridayDayButton).toHaveAttribute("aria-pressed", "true");
         });
     });
 
@@ -233,14 +239,8 @@ describe("Pages / SchedulePage", () => {
         );
 
         await waitFor(() => {
-            expect(screen.getByRole("button", { name: "Calendar view" })).toHaveAttribute(
-                "aria-pressed",
-                "true"
-            );
-            expect(screen.getByRole("button", { name: /Thursday,\s+Aug\s+20/ })).toHaveAttribute(
-                "aria-pressed",
-                "true"
-            );
+            expect(pageElements.calendarViewButton).toHaveAttribute("aria-pressed", "true");
+            expect(pageElements.thursdayDayButton).toHaveAttribute("aria-pressed", "true");
             expect(window.localStorage.getItem("con-schedule:EF30:scroll-y:calendar")).toBe("0");
         });
     });

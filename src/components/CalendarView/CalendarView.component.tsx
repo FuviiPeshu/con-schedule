@@ -27,11 +27,10 @@ import {
     getCalendarTimeLabel,
     getPositionedEvents,
 } from "../../utils/scheduleEvents.utils";
+import { CalendarDayPickerComponent } from "../CalendarDayPicker";
 import { CalendarHiddenRoomsComponent } from "./CalendarHiddenRooms.component";
 import {
     CalendarCanvas,
-    CalendarDayLabel,
-    CalendarDayTabs,
     CalendarEmpty,
     CalendarEvent,
     CalendarEventMeta,
@@ -111,6 +110,7 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
         selectedDay: searchParams.get("date") ?? "",
         updateSearchParams,
     });
+
     const {
         hiddenRoomSet,
         roomWidthOverrides,
@@ -143,11 +143,10 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
         availableHeight,
         isPanning,
         hasHorizontalOverflow,
-        hasVerticalOverflow,
         viewportRef,
         horizontalScrollRef,
         calendarCanvasRef,
-        roomHeaderRef,
+        roomHeaderViewportRef,
         startGridPan,
         moveGridPan,
         finishGridPan,
@@ -231,22 +230,11 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
 
     return (
         <CalendarViewWrapper>
-            <CalendarDayTabs
-                value={activeDay}
-                onChange={setSelectedDay}
-                options={calendarDays.map((day) => ({
-                    value: day.value,
-                    disabled: disabledCalendarDays.has(day.value),
-                    "aria-label": `${day.label} (${day.eventsCount} events)`,
-                    content: (
-                        <>
-                            <CalendarDayLabel>{day.label}</CalendarDayLabel>
-                            <span>{day.eventsCount} events</span>
-                        </>
-                    ),
-                }))}
-                aria-label="Schedule days"
-                fill
+            <CalendarDayPickerComponent
+                days={calendarDays}
+                activeDay={activeDay}
+                disabledDays={disabledCalendarDays}
+                onSelectDay={setSelectedDay}
             />
             <CalendarHiddenRoomsComponent
                 rooms={hiddenRoomDetails}
@@ -261,9 +249,8 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
                 </CalendarEmpty>
             ) : (
                 <CalendarViewport>
-                    <CalendarRoomHeaderViewport>
+                    <CalendarRoomHeaderViewport ref={roomHeaderViewportRef}>
                         <CalendarRoomHeader
-                            ref={roomHeaderRef}
                             style={{
                                 gridTemplateColumns:
                                     orientation === CalendarOrientation.Rooms
@@ -285,13 +272,13 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
                             {orientation === CalendarOrientation.Rooms ? (
                                 gridRooms.map((room, roomIndex) => (
                                     <CalendarRoomLabel
+                                        key={room.value}
+                                        title={room.label}
                                         $hidden={
                                             Boolean(room.placeholder) ||
                                             hiddenRoomSet.has(room.value)
                                         }
                                         $placeholder={Boolean(room.placeholder)}
-                                        key={room.value}
-                                        title={room.label}
                                     >
                                         {!room.placeholder && <span>{room.label}</span>}
                                         {!room.placeholder && (
@@ -334,8 +321,8 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
                                 <CalendarTimeGridHeaderTimeline style={{ width: timelineWidth }}>
                                     {hourMarks.map((mark) => (
                                         <CalendarTimeGridHeaderLabel
-                                            $left={mark.halfHour * calendarHalfHourWidth}
                                             key={mark.halfHour}
+                                            $left={mark.halfHour * calendarHalfHourWidth}
                                         >
                                             {getCalendarTimeLabel(mark.offsetMinutes)}
                                         </CalendarTimeGridHeaderLabel>
@@ -347,8 +334,6 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
                     <CalendarScrollViewport
                         ref={viewportRef}
                         data-testid="calendar-grid-viewport"
-                        $panning={isPanning}
-                        $dragEnabled={hasHorizontalOverflow || hasVerticalOverflow}
                         onPointerDown={startGridPan}
                         onPointerMove={moveGridPan}
                         onPointerUp={finishGridPan}
@@ -356,6 +341,7 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
                         onLostPointerCapture={finishGridPan}
                         onClickCapture={suppressDraggedLinkClick}
                         onScroll={() => syncHorizontalScroll(viewportRef.current?.scrollLeft ?? 0)}
+                        $panning={isPanning}
                     >
                         <CalendarCanvas
                             ref={calendarCanvasRef}
@@ -382,8 +368,8 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
                                 <CalendarGridRoomLabelColumn $height={calendarBodyHeight}>
                                     {calendarRows.map((room, roomIndex) => (
                                         <CalendarGridRoomLabel
-                                            $height={calendarRowHeights[roomIndex]}
                                             key={room.value}
+                                            $height={calendarRowHeights[roomIndex]}
                                         >
                                             <span>{room.label}</span>
                                             {!room.placeholder && (
@@ -426,8 +412,8 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
                                     <>
                                         {hourMarks.map((mark) => (
                                             <CalendarTimeGridLine
-                                                $left={mark.halfHour * calendarHalfHourWidth}
                                                 key={mark.halfHour}
+                                                $left={mark.halfHour * calendarHalfHourWidth}
                                             />
                                         ))}
                                         {calendarRows.map((room, roomIndex) => (

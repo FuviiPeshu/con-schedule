@@ -14,6 +14,7 @@ export type SelectSize = "s" | "m";
 export interface SelectOption {
     value: string;
     label: string;
+    title?: string;
 }
 
 export interface SelectProps {
@@ -48,7 +49,8 @@ export const SelectComponent = ({
     const visibleChoices = normalizedQuery
         ? choices.filter((choice) => normalizeText(choice.label).includes(normalizedQuery))
         : choices;
-    const selectedLabel = choices.find((choice) => choice.value === value)?.label ?? value;
+    const selectedChoice = choices.find((choice) => choice.value === value);
+    const selectedLabel = selectedChoice?.label ?? value;
 
     const close = () => {
         setOpen(false);
@@ -81,11 +83,11 @@ export const SelectComponent = ({
                     aria-haspopup="listbox"
                     aria-expanded={open}
                     disabled={disabled}
-                    $size={size}
                     onClick={() => (open ? close() : setOpen(true))}
                     onKeyDown={openWithArrows}
+                    $size={size}
                 >
-                    <SelectSummary>{selectedLabel}</SelectSummary>
+                    <SelectSummary title={selectedChoice?.title}>{selectedLabel}</SelectSummary>
                     <SelectCaret aria-hidden="true">
                         <TfiAngleDown aria-hidden="true" focusable="false" />
                     </SelectCaret>
@@ -113,6 +115,7 @@ export const SelectComponent = ({
                         type="button"
                         role="option"
                         aria-selected={choice.value === value}
+                        title={choice.title}
                         data-popover-item
                         onClick={() => selectValue(choice.value)}
                     >

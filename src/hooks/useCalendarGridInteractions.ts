@@ -16,9 +16,13 @@ type PanGesture = {
     startScrollLeft: number;
     startScrollTop: number;
     moved: boolean;
-    canScrollHorizontally: boolean;
-    canScrollVertically: boolean;
+    verticalScroller: Element | null;
 };
+
+const getVerticalScroller = (scheduleContent: HTMLElement | null): Element | null =>
+    scheduleContent && scheduleContent.scrollHeight > scheduleContent.clientHeight + 1
+        ? scheduleContent
+        : document.scrollingElement;
 
 interface UseCalendarGridInteractionsParams {
     scheduleContentRef: RefObject<HTMLDivElement | null>;
@@ -39,12 +43,11 @@ export const useCalendarGridInteractions = ({
     const [availableHeight, setAvailableHeight] = useState(0);
     const [isPanning, setIsPanning] = useState(false);
     const [hasHorizontalOverflow, setHasHorizontalOverflow] = useState(false);
-    const [hasVerticalOverflow, setHasVerticalOverflow] = useState(false);
 
     const viewportRef = useRef<HTMLDivElement>(null);
     const horizontalScrollRef = useRef<HTMLDivElement>(null);
     const calendarCanvasRef = useRef<HTMLDivElement>(null);
-    const roomHeaderRef = useRef<HTMLDivElement>(null);
+    const roomHeaderViewportRef = useRef<HTMLDivElement>(null);
     const panRef = useRef<PanGesture | null>(null);
     const suppressClickRef = useRef(false);
     const writeHorizontalScroll = useThrottledStorageWrite<number>(horizontalScrollStorageKey);
@@ -75,8 +78,12 @@ export const useCalendarGridInteractions = ({
                 horizontalScrollRef.current.scrollLeft = boundedScrollLeft;
             }
 
-            if (roomHeaderRef.current) {
-                roomHeaderRef.current.style.transform = `translateX(-${boundedScrollLeft}px)`;
+            // The header scrolls (rather than translates) so its first cell can stay sticky
+            if (
+                roomHeaderViewportRef.current &&
+                roomHeaderViewportRef.current.scrollLeft !== boundedScrollLeft
+            ) {
+                roomHeaderViewportRef.current.scrollLeft = boundedScrollLeft;
             }
         },
         [writeHorizontalScroll]
@@ -85,17 +92,22 @@ export const useCalendarGridInteractions = ({
     const startGridPan = (event: PointerEvent<HTMLDivElement>) => {
         suppressClickRef.current = false;
 
-        if (event.button !== 0 || (event.target as HTMLElement).closest("button")) {
+        // Touch and pen scroll natively, which keeps momentum and both axes working
+        if (
+            event.pointerType !== "mouse" ||
+            event.button !== 0 ||
+            (event.target as HTMLElement).closest("button")
+        ) {
             return;
         }
 
         const viewport = viewportRef.current;
-        const scheduleContent = scheduleContentRef.current;
+        const verticalScroller = getVerticalScroller(scheduleContentRef.current);
         const canScrollHorizontally = Boolean(
             viewport && viewport.scrollWidth > viewport.clientWidth + 1
         );
         const canScrollVertically = Boolean(
-            scheduleContent && scheduleContent.scrollHeight > scheduleContent.clientHeight + 1
+            verticalScroller && verticalScroller.scrollHeight > verticalScroller.clientHeight + 1
         );
 
         if (!canScrollHorizontally && !canScrollVertically) {
@@ -106,11 +118,10 @@ export const useCalendarGridInteractions = ({
             pointerId: event.pointerId,
             startX: event.clientX,
             startY: event.clientY,
-            startScrollLeft: viewportRef.current?.scrollLeft ?? 0,
-            startScrollTop: scheduleContentRef.current?.scrollTop ?? 0,
+            startScrollLeft: viewport?.scrollLeft ?? 0,
+            startScrollTop: verticalScroller?.scrollTop ?? 0,
             moved: false,
-            canScrollHorizontally,
-            canScrollVertically,
+            verticalScroller: canScrollVertically ? verticalScroller : null,
         };
     };
 
@@ -136,16 +147,14 @@ export const useCalendarGridInteractions = ({
         }
 
         event.preventDefault();
-        if (pan.canScrollHorizontally) {
-            syncHorizontalScroll(pan.startScrollLeft - deltaX);
-        }
+        syncHorizontalScroll(pan.startScrollLeft - deltaX);
 
-        if (pan.canScrollVertically && scheduleContentRef.current) {
+        if (pan.verticalScroller) {
             const maxScrollTop = Math.max(
                 0,
-                scheduleContentRef.current.scrollHeight - scheduleContentRef.current.clientHeight
+                pan.verticalScroller.scrollHeight - pan.verticalScroller.clientHeight
             );
-            scheduleContentRef.current.scrollTop = Math.min(
+            pan.verticalScroller.scrollTop = Math.min(
                 maxScrollTop,
                 Math.max(0, pan.startScrollTop - deltaY)
             );
@@ -204,7 +213,6 @@ export const useCalendarGridInteractions = ({
     useEffect(() => {
         const viewport = viewportRef.current;
         const canvas = calendarCanvasRef.current;
-        const scheduleContent = scheduleContentRef.current;
 
         if (!viewport) {
             return;
@@ -212,12 +220,6 @@ export const useCalendarGridInteractions = ({
 
         const updateOverflow = () => {
             setHasHorizontalOverflow(viewport.scrollWidth > viewport.clientWidth + 1);
-            setHasVerticalOverflow(
-                Boolean(
-                    scheduleContent &&
-                    scheduleContent.scrollHeight > scheduleContent.clientHeight + 1
-                )
-            );
         };
 
         updateOverflow();
@@ -231,23 +233,19 @@ export const useCalendarGridInteractions = ({
         if (canvas) {
             observer.observe(canvas);
         }
-        if (scheduleContent) {
-            observer.observe(scheduleContent);
-        }
 
         return () => observer.disconnect();
-    }, [activeDay, availableHeight, availableWidth, eventCount, orientation, scheduleContentRef]);
+    }, [activeDay, availableHeight, availableWidth, eventCount, orientation]);
 
     return {
         availableWidth,
         availableHeight,
         isPanning,
         hasHorizontalOverflow,
-        hasVerticalOverflow,
         viewportRef,
         horizontalScrollRef,
         calendarCanvasRef,
-        roomHeaderRef,
+        roomHeaderViewportRef,
         startGridPan,
         moveGridPan,
         finishGridPan,

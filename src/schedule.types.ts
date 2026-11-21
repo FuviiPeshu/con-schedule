@@ -18,6 +18,7 @@ export interface ScheduleFilters {
 export type FilterOption = {
     value: string;
     label: string;
+    title?: string;
 };
 
 export type FilterKey = keyof ScheduleFilters;
@@ -37,6 +38,9 @@ export type SelectFilterUIConfig = FilterUIConfig & { filterKey: SelectFilterKey
 export type CalendarDay = {
     value: string;
     label: string;
+    weekday: string;
+    month: string;
+    day: string;
     eventsCount: number;
 };
 
@@ -55,7 +59,6 @@ export type PositionedEvent = {
 
 export type CompactEventRowData = {
     dayKey: string;
-    dayLabel: string;
     timeLabel: string;
     events: EventSlot[];
 };

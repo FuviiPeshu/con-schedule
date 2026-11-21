@@ -34,26 +34,38 @@ const getLocalDateTime = (dateTimeIso: string): LocalDateTime => {
     return localDateTime;
 };
 
-/** Replaces the space before the day number so "Aug 20" never wraps */
-const keepDayNumberAttached = (formattedDate: string): string =>
-    formattedDate.replace(/ (?=\S+$)/, "\u00A0");
-
 /** Formats ISO timestamp as convention-local HH:mm */
 export const formatEventTime = (dateTimeIso: string): string => getLocalDateTime(dateTimeIso).time;
 
-/** Formats ISO timestamp as a convention-local date */
-export const formatEventDate = (dateTimeIso: string): string =>
-    keepDayNumberAttached(formatInTimeZone(new Date(dateTimeIso), conTimeZone, "EEEE, MMM d"));
+const getDateParts = (date: Date) => {
+    const [weekday, day, month] = formatInTimeZone(date, conTimeZone, "EEEE do MMMM").split(" ");
 
-/** Formats convention-day key as a readable local date */
+    return { weekday, day, month };
+};
+
+/** Returns formatted date string from provided date parts with non-breaking space between day and month */
+const formatDateParts = ({ weekday, day, month }: ReturnType<typeof getDateParts>): string =>
+    `${weekday} (${day}\u00A0${month})`;
+
+/** Formats ISO timestamp as its convention-local date */
+export const formatEventDate = (dateTimeIso: string): string =>
+    formatDateParts(getDateParts(new Date(dateTimeIso)));
+
+/** Tooltip form of an event date (date in brackets in yyyy-MM-dd format) */
+export const formatEventDateTooltip = (dateTimeIso: string): string =>
+    formatInTimeZone(new Date(dateTimeIso), conTimeZone, "EEEE (yyyy-MM-dd)");
+
+/** Splits convention-day key (yyyy-MM-dd) into display parts */
+export const getScheduleDayParts = (dayKey: string) =>
+    getDateParts(fromZonedTime(`${dayKey}T12:00:00`, conTimeZone));
+
+/** Formats convention-day key the same way as an event date */
 export const formatScheduleDay = (dayKey: string): string =>
-    keepDayNumberAttached(
-        formatInTimeZone(
-            fromZonedTime(`${dayKey}T12:00:00`, conTimeZone),
-            conTimeZone,
-            "EEEE, MMM d"
-        )
-    );
+    formatDateParts(getScheduleDayParts(dayKey));
+
+/** Tooltip form of convention-day key (date in brackets in yyyy-MM-dd format) */
+export const formatScheduleDayTooltip = (dayKey: string): string =>
+    `${getScheduleDayParts(dayKey).weekday} (${dayKey})`;
 
 /** Gets total event time in minutes (from datetime string) */
 export const getEventLocalMinutes = (dateTimeIso: string): number =>

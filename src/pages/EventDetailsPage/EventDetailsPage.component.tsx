@@ -8,6 +8,7 @@ import { useSchedule } from "../../hooks/useSchedule";
 import { EventState } from "../../schedule.types";
 import {
     formatEventDate,
+    formatEventDateTooltip,
     formatEventDuration,
     formatEventTime,
     getEventState,
@@ -109,14 +110,14 @@ export const EventDetailsPage = () => {
                                 aria-label={`Open full-screen image for ${event.title}`}
                                 aria-haspopup="dialog"
                                 aria-controls="event-image-dialog"
-                                $portrait={portraitImage}
                                 onClick={() => setImageOpen(true)}
+                                $portrait={portraitImage}
                             >
                                 <EventImage
                                     src={imageUrl}
                                     alt=""
-                                    $portrait={portraitImage}
                                     onLoad={handleImageLoad}
+                                    $portrait={portraitImage}
                                 />
                             </EventImageFrame>
                         )}
@@ -164,7 +165,9 @@ export const EventDetailsPage = () => {
                             <InfoLabel>Start</InfoLabel>
                             {event.start ? (
                                 <>
-                                    <InfoValue>{formatEventDate(event.start)}</InfoValue>
+                                    <InfoValue title={formatEventDateTooltip(event.start)}>
+                                        {formatEventDate(event.start)}
+                                    </InfoValue>
                                     <InfoValue>{formatEventTime(event.start)}</InfoValue>
                                 </>
                             ) : (
@@ -175,7 +178,9 @@ export const EventDetailsPage = () => {
                             <InfoLabel>End</InfoLabel>
                             {event.end ? (
                                 <>
-                                    <InfoValue>{formatEventDate(event.end)}</InfoValue>
+                                    <InfoValue title={formatEventDateTooltip(event.end)}>
+                                        {formatEventDate(event.end)}
+                                    </InfoValue>
                                     <InfoValue>{formatEventTime(event.end)}</InfoValue>
                                 </>
                             ) : (
@@ -225,7 +230,7 @@ export const EventDetailsPage = () => {
                             <MetaPanel>
                                 <InfoLabel>Track</InfoLabel>
                                 <InfoValue>
-                                    <TrackMark $trackColor={event.track.color} aria-hidden="true" />
+                                    <TrackMark aria-hidden="true" $trackColor={event.track.color} />
                                     {event.track.name}
                                 </InfoValue>
                             </MetaPanel>

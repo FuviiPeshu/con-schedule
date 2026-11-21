@@ -81,6 +81,15 @@ const pageElements = {
     get nextPageBottomButton() {
         return screen.getByRole("button", { name: "Next page (bottom)" });
     },
+    get topPagePicker() {
+        return screen.getByRole("button", { name: "Select page (top)" });
+    },
+    get bottomPagePicker() {
+        return screen.getByRole("button", { name: "Select page (bottom)" });
+    },
+    pagePickerIn(pagination: HTMLElement) {
+        return within(pagination).getByRole("button", { name: /Select page/ });
+    },
     get paginationBars() {
         return [
             screen.getByRole("navigation", { name: "Schedule pagination (top)" }),
@@ -152,16 +161,8 @@ describe("Components / ListView", () => {
             const user = userEvent.setup();
             renderList({ events: elevenDays });
 
-            expect(
-                within(pageElements.paginationBars[0]).getByRole("button", {
-                    name: "Select page (top)",
-                })
-            ).toHaveTextContent("Page 1 / 2");
-            expect(
-                within(pageElements.paginationBars[1]).getByRole("button", {
-                    name: "Select page (bottom)",
-                })
-            ).toHaveTextContent("Page 1 / 2");
+            expect(pageElements.topPagePicker).toHaveTextContent("Page 1 / 2");
+            expect(pageElements.bottomPagePicker).toHaveTextContent("Page 1 / 2");
             expect(screen.getByText("Pagination event 1")).toBeInTheDocument();
             expect(screen.queryByText("Pagination event 11")).not.toBeInTheDocument();
 
@@ -170,16 +171,8 @@ describe("Components / ListView", () => {
             await user.click(pageElements.nextPageBottomButton);
 
             expect(content.scrollTop).toBe(0);
-            expect(
-                within(pageElements.paginationBars[0]).getByRole("button", {
-                    name: "Select page (top)",
-                })
-            ).toHaveTextContent("Page 2 / 2");
-            expect(
-                within(pageElements.paginationBars[1]).getByRole("button", {
-                    name: "Select page (bottom)",
-                })
-            ).toHaveTextContent("Page 2 / 2");
+            expect(pageElements.topPagePicker).toHaveTextContent("Page 2 / 2");
+            expect(pageElements.bottomPagePicker).toHaveTextContent("Page 2 / 2");
             expect(screen.getByText("Pagination event 11")).toBeInTheDocument();
         });
 
@@ -189,16 +182,8 @@ describe("Components / ListView", () => {
 
             await choosePageSize(user, "5");
 
-            expect(
-                within(pageElements.paginationBars[0]).getByRole("button", {
-                    name: "Select page (top)",
-                })
-            ).toHaveTextContent("Page 3 / 3");
-            expect(
-                within(pageElements.paginationBars[1]).getByRole("button", {
-                    name: "Select page (bottom)",
-                })
-            ).toHaveTextContent("Page 3 / 3");
+            expect(pageElements.topPagePicker).toHaveTextContent("Page 3 / 3");
+            expect(pageElements.bottomPagePicker).toHaveTextContent("Page 3 / 3");
             expect(screen.getByText("Pagination event 11")).toBeInTheDocument();
         });
     });
@@ -218,10 +203,11 @@ describe("Components / ListView", () => {
             await choosePageSize(user, "FULL DAY");
 
             pageElements.paginationBars.forEach((pagination) => {
+                const pagePicker = pageElements.pagePickerIn(pagination);
+
                 expect(within(pagination).getByText("Showing 1 / 2 items")).toBeInTheDocument();
-                expect(
-                    within(pagination).getByRole("button", { name: /Select page/ })
-                ).toHaveTextContent(/Thursday,\s+Aug\s+20/);
+                expect(pagePicker).toHaveTextContent(/Thursday\s+\(20th\s+August\)/);
+                expect(pagePicker).toHaveAttribute("title", "Thursday (2026-08-20)");
             });
             expect(screen.getByText("Thursday opening")).toBeInTheDocument();
             expect(screen.queryByText("Friday event")).not.toBeInTheDocument();

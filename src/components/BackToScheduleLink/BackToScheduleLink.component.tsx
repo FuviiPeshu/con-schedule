@@ -42,7 +42,7 @@ export const BackToScheduleLinkComponent = ({
     return (
         <ButtonLinkComponent className={className} {...linkProps} variant="primary" size="l">
             <BackButtonContent>
-                <BackArrow $button aria-hidden="true">
+                <BackArrow aria-hidden="true" $button>
                     <TfiBackLeft aria-hidden="true" focusable="false" />
                 </BackArrow>
                 Back to schedule

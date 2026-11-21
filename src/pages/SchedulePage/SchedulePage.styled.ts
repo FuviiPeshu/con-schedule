@@ -20,6 +20,7 @@ export const SchedulePageShell = styled.div<{ $filtersOpen: boolean }>`
 
     ${media.tablet} {
         --schedule-sidebar-width: ${({ $filtersOpen }) => ($filtersOpen ? "256px" : "80px")};
+
         grid-template-columns: ${({ $filtersOpen }) =>
             $filtersOpen ? "256px minmax(0, 1fr)" : "80px minmax(0, 1fr)"};
     }
@@ -27,10 +28,11 @@ export const SchedulePageShell = styled.div<{ $filtersOpen: boolean }>`
     ${media.mobile} {
         --schedule-scrollbar-width: 0px;
         --schedule-sidebar-width: 0px;
+
         grid-template-areas:
             "aside"
             "content";
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         height: auto;
     }
 `;

@@ -6,7 +6,6 @@ import {
 } from "../__mocks__/schedule.mocks";
 import {
     eventOverlapsScheduleDay,
-    formatDayKey,
     getCalendarDays,
     getCalendarRooms,
     getCompactEventRows,
@@ -51,7 +50,7 @@ describe("Utils / getCompactEventRows", () => {
         expect(rows.map((row) => row.timeLabel)).toEqual(["16:50", "18:00", "16:50"]);
     });
 
-    it("should collect unscheduled events into TBD rows labelled Unscheduled", () => {
+    it("should collect unscheduled events into TBD rows", () => {
         const first = { ...opening, id: 6, start: null, end: null };
         const second = { ...opening, id: 7, start: null, end: null };
 
@@ -60,17 +59,9 @@ describe("Utils / getCompactEventRows", () => {
         expect(rows).toHaveLength(1);
         expect(rows[0]).toMatchObject({
             dayKey: UNSCHEDULED_FILTER.value,
-            dayLabel: UNSCHEDULED_FILTER.label,
             timeLabel: "TBD",
         });
         expect(rows[0].events).toHaveLength(2);
-    });
-});
-
-describe("Utils / formatDayKey", () => {
-    it("should format schedule days and the unscheduled bucket", () => {
-        expect(formatDayKey("2026-08-20")).toBe("Thursday, Aug\u00A020");
-        expect(formatDayKey(UNSCHEDULED_FILTER.value)).toBe(UNSCHEDULED_FILTER.label);
     });
 });
 
@@ -82,6 +73,15 @@ describe("Utils / getCalendarDays", () => {
             ["2026-08-20", 1],
             ["2026-08-21", 1],
         ]);
+    });
+
+    it("should expose formatted label and its calendar parts for each day", () => {
+        expect(getCalendarDays([opening])[0]).toMatchObject({
+            label: "Thursday (20th\u00A0August)",
+            weekday: "Thursday",
+            day: "20th",
+            month: "August",
+        });
     });
 
     it("should ignore unscheduled events and return nothing for an empty list", () => {

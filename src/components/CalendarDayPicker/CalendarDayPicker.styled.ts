@@ -1,0 +1,190 @@
+import { css, styled } from "styled-components";
+
+import { borderWidth, transition } from "../../styles/stylePrimitives";
+import { theme } from "../../styles/theme";
+import { textStyle, typography } from "../../styles/typography";
+
+const DAY_TILE_SLANT = 32;
+const DAY_TILE_GAP = 4;
+const DAY_TILE_OVERLAP = (DAY_TILE_SLANT - DAY_TILE_GAP) / 2;
+const DAY_TILE_CLIP = `polygon(${DAY_TILE_SLANT}px 0, 100% 0, calc(100% - ${DAY_TILE_SLANT}px) 100%, 0 100%)`;
+const DAY_TILE_CLIP_MIRRORED = `polygon(0 0, calc(100% - ${DAY_TILE_SLANT}px) 0, 100% 100%, ${DAY_TILE_SLANT}px 100%)`;
+
+export const CalendarDayPicker = styled.section`
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+`;
+
+export const CalendarDayStrip = styled.div<{ $columns: number; $compact: boolean }>`
+    display: grid;
+    grid-template-columns: repeat(${({ $columns }) => $columns}, minmax(0, 1fr));
+    gap: ${DAY_TILE_GAP}px;
+    margin: 0 ${DAY_TILE_OVERLAP}px;
+
+    ${({ $compact }) =>
+        $compact &&
+        css`
+            ${CalendarDayButton} {
+                height: 64px;
+                padding: 0;
+            }
+
+            ${CalendarDayDate} {
+                display: contents;
+            }
+
+            ${CalendarDayWeekday} {
+                justify-self: end;
+                margin-right: var(--day-tile-inset);
+                translate: none;
+            }
+
+            ${CalendarDayMeta} {
+                justify-self: start;
+                margin-left: calc(var(--day-tile-inset) + 4px);
+                translate: none;
+            }
+        `}
+`;
+
+interface CalendarDayButtonProps {
+    $active: boolean;
+}
+
+export const CalendarDayCell = styled.div<{ $mirrored: boolean }>`
+    --day-tile-clip: ${({ $mirrored }) => ($mirrored ? DAY_TILE_CLIP_MIRRORED : DAY_TILE_CLIP)};
+    --day-tile-flip: ${({ $mirrored }) => ($mirrored ? -1 : 1)};
+    --day-tile-inset: ${({ $mirrored }) => ($mirrored ? DAY_TILE_SLANT + 4 : 16)}px;
+
+    position: relative;
+    display: grid;
+    min-width: 0;
+    margin: 0 -${DAY_TILE_OVERLAP}px;
+`;
+
+export const CalendarDayEdge = styled.span<{ $side: "start" | "end" }>`
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: ${DAY_TILE_SLANT}px;
+    background: ${theme.primaryDeep};
+    pointer-events: none;
+    scale: 1 var(--day-tile-flip);
+
+    ${({ $side }) =>
+        $side === "start"
+            ? css`
+                  left: -${DAY_TILE_GAP + 2}px;
+                  clip-path: polygon(0 0, 100% 0, 0 100%);
+              `
+            : css`
+                  right: -${DAY_TILE_GAP + 2}px;
+                  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+              `}
+`;
+
+export const CalendarDayButton = styled.button<CalendarDayButtonProps>`
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 8px 18px;
+    border: 0;
+    background: transparent;
+    color: ${theme.text};
+    cursor: ${({ disabled }) => (disabled ? "default" : "pointer")};
+    opacity: ${({ disabled }) => (disabled ? 0.45 : 1)};
+    text-align: center;
+    clip-path: var(--day-tile-clip);
+
+    &::before,
+    &::after {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        clip-path: var(--day-tile-clip);
+        content: "";
+        pointer-events: none;
+        ${transition({ properties: ["background-color"], duration: "fast" })}
+    }
+
+    &::before {
+        background: ${({ $active }) => ($active ? theme.primaryAction : theme.primaryDeep)};
+    }
+
+    &::after {
+        inset: ${borderWidth.base};
+        background: ${({ $active }) => ($active ? theme.primary : theme.surfaceRaised)};
+    }
+
+    &:not(:disabled):hover {
+        color: ${theme.textAction};
+    }
+
+    &:not(:disabled):hover::before {
+        background: ${theme.primaryAction};
+    }
+`;
+
+export const CalendarDayDate = styled.span`
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+`;
+
+export const CalendarDayDateDetails = styled.span`
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+`;
+
+export const CalendarDayWeekday = styled.span<CalendarDayButtonProps>`
+    overflow: hidden;
+    color: ${theme.primaryAccent};
+    ${typography.captionLabel}
+    text-overflow: ellipsis;
+    translate: 20px;
+    white-space: nowrap;
+
+    ${CalendarDayButton}:not(:disabled):hover & {
+        color: ${theme.primaryAction};
+    }
+`;
+
+export const CalendarDayNumber = styled.strong<CalendarDayButtonProps>`
+    color: ${theme.text};
+    ${textStyle({ size: "display", weight: "bold", lineHeight: "none" })}
+
+    ${CalendarDayButton}:not(:disabled):hover & {
+        color: ${theme.primaryAction};
+    }
+`;
+
+export const CalendarDayMeta = styled.span<CalendarDayButtonProps>`
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 4px;
+    color: ${theme.textSubtle};
+    translate: -20px;
+    ${textStyle({ size: "s", weight: "semibold", spacing: "s", uppercase: true })}
+
+    ${CalendarDayButton}:not(:disabled):hover & {
+        color: ${theme.primaryAction};
+    }
+`;
+
+export const CalendarDayEventCount = styled.strong<CalendarDayButtonProps>`
+    color: ${theme.primaryAccent};
+    ${textStyle({ size: "m", weight: "bold", lineHeight: "none" })}
+
+    ${CalendarDayButton}:not(:disabled):hover & {
+        color: ${theme.primaryAction};
+    }
+`;

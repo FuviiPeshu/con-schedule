@@ -6,9 +6,8 @@ import { fullDayPageSize } from "../../configuration";
 import { usePaginatedSchedule } from "../../hooks/usePaginatedSchedule";
 import { ListDisplayMode } from "../../schedule.types";
 import type { CompactEventRowData, PageSize } from "../../schedule.types";
-import { formatEventDate } from "../../utils/dateTime.utils";
-import { formatDayKey, getCompactEventRows } from "../../utils/scheduleEvents.utils";
-import { getEventDayKey, UNSCHEDULED_FILTER } from "../../utils/scheduleFilters.utils";
+import { getCompactEventRows } from "../../utils/scheduleEvents.utils";
+import { formatDayKey, getDayKeyTitle, getEventDayKey } from "../../utils/scheduleFilters.utils";
 import { CompactEventComponent } from "../CompactEvent";
 import { EventCardComponent } from "../EventCard";
 import { PaginationComponent } from "../Pagination";
@@ -123,10 +122,11 @@ export const ListViewComponent = ({
             ? "rows"
             : undefined;
     const fullDayPageKey = pageSize === fullDayPageSize ? paginationGroupKeys[currentPage - 1] : "";
-    const fullDayPageLabel = fullDayPageKey ? formatDayKey(fullDayPageKey) : "";
+    const dayLabels = useMemo(() => paginationGroupKeys.map(formatDayKey), [paginationGroupKeys]);
+    const fullDayPageLabel = fullDayPageKey ? dayLabels[currentPage - 1] : "";
     const fullDayStatusMinWidth =
         pageSize === fullDayPageSize
-            ? Math.max(...paginationGroupKeys.map((dayKey) => formatDayKey(dayKey).length), 0) + 2
+            ? Math.max(...dayLabels.map((label) => label.length), 0) + 2
             : undefined;
     const filteredEventsOnPage =
         displayMode === ListDisplayMode.Compact
@@ -137,24 +137,20 @@ export const ListViewComponent = ({
         ? `Showing ${filteredEventsOnPage} / ${totalEventsOnPage} items`
         : undefined;
     const paginationStatusText = fullDayPageLabel || undefined;
-    const paginationPageLabels =
-        pageSize === fullDayPageSize ? paginationGroupKeys.map(formatDayKey) : undefined;
+    const paginationStatusTitle = fullDayPageKey ? getDayKeyTitle(fullDayPageKey) : undefined;
+    const paginationPageLabels = pageSize === fullDayPageSize ? dayLabels : undefined;
+    const paginationPageTitles =
+        pageSize === fullDayPageSize ? paginationGroupKeys.map(getDayKeyTitle) : undefined;
 
     const displayEvents = useMemo(
         () =>
             eventsOnPage.map((event, index) => {
-                const dayLabel = event.start
-                    ? formatEventDate(event.start)
-                    : UNSCHEDULED_FILTER.label;
-                const previousEvent = eventsOnPage[index - 1];
-                const previousDayLabel = previousEvent?.start
-                    ? formatEventDate(previousEvent.start)
-                    : UNSCHEDULED_FILTER.label;
+                const dayKey = getEventDayKey(event);
 
                 return {
                     event,
-                    dayLabel,
-                    showDayLabel: index === 0 || dayLabel !== previousDayLabel,
+                    dayKey,
+                    showDayLabel: index === 0 || dayKey !== getEventDayKey(eventsOnPage[index - 1]),
                 };
             }),
         [eventsOnPage]
@@ -171,8 +167,10 @@ export const ListViewComponent = ({
                 itemLabel={paginationItemLabel}
                 rangeText={paginationRangeText}
                 statusText={paginationStatusText}
+                statusTitle={paginationStatusTitle}
                 statusMinWidth={fullDayStatusMinWidth}
                 pageLabels={paginationPageLabels}
+                pageTitles={paginationPageTitles}
                 pageSize={pageSize}
                 pageSizeOptions={pageSizeOptions}
                 position="top"
@@ -188,14 +186,15 @@ export const ListViewComponent = ({
                     <CompactEventRows role="group" aria-label="Compact event list">
                         {compactRowsOnPage.map((row, index) => {
                             const previousRow = compactRowsOnPage[index - 1];
-                            const showDayLabel =
-                                index === 0 || previousRow?.dayLabel !== row.dayLabel;
+                            const showDayLabel = index === 0 || previousRow?.dayKey !== row.dayKey;
 
                             return (
-                                <Fragment key={`${row.dayLabel}-${row.timeLabel}`}>
+                                <Fragment key={`${row.dayKey}-${row.timeLabel}`}>
                                     {showDayLabel && (
                                         <DayMarker>
-                                            <DayLabel>{row.dayLabel}</DayLabel>
+                                            <DayLabel title={getDayKeyTitle(row.dayKey)}>
+                                                {formatDayKey(row.dayKey)}
+                                            </DayLabel>
                                             <DayRule aria-hidden="true" />
                                         </DayMarker>
                                     )}
@@ -216,11 +215,13 @@ export const ListViewComponent = ({
                     </CompactEventRows>
                 ) : (
                     <EventList>
-                        {displayEvents.map(({ event, dayLabel, showDayLabel }) => (
+                        {displayEvents.map(({ event, dayKey, showDayLabel }) => (
                             <Fragment key={event.id}>
                                 {showDayLabel && (
                                     <DayMarker>
-                                        <DayLabel>{dayLabel}</DayLabel>
+                                        <DayLabel title={getDayKeyTitle(dayKey)}>
+                                            {formatDayKey(dayKey)}
+                                        </DayLabel>
                                         <DayRule aria-hidden="true" />
                                     </DayMarker>
                                 )}
@@ -240,8 +241,10 @@ export const ListViewComponent = ({
                     itemLabel={paginationItemLabel}
                     rangeText={paginationRangeText}
                     statusText={paginationStatusText}
+                    statusTitle={paginationStatusTitle}
                     statusMinWidth={fullDayStatusMinWidth}
                     pageLabels={paginationPageLabels}
+                    pageTitles={paginationPageTitles}
                     pageSize={pageSize}
                     pageSizeOptions={pageSizeOptions}
                     position="bottom"

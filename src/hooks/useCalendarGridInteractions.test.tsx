@@ -27,10 +27,15 @@ const setPointerCapture = vi.fn();
 // jsdom has no PointerEvent, so testing-library would drop the pointer id and coordinates
 class PointerEventPolyfill extends MouseEvent {
     pointerId: number;
+    pointerType: string;
 
-    constructor(type: string, init: MouseEventInit & { pointerId?: number } = {}) {
+    constructor(
+        type: string,
+        init: MouseEventInit & { pointerId?: number; pointerType?: string } = {}
+    ) {
         super(type, init);
         this.pointerId = init.pointerId ?? 0;
+        this.pointerType = init.pointerType ?? "";
     }
 }
 
@@ -45,7 +50,7 @@ const Harness = ({ eventCount = 1 }: { eventCount?: number }) => {
 
     return (
         <div ref={contentRef} data-testid="content">
-            <div ref={grid.roomHeaderRef} data-testid="header" />
+            <div ref={grid.roomHeaderViewportRef} data-testid="header" />
             {eventCount > 0 && (
                 <div
                     ref={grid.viewportRef}
@@ -67,7 +72,6 @@ const Harness = ({ eventCount = 1 }: { eventCount?: number }) => {
                     height: grid.availableHeight,
                     panning: grid.isPanning,
                     overflowX: grid.hasHorizontalOverflow,
-                    overflowY: grid.hasVerticalOverflow,
                 })}
             </output>
         </div>
@@ -76,9 +80,20 @@ const Harness = ({ eventCount = 1 }: { eventCount?: number }) => {
 
 const readState = () => JSON.parse(screen.getByTestId("state").textContent ?? "{}");
 
-const drag = (target: Element, from: [number, number], to: [number, number], pointerId = 1) => {
-    fireEvent.pointerDown(target, { pointerId, clientX: from[0], clientY: from[1], button: 0 });
-    fireEvent.pointerMove(target, { pointerId, clientX: to[0], clientY: to[1] });
+const drag = (
+    target: Element,
+    from: [number, number],
+    to: [number, number],
+    { pointerId = 1, pointerType = "mouse" } = {}
+) => {
+    fireEvent.pointerDown(target, {
+        pointerId,
+        pointerType,
+        clientX: from[0],
+        clientY: from[1],
+        button: 0,
+    });
+    fireEvent.pointerMove(target, { pointerId, pointerType, clientX: to[0], clientY: to[1] });
 };
 
 describe("Hooks / useCalendarGridInteractions", () => {
@@ -118,14 +133,13 @@ describe("Hooks / useCalendarGridInteractions", () => {
         vi.unstubAllGlobals();
     });
 
-    it("should measure viewport and overflow", () => {
+    it("should measure viewport and horizontal overflow", () => {
         render(<Harness />);
 
         expect(readState()).toMatchObject({
             width: 800,
             height: 600,
             overflowX: true,
-            overflowY: true,
         });
     });
 
@@ -162,7 +176,7 @@ describe("Hooks / useCalendarGridInteractions", () => {
         expect(disconnect).toHaveBeenCalled();
     });
 
-    it("should pan the grid by dragging", () => {
+    it("should pan the grid by dragging with the mouse", () => {
         render(<Harness />);
         const viewport = screen.getByTestId("viewport");
 
@@ -171,10 +185,24 @@ describe("Hooks / useCalendarGridInteractions", () => {
         expect(viewport.scrollLeft).toBe(100);
         expect(setPointerCapture).toHaveBeenCalledOnce();
         expect(setPointerCapture).toHaveBeenCalledWith(1);
-        expect(screen.getByTestId("header").style.transform).toBe("translateX(-100px)");
+        expect(screen.getByTestId("header").scrollLeft).toBe(100);
         expect(readState().panning).toBe(true);
 
         fireEvent.pointerUp(viewport, { pointerId: 1 });
+        expect(readState().panning).toBe(false);
+    });
+
+    it("should leave touch and pen scrolling to the browser", () => {
+        render(<Harness />);
+        const viewport = screen.getByTestId("viewport");
+
+        drag(viewport, [300, 100], [100, 100], { pointerType: "touch" });
+        fireEvent.pointerUp(viewport, { pointerId: 1, pointerType: "touch" });
+        drag(viewport, [300, 100], [100, 100], { pointerType: "pen" });
+
+        expect(viewport.scrollLeft).toBe(0);
+        expect(screen.getByTestId("content").scrollTop).toBe(0);
+        expect(setPointerCapture).not.toHaveBeenCalled();
         expect(readState().panning).toBe(false);
     });
 
@@ -201,6 +229,37 @@ describe("Hooks / useCalendarGridInteractions", () => {
         fireEvent.pointerUp(viewport, { pointerId: 1 });
         drag(viewport, [0, 400], [0, -9000]);
         expect(content.scrollTop).toBe(900);
+    });
+
+    it("should scroll the page when schedule container does not scroll itself", () => {
+        const page = document.documentElement;
+        Object.defineProperty(document, "scrollingElement", {
+            configurable: true,
+            value: page,
+        });
+        metrics.scrollWidth = 800;
+        metrics.scrollHeight = 600;
+        vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(function (
+            this: Element
+        ) {
+            return this === page ? 3000 : metrics.scrollHeight;
+        });
+        vi.spyOn(Element.prototype, "clientHeight", "get").mockImplementation(function (
+            this: Element
+        ) {
+            return this === page ? 800 : metrics.clientHeight;
+        });
+
+        render(<Harness />);
+        const viewport = screen.getByTestId("viewport");
+        drag(viewport, [0, 400], [0, 300]);
+
+        expect(page.scrollTop).toBe(100);
+        expect(screen.getByTestId("content").scrollTop).toBe(0);
+
+        fireEvent.pointerUp(viewport, { pointerId: 1 });
+        page.scrollTop = 0;
+        Reflect.deleteProperty(document, "scrollingElement");
     });
 
     it("should suppress click that ends a drag but not later clicks", () => {
@@ -236,12 +295,24 @@ describe("Hooks / useCalendarGridInteractions", () => {
         drag(screen.getByRole("button", { name: "Hide" }), [300, 0], [100, 0]);
         expect(viewport.scrollLeft).toBe(0);
 
-        fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 300, button: 2 });
-        fireEvent.pointerMove(viewport, { pointerId: 1, clientX: 100 });
+        fireEvent.pointerDown(viewport, {
+            pointerId: 1,
+            pointerType: "mouse",
+            clientX: 300,
+            button: 2,
+        });
+        fireEvent.pointerMove(viewport, { pointerId: 1, pointerType: "mouse", clientX: 100 });
+
         expect(viewport.scrollLeft).toBe(0);
 
-        fireEvent.pointerDown(viewport, { pointerId: 1, clientX: 300, button: 0 });
-        fireEvent.pointerMove(viewport, { pointerId: 9, clientX: 100 });
+        fireEvent.pointerDown(viewport, {
+            pointerId: 1,
+            pointerType: "mouse",
+            clientX: 300,
+            button: 0,
+        });
+        fireEvent.pointerMove(viewport, { pointerId: 9, pointerType: "mouse", clientX: 100 });
+
         expect(viewport.scrollLeft).toBe(0);
     });
 

@@ -3,7 +3,7 @@ import { TfiClose } from "react-icons/tfi";
 
 import { appliedFilterConfigs } from "../../configuration";
 import { useExpandedFilter } from "../../hooks/useExpandedFilter";
-import type { FilterOptions, ScheduleFilters } from "../../schedule.types";
+import type { FilterOption, FilterOptions, ScheduleFilters } from "../../schedule.types";
 import {
     AppliedFilterCompact,
     AppliedFiltersClear,
@@ -48,19 +48,19 @@ export const AppliedFiltersComponent = ({
                     return [];
                 }
 
-                const displayValue =
-                    filterKey === "search"
-                        ? selectedValues.join(", ")
-                        : selectedValues
-                              .map(
-                                  (selectedValue) =>
-                                      filterOptions[filterKey].find(
-                                          (option) => option.value === selectedValue
-                                      )?.label ?? selectedValue
-                              )
-                              .join(", ");
+                const selectedOptions: FilterOption[] = selectedValues.map(
+                    (selectedValue) =>
+                        (filterKey !== "search" &&
+                            filterOptions[filterKey].find(
+                                (option) => option.value === selectedValue
+                            )) || { value: selectedValue, label: selectedValue }
+                );
+                const displayValue = selectedOptions.map((option) => option.label).join(", ");
+                const titleValue = selectedOptions
+                    .map((option) => option.title ?? option.label)
+                    .join(", ");
 
-                return [{ filterKey, label, displayValue }];
+                return [{ filterKey, label, displayValue, titleValue }];
             }),
         [filterOptions, filters]
     );
@@ -87,25 +87,25 @@ export const AppliedFiltersComponent = ({
 
     return compact && appliedFilters.length === 0 ? null : (
         <AppliedFiltersWrapper
-            $compact={compact}
             role="group"
             aria-label="Applied filters"
             aria-live="polite"
+            $compact={compact}
         >
             <AppliedFiltersLabel $compact={compact}>
                 {compact ? `Filters (${appliedFilters.length})` : "Applied filters"}
             </AppliedFiltersLabel>
             {appliedFilters.length > 0 ? (
                 <AppliedFiltersList $compact={compact}>
-                    {appliedFilters.map(({ filterKey, label, displayValue }) => (
+                    {appliedFilters.map(({ filterKey, label, displayValue, titleValue }) => (
                         <AppliedFilterWrapper
                             key={filterKey}
-                            $compact={compact}
                             onMouseEnter={compact ? () => keepExpanded(filterKey) : undefined}
                             onMouseLeave={
                                 compact ? (event) => handleMouseLeave(filterKey, event) : undefined
                             }
-                            title={!compact ? `${label}: ${displayValue}` : undefined}
+                            title={!compact ? `${label}: ${titleValue}` : undefined}
+                            $compact={compact}
                         >
                             {compact ? (
                                 <>
@@ -113,7 +113,7 @@ export const AppliedFiltersComponent = ({
                                         type="button"
                                         aria-label={`Expand ${label.toLowerCase()} filter`}
                                         aria-expanded={expandedFilter === filterKey}
-                                        title={`${label}: ${displayValue}`}
+                                        title={`${label}: ${titleValue}`}
                                         onMouseEnter={() => {
                                             if (expandedFilter === filterKey) {
                                                 keepExpanded(filterKey);
@@ -130,7 +130,6 @@ export const AppliedFiltersComponent = ({
                                     </AppliedFilterCompact>
                                     {expandedFilter === filterKey && (
                                         <ExpandedAppliedFilterWrapper
-                                            $visible={fadingFilter !== filterKey}
                                             role="group"
                                             aria-label={`${label} filter details`}
                                             onMouseEnter={() => keepExpanded(filterKey)}
@@ -139,12 +138,13 @@ export const AppliedFiltersComponent = ({
                                             }
                                             onFocus={() => keepExpanded(filterKey)}
                                             onBlur={(event) => handleBlur(filterKey, event)}
+                                            $visible={fadingFilter !== filterKey}
                                         >
                                             <ExpandedAppliedFilter>
                                                 <ExpandedAppliedFilterLabel>
                                                     {label}
                                                 </ExpandedAppliedFilterLabel>
-                                                <ExpandedAppliedFilterValue title={displayValue}>
+                                                <ExpandedAppliedFilterValue title={titleValue}>
                                                     {displayValue}
                                                 </ExpandedAppliedFilterValue>
                                             </ExpandedAppliedFilter>
@@ -179,7 +179,7 @@ export const AppliedFiltersComponent = ({
                                             <TfiClose aria-hidden="true" focusable="false" />
                                         </AppliedFiltersRemove>
                                     </AppliedFilterWrapperHeader>
-                                    <AppliedFiltersValue title={displayValue}>
+                                    <AppliedFiltersValue title={titleValue}>
                                         {displayValue}
                                     </AppliedFiltersValue>
                                 </>

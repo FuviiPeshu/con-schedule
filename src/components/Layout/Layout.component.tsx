@@ -57,7 +57,7 @@ export const LayoutComponent: FC<PropsWithChildren> = ({ children }) => {
                     </Brand>
                     <HeaderMeta>
                         <HeaderStatus $state={feedState}>
-                            <StatusDot $state={feedState} aria-hidden="true" />
+                            <StatusDot aria-hidden="true" $state={feedState} />
                             <HeaderColumn>
                                 <HeaderColumnLabel>
                                     {feedState === FeedState.Countdown ? "Starts in" : "Status"}

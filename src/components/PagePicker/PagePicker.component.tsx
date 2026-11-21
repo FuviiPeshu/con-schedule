@@ -16,8 +16,10 @@ export interface PagePickerProps {
     currentPage: number;
     totalPages: number;
     statusText: string;
+    statusTitle?: string;
     statusMinWidth?: number;
     pageLabels?: readonly string[];
+    pageTitles?: readonly (string | undefined)[];
     position: "top" | "bottom";
     onPageChange: (page: number) => void;
 }
@@ -25,6 +27,7 @@ export interface PagePickerProps {
 interface PageOption {
     page: number;
     text: string;
+    title?: string;
     label?: string;
 }
 
@@ -32,8 +35,10 @@ export const PagePickerComponent = ({
     currentPage,
     totalPages,
     statusText,
+    statusTitle,
     statusMinWidth,
     pageLabels,
+    pageTitles,
     position,
     onPageChange,
 }: PagePickerProps) => {
@@ -60,6 +65,7 @@ export const PagePickerComponent = ({
                 return {
                     page,
                     label,
+                    title: pageTitles?.[index],
                     text: label ?? `Page ${padNumber(page, totalPages)}`,
                 };
             }).filter(
@@ -68,7 +74,7 @@ export const PagePickerComponent = ({
                     String(page).includes(normalizedQuery) ||
                     (label !== undefined && normalizeText(label).includes(normalizedQuery))
             ),
-        [totalPages, pageLabels, normalizedQuery]
+        [totalPages, pageLabels, pageTitles, normalizedQuery]
     );
 
     const handleClose = () => {
@@ -97,7 +103,9 @@ export const PagePickerComponent = ({
     };
 
     return totalPages <= 1 ? (
-        <PagePickerStatus $minWidth={statusMinWidth}>{statusText}</PagePickerStatus>
+        <PagePickerStatus title={statusTitle} $minWidth={statusMinWidth}>
+            {statusText}
+        </PagePickerStatus>
     ) : (
         <PopoverComponent
             open={open}
@@ -110,8 +118,9 @@ export const PagePickerComponent = ({
                     aria-label={`Select page (${position})`}
                     aria-haspopup="dialog"
                     aria-expanded={open}
-                    $minWidth={statusMinWidth}
+                    title={statusTitle}
                     onClick={() => (open ? handleClose() : setOpen(true))}
+                    $minWidth={statusMinWidth}
                 >
                     {statusText}
                 </PagePickerTrigger>
@@ -134,10 +143,11 @@ export const PagePickerComponent = ({
                 <PopoverEmpty>No matching pages.</PopoverEmpty>
             ) : (
                 <PagePickerList ref={listRef}>
-                    {matchingPages.map(({ page, text }) => (
+                    {matchingPages.map(({ page, text, title }) => (
                         <li key={page}>
                             <PagePickerItem
                                 type="button"
+                                title={title}
                                 aria-current={page === currentPage ? "page" : undefined}
                                 data-popover-item
                                 onClick={() => selectPage(page)}

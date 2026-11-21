@@ -7,15 +7,14 @@ import { theme } from "../../styles/theme";
 import { fontSize, textStyle, typography } from "../../styles/typography";
 import { gridHalfCellHeight } from "../../utils/calendarLayout.utils";
 import { ButtonComponent } from "../Button";
-import { SegmentedButtonGroupComponent } from "../SegmentedButtonGroup";
 
-interface CalendarEventLayoutProps {
-    $trackColor: string;
-    $top: number;
-    $height: number;
-    $left: number;
-    $width: number;
-}
+const stickyFirstColumn = css`
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: ${theme.surfaceDark};
+    box-shadow: 8px -8px 8px -8px ${theme.black};
+`;
 
 export const CalendarViewWrapper = styled.section`
     display: flex;
@@ -26,14 +25,6 @@ export const CalendarViewWrapper = styled.section`
     background: ${theme.surfaceDark};
 `;
 
-export const CalendarDayTabs = styled(SegmentedButtonGroupComponent)`
-    border-top: none;
-`;
-
-export const CalendarDayLabel = styled.strong`
-    ${textStyle({ size: "base", weight: "bold", lineHeight: "tight" })}
-`;
-
 export const CalendarRoomControls = styled.div`
     display: flex;
     flex-wrap: wrap;
@@ -41,7 +32,7 @@ export const CalendarRoomControls = styled.div`
     gap: 4px;
     max-height: none;
     overflow: visible;
-    margin: 8px;
+    margin: 0 16px 16px;
 `;
 
 export const CalendarRoomControlsLabel = styled.span`
@@ -83,27 +74,24 @@ export const CalendarRoomHeaderViewport = styled.div`
     width: 100%;
     overflow: hidden;
     background: ${theme.surfaceDark};
+    box-shadow: 8px 8px 8px -8px ${theme.black};
 `;
 
-export const CalendarScrollViewport = styled.div<{
-    $panning: boolean;
-    $dragEnabled: boolean;
-}>`
+export const CalendarScrollViewport = styled.div<{ $panning: boolean }>`
     flex: 1 0 auto;
     min-height: 0;
     width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
     cursor: ${({ $panning }) => ($panning ? "grabbing" : "grab")};
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
-    touch-action: ${({ $dragEnabled }) => ($dragEnabled ? "none" : "pan-y")};
+    touch-action: pan-x pan-y;
     user-select: none;
 
     ${({ $panning }) =>
         $panning &&
         css`
-            touch-action: none;
-
             & * {
                 pointer-events: none;
             }
@@ -139,9 +127,7 @@ export const CalendarCanvas = styled.div`
 `;
 
 export const CalendarGridHours = styled.div<{ $width: number; $height: number }>`
-    position: absolute;
-    top: 0;
-    left: 0;
+    ${stickyFirstColumn}
     width: ${({ $width }) => `${$width}px`};
     height: ${({ $height }) => `${$height}px`};
     border-right: ${borderWidth.thin} solid ${theme.primaryDeep};
@@ -161,9 +147,9 @@ export const CalendarGridLane = styled.div<{
 `;
 
 export const CalendarGridRoomLabelColumn = styled.div<{ $height: number }>`
+    ${stickyFirstColumn}
     width: 176px;
     height: ${({ $height }) => `${$height}px`};
-    background: ${theme.surfaceDark};
 `;
 
 export const CalendarGridRoomLabel = styled.div<{ $height: number }>`
@@ -203,11 +189,13 @@ export const CalendarRoomCorner = styled.div`
 `;
 
 export const CalendarOrientationButton = styled(ButtonComponent)`
+    ${stickyFirstColumn}
+    z-index: 4;
     border-left: 0;
 
     &:not(:disabled):hover,
     &:focus-visible {
-        background: ${theme.surfaceHover}80;
+        background: ${theme.surfaceHover};
         color: ${theme.primaryAction};
     }
 `;
@@ -281,16 +269,20 @@ export const CalendarHourLine = styled.span`
     opacity: 0.64;
 `;
 
-export const CalendarEvent = styled(Link).attrs<CalendarEventLayoutProps>(
-    ({ $top, $height, $left, $width }) => ({
-        style: {
-            top: $top,
-            height: $height,
-            left: $left,
-            width: $width,
-        },
-    })
-)<CalendarEventLayoutProps>`
+export const CalendarEvent = styled(Link).attrs<{
+    $trackColor: string;
+    $top: number;
+    $height: number;
+    $left: number;
+    $width: number;
+}>(({ $top, $height, $left, $width }) => ({
+    style: {
+        top: $top,
+        height: $height,
+        left: $left,
+        width: $width,
+    },
+}))`
     position: absolute;
     overflow: auto;
     padding: 4px 8px;

@@ -208,6 +208,7 @@ export const CollapsedFilterControls = ({
                                             type="button"
                                             role="option"
                                             aria-selected={filters.date === option.value}
+                                            title={option.title}
                                             data-popover-item
                                             onClick={() => onFilterChange("date", option.value)}
                                         >

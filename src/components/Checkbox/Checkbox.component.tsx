@@ -29,7 +29,7 @@ export const CheckboxComponent = ({
     compact = false,
     ...props
 }: CheckboxProps) => (
-    <CheckboxLabel $bold={bold} $compact={compact} title={compact ? label : undefined}>
+    <CheckboxLabel title={compact ? label : undefined} $bold={bold} $compact={compact}>
         <CheckboxControl>
             <CheckboxInput
                 {...props}

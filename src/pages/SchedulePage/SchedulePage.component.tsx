@@ -275,9 +275,9 @@ export const SchedulePage = () => {
             <ScheduleContent
                 ref={scheduleContentRef}
                 data-testid="schedule-content"
+                onScroll={handleScheduleScroll}
                 $calendarMode={activeScheduleView === ScheduleView.Calendar}
                 $verticalScrollbarWidth={verticalScrollbarWidth}
-                onScroll={handleScheduleScroll}
             >
                 <ScheduleBody $calendarMode={activeScheduleView === ScheduleView.Calendar}>
                     {isError && <ErrorBanner>Error occured, showing mock data.</ErrorBanner>}

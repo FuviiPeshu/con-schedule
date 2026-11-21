@@ -10,10 +10,11 @@ import {
     formatEventTime,
     formatScheduleDay,
     getScheduleDayKey,
+    getScheduleDayParts,
     getScheduleMinuteOffset,
     parseClockTime,
 } from "./dateTime.utils";
-import { getEventDayKey, UNSCHEDULED_FILTER } from "./scheduleFilters.utils";
+import { getEventDayKey } from "./scheduleFilters.utils";
 
 /** Uses duration when no end is provided; unscheduled events have no end */
 const getEventEndIso = (event: EventSlot): string | null => {
@@ -136,13 +137,18 @@ export const getCalendarDays = (events: EventSlot[]): CalendarDay[] => {
     return [...dayKeys].flatMap((value) => {
         const eventsCount = events.filter((event) => eventOverlapsScheduleDay(event, value)).length;
 
-        return eventsCount > 0 ? [{ value, label: formatScheduleDay(value), eventsCount }] : [];
+        return eventsCount > 0
+            ? [
+                  {
+                      value,
+                      label: formatScheduleDay(value),
+                      ...getScheduleDayParts(value),
+                      eventsCount,
+                  },
+              ]
+            : [];
     });
 };
-
-/** Formats a convention-day key or the Unscheduled bucket for display */
-export const formatDayKey = (dayKey: string): string =>
-    dayKey === UNSCHEDULED_FILTER.value ? UNSCHEDULED_FILTER.label : formatScheduleDay(dayKey);
 
 /** Groups consecutive events by convention day and local start time */
 export const getCompactEventRows = (events: EventSlot[]): CompactEventRowData[] => {
@@ -158,7 +164,7 @@ export const getCompactEventRows = (events: EventSlot[]): CompactEventRowData[] 
             return;
         }
 
-        rows.push({ dayKey, dayLabel: formatDayKey(dayKey), timeLabel, events: [event] });
+        rows.push({ dayKey, timeLabel, events: [event] });
     });
 
     return rows;

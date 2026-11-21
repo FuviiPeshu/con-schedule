@@ -51,15 +51,15 @@ export const SegmentedButtonGroupComponent = <T extends string>({
                 <SegmentedButton
                     key={option.value}
                     type="button"
-                    $active={value === option.value}
-                    $orientation={orientation}
-                    $fill={fill}
-                    $custom={typeof option.content !== "string"}
                     aria-label={label}
                     title={label}
                     aria-pressed={value === option.value}
                     disabled={option.disabled}
                     onClick={() => onChange(option.value)}
+                    $active={value === option.value}
+                    $orientation={orientation}
+                    $fill={fill}
+                    $custom={typeof option.content !== "string"}
                 >
                     {orientation !== "vertical" && option.content}
                     {option.icon && (

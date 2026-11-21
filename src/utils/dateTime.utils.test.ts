@@ -4,13 +4,16 @@ import { EventState } from "../schedule.types";
 import {
     formatCountdown,
     formatEventDate,
+    formatEventDateTooltip,
     formatEventDuration,
     formatEventTime,
     formatScheduleDay,
+    formatScheduleDayTooltip,
     getEventLocalMinutes,
     getEventState,
     getFeedState,
     getScheduleDayKey,
+    getScheduleDayParts,
     getScheduleMinuteOffset,
     isEventLive,
     parseConventionDate,
@@ -173,13 +176,26 @@ describe("Utils / getEventLocalMinutes", () => {
 });
 
 describe("Utils / day labels", () => {
-    it("should keep day number attached to the month", () => {
-        expect(formatScheduleDay("2026-08-20")).toBe("Thursday, Aug\u00A020");
-        expect(formatEventDate("2026-08-20T14:50:00Z")).toBe("Thursday, Aug\u00A020");
+    it("should split day key into weekday, day and month", () => {
+        expect(getScheduleDayParts("2026-08-20")).toEqual({
+            weekday: "Thursday",
+            day: "20th",
+            month: "August",
+        });
+    });
+
+    it("should format schedule days and event dates the same way", () => {
+        expect(formatScheduleDay("2026-08-20")).toBe("Thursday (20th\u00A0August)");
+        expect(formatEventDate("2026-08-20T14:50:00Z")).toBe("Thursday (20th\u00A0August)");
     });
 
     it("should label events by their local date rather than the UTC date", () => {
-        expect(formatEventDate("2026-08-20T22:30:00Z")).toBe("Friday, Aug\u00A021");
+        expect(formatEventDate("2026-08-20T22:30:00Z")).toBe("Friday (21st\u00A0August)");
+    });
+
+    it("should provide the same date as weekday (yyyy-MM-dd) for tooltips", () => {
+        expect(formatScheduleDayTooltip("2026-08-20")).toBe("Thursday (2026-08-20)");
+        expect(formatEventDateTooltip("2026-08-20T22:30:00Z")).toBe("Friday (2026-08-21)");
     });
 });
 

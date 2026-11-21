@@ -70,8 +70,8 @@ export const MultiSelectComponent = ({
                     aria-haspopup="dialog"
                     aria-expanded={open}
                     disabled={disabled}
-                    $size={size}
                     onClick={() => (open ? close() : setOpen(true))}
+                    $size={size}
                 >
                     <SelectSummary>
                         {selectedLabels.length > 0 ? selectedLabels.join(", ") : emptyLabel}

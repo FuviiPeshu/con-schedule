@@ -8,7 +8,9 @@ import type { ScheduleFilters } from "../schedule.types";
 import {
     emptyFilters,
     eventMatchesFilters,
-    getEventDate,
+    formatDayKey,
+    getDayKeyTitle,
+    getEventDayKey,
     getEventSearchText,
     getFilterOptions,
     uniqueOptions,
@@ -49,14 +51,22 @@ describe("Utils / Schedule Filters", () => {
         const eventWithoutDate = { ...loungeEvent, start: null };
         const options = getFilterOptions([openingEvent, loungeEvent, eventWithoutDate]);
 
-        expect(getEventDate(eventWithoutDate)).toBe("");
+        expect(getEventDayKey(eventWithoutDate)).toBe(UNSCHEDULED_FILTER.value);
         expect(options.room).toEqual([
             { value: "Auditorium", label: "Auditorium" },
             { value: "Fursuit Lounge", label: "Fursuit Lounge" },
         ]);
         expect(options.date).toEqual([
-            { value: "2026-08-20", label: "2026-08-20" },
-            { value: "2026-08-21", label: "2026-08-21" },
+            {
+                value: "2026-08-20",
+                label: "Thursday (20th\u00A0August)",
+                title: "Thursday (2026-08-20)",
+            },
+            {
+                value: "2026-08-21",
+                label: "Friday (21st\u00A0August)",
+                title: "Friday (2026-08-21)",
+            },
             { value: UNSCHEDULED_FILTER.value, label: UNSCHEDULED_FILTER.label },
         ]);
         expect(options.tag).toEqual([
@@ -211,7 +221,7 @@ describe("Utils / Schedule Filters", () => {
             end: "2026-08-21T03:00:00+02:00",
         };
 
-        expect(getEventDate(afterMidnightEvent)).toBe("2026-08-20");
+        expect(getEventDayKey(afterMidnightEvent)).toBe("2026-08-20");
         expect(eventMatchesFilters(afterMidnightEvent, withFilters({ date: "2026-08-20" }))).toBe(
             true
         );
@@ -219,8 +229,19 @@ describe("Utils / Schedule Filters", () => {
             false
         );
         expect(getFilterOptions([afterMidnightEvent]).date).toEqual([
-            { value: "2026-08-20", label: "2026-08-20" },
+            {
+                value: "2026-08-20",
+                label: "Thursday (20th\u00A0August)",
+                title: "Thursday (2026-08-20)",
+            },
         ]);
+    });
+
+    it("should format schedule days and the unscheduled values", () => {
+        expect(formatDayKey("2026-08-20")).toBe("Thursday (20th\u00A0August)");
+        expect(formatDayKey(UNSCHEDULED_FILTER.value)).toBe(UNSCHEDULED_FILTER.label);
+        expect(getDayKeyTitle("2026-08-20")).toBe("Thursday (2026-08-20)");
+        expect(getDayKeyTitle(UNSCHEDULED_FILTER.value)).toBeUndefined();
     });
 
     it("should treat regular expression characters in the search as plain text", () => {

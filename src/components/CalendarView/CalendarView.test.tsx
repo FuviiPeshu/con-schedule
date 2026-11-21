@@ -36,10 +36,10 @@ const pageElements = {
         });
     },
     get thursdayButton() {
-        return screen.getByRole("button", { name: "Thursday, Aug\u00A020 (2 events)" });
+        return screen.getByRole("button", { name: "Thursday (20th\u00A0August) (2 events)" });
     },
     get fridayButton() {
-        return screen.getByRole("button", { name: "Friday, Aug\u00A021 (1 events)" });
+        return screen.getByRole("button", { name: "Friday (21st\u00A0August) (1 events)" });
     },
     get hideSecondRoomButton() {
         return screen.getByRole("button", { name: "Hide Second Room" });
