@@ -38,7 +38,7 @@ export const SchedulePageShell = styled.div<{ $filtersOpen: boolean }>`
 `;
 
 export const ScheduleContent = styled.div<{
-    $calendarMode: boolean;
+    $gridMode: boolean;
     $verticalScrollbarWidth: number;
 }>`
     --schedule-scrollbar-width: ${({ $verticalScrollbarWidth }) => `${$verticalScrollbarWidth}px`};
@@ -46,13 +46,13 @@ export const ScheduleContent = styled.div<{
     grid-area: content;
     overflow-x: hidden;
     overflow-y: auto;
-    padding: ${({ $calendarMode }) => ($calendarMode ? "0" : "0 16px")};
+    padding: ${({ $gridMode }) => ($gridMode ? "0" : "0 16px")};
     scrollbar-gutter: ${({ $verticalScrollbarWidth }) =>
         $verticalScrollbarWidth > 0 ? "stable" : "auto"};
     ${scrollbar()}
 
-    ${({ $calendarMode }) =>
-        $calendarMode &&
+    ${({ $gridMode }) =>
+        $gridMode &&
         css`
             display: block;
             overflow-x: hidden;
@@ -68,14 +68,14 @@ export const ScheduleContent = styled.div<{
     }
 `;
 
-export const ScheduleBody = styled.div<{ $calendarMode: boolean }>`
+export const ScheduleBody = styled.div<{ $gridMode: boolean }>`
     display: flex;
     flex-direction: column;
     min-width: 0;
     min-height: 100%;
 
     ${media.mobile} {
-        padding: ${({ $calendarMode }) => ($calendarMode ? "0" : "16px 20px")};
+        padding: ${({ $gridMode }) => ($gridMode ? "0" : "16px 20px")};
     }
 `;
 

@@ -1,4 +1,4 @@
-import { TfiCalendar, TfiViewGrid, TfiViewListAlt } from "react-icons/tfi";
+import { TfiLayers, TfiLayoutGrid3, TfiViewListAlt } from "react-icons/tfi";
 
 import { ListDisplayMode, ScheduleView } from "../../schedule.types";
 import { CheckboxComponent } from "../Checkbox";
@@ -7,7 +7,7 @@ import { ViewControls } from "./ScheduleViewControls.styled";
 
 const viewOptions = [
     { value: ScheduleView.List, content: "List view", icon: <TfiViewListAlt /> },
-    { value: ScheduleView.Calendar, content: "Calendar view", icon: <TfiCalendar /> },
+    { value: ScheduleView.Grid, content: "Grid view", icon: <TfiLayoutGrid3 /> },
 ] as const;
 
 interface ScheduleViewControlsProps {
@@ -37,11 +37,11 @@ export const ScheduleViewControlsComponent = ({
             label="Compact"
             compact={collapsed}
             checked={listDisplayMode === ListDisplayMode.Compact}
-            disabled={view === ScheduleView.Calendar}
+            disabled={view === ScheduleView.Grid}
             onChange={(checked) =>
                 onListDisplayModeChange(checked ? ListDisplayMode.Compact : ListDisplayMode.Full)
             }
-            icon={<TfiViewGrid aria-hidden="true" focusable="false" />}
+            icon={<TfiLayers aria-hidden="true" focusable="false" />}
             bold
         />
     </ViewControls>

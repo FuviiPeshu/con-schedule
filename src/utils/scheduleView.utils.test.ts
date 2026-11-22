@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { ScheduleView } from "../schedule.types";
-import { resolveScheduleView } from "./scheduleView.utils";
+import {
+    readStoredScheduleView,
+    resolveScheduleView,
+    scheduleViewStorageKey,
+} from "./scheduleView.utils";
 
 const resolve = (query: string, options: { reset?: boolean; storedView?: ScheduleView } = {}) =>
     resolveScheduleView({
@@ -11,34 +15,38 @@ const resolve = (query: string, options: { reset?: boolean; storedView?: Schedul
     });
 
 describe("Utils / resolveScheduleView", () => {
+    it("should default to list view (e.g. for an unsupported stored view)", () => {
+        window.localStorage.setItem(scheduleViewStorageKey, JSON.stringify("unsupported"));
+
+        expect(readStoredScheduleView()).toBe(ScheduleView.List);
+    });
+
     it("should fall back to the stored view when the URL has no position", () => {
-        expect(resolve("", { storedView: ScheduleView.Calendar })).toBe(ScheduleView.Calendar);
+        expect(resolve("", { storedView: ScheduleView.Grid })).toBe(ScheduleView.Grid);
         expect(resolve("?room=Auditorium", { storedView: ScheduleView.List })).toBe(
             ScheduleView.List
         );
     });
 
-    it("should open the calendar for a shared day even when the list was stored", () => {
+    it("should open the grid for a shared day even when the list was stored", () => {
         expect(resolve("?date=2026-08-21", { storedView: ScheduleView.List })).toBe(
-            ScheduleView.Calendar
+            ScheduleView.Grid
         );
     });
 
     it("should open the list for a page, with or without a day (FULL DAY)", () => {
-        expect(resolve("?page=2", { storedView: ScheduleView.Calendar })).toBe(ScheduleView.List);
-        expect(resolve("?date=2026-08-21&page=1", { storedView: ScheduleView.Calendar })).toBe(
+        expect(resolve("?page=2", { storedView: ScheduleView.Grid })).toBe(ScheduleView.List);
+        expect(resolve("?date=2026-08-21&page=1", { storedView: ScheduleView.Grid })).toBe(
             ScheduleView.List
         );
     });
 
     it("should let reset take priority over a URL-selected view", () => {
-        expect(resolve("", { reset: true, storedView: ScheduleView.Calendar })).toBe(
-            ScheduleView.List
-        );
+        expect(resolve("", { reset: true, storedView: ScheduleView.Grid })).toBe(ScheduleView.List);
         expect(resolve("?date=2026-08-21", { reset: true, storedView: ScheduleView.List })).toBe(
             ScheduleView.List
         );
-        expect(resolve("?page=1", { reset: true, storedView: ScheduleView.Calendar })).toBe(
+        expect(resolve("?page=1", { reset: true, storedView: ScheduleView.Grid })).toBe(
             ScheduleView.List
         );
     });

@@ -10,13 +10,13 @@ const DAY_TILE_OVERLAP = (DAY_TILE_SLANT - DAY_TILE_GAP) / 2;
 const DAY_TILE_CLIP = `polygon(${DAY_TILE_SLANT}px 0, 100% 0, calc(100% - ${DAY_TILE_SLANT}px) 100%, 0 100%)`;
 const DAY_TILE_CLIP_MIRRORED = `polygon(0 0, calc(100% - ${DAY_TILE_SLANT}px) 0, 100% 100%, ${DAY_TILE_SLANT}px 100%)`;
 
-export const CalendarDayPicker = styled.section`
+export const GridDayPicker = styled.section`
     display: grid;
     gap: 8px;
     padding: 16px;
 `;
 
-export const CalendarDayStrip = styled.div<{ $columns: number; $compact: boolean }>`
+export const GridDayStrip = styled.div<{ $columns: number; $compact: boolean }>`
     display: grid;
     grid-template-columns: repeat(${({ $columns }) => $columns}, minmax(0, 1fr));
     gap: ${DAY_TILE_GAP}px;
@@ -25,22 +25,22 @@ export const CalendarDayStrip = styled.div<{ $columns: number; $compact: boolean
     ${({ $compact }) =>
         $compact &&
         css`
-            ${CalendarDayButton} {
+            ${GridDayButton} {
                 height: 64px;
                 padding: 0;
             }
 
-            ${CalendarDayDate} {
+            ${GridDayDate} {
                 display: contents;
             }
 
-            ${CalendarDayWeekday} {
+            ${GridDayWeekday} {
                 justify-self: end;
                 margin-right: var(--day-tile-inset);
                 translate: none;
             }
 
-            ${CalendarDayMeta} {
+            ${GridDayMeta} {
                 justify-self: start;
                 margin-left: calc(var(--day-tile-inset) + 4px);
                 translate: none;
@@ -48,11 +48,11 @@ export const CalendarDayStrip = styled.div<{ $columns: number; $compact: boolean
         `}
 `;
 
-interface CalendarDayButtonProps {
+interface GridDayButtonProps {
     $active: boolean;
 }
 
-export const CalendarDayCell = styled.div<{ $mirrored: boolean }>`
+export const GridDayCell = styled.div<{ $mirrored: boolean }>`
     --day-tile-clip: ${({ $mirrored }) => ($mirrored ? DAY_TILE_CLIP_MIRRORED : DAY_TILE_CLIP)};
     --day-tile-flip: ${({ $mirrored }) => ($mirrored ? -1 : 1)};
     --day-tile-inset: ${({ $mirrored }) => ($mirrored ? DAY_TILE_SLANT + 4 : 16)}px;
@@ -63,7 +63,7 @@ export const CalendarDayCell = styled.div<{ $mirrored: boolean }>`
     margin: 0 -${DAY_TILE_OVERLAP}px;
 `;
 
-export const CalendarDayEdge = styled.span<{ $side: "start" | "end" }>`
+export const GridDayEdge = styled.span<{ $side: "start" | "end" }>`
     position: absolute;
     top: 0;
     bottom: 0;
@@ -84,7 +84,7 @@ export const CalendarDayEdge = styled.span<{ $side: "start" | "end" }>`
               `}
 `;
 
-export const CalendarDayButton = styled.button<CalendarDayButtonProps>`
+export const GridDayButton = styled.button<GridDayButtonProps>`
     position: relative;
     isolation: isolate;
     display: grid;
@@ -130,13 +130,13 @@ export const CalendarDayButton = styled.button<CalendarDayButtonProps>`
     }
 `;
 
-export const CalendarDayDate = styled.span`
+export const GridDayDate = styled.span`
     display: grid;
     justify-items: center;
     gap: 2px;
 `;
 
-export const CalendarDayDateDetails = styled.span`
+export const GridDayDateDetails = styled.span`
     display: flex;
     align-items: center;
     justify-content: center;
@@ -144,7 +144,7 @@ export const CalendarDayDateDetails = styled.span`
     min-width: 0;
 `;
 
-export const CalendarDayWeekday = styled.span<CalendarDayButtonProps>`
+export const GridDayWeekday = styled.span<GridDayButtonProps>`
     overflow: hidden;
     color: ${theme.primaryAccent};
     ${typography.captionLabel}
@@ -152,21 +152,21 @@ export const CalendarDayWeekday = styled.span<CalendarDayButtonProps>`
     translate: 20px;
     white-space: nowrap;
 
-    ${CalendarDayButton}:not(:disabled):hover & {
+    ${GridDayButton}:not(:disabled):hover & {
         color: ${theme.primaryAction};
     }
 `;
 
-export const CalendarDayNumber = styled.strong<CalendarDayButtonProps>`
+export const GridDayNumber = styled.strong<GridDayButtonProps>`
     color: ${theme.text};
     ${textStyle({ size: "display", weight: "bold", lineHeight: "none" })}
 
-    ${CalendarDayButton}:not(:disabled):hover & {
+    ${GridDayButton}:not(:disabled):hover & {
         color: ${theme.primaryAction};
     }
 `;
 
-export const CalendarDayMeta = styled.span<CalendarDayButtonProps>`
+export const GridDayMeta = styled.span<GridDayButtonProps>`
     display: flex;
     align-items: baseline;
     justify-content: center;
@@ -175,16 +175,16 @@ export const CalendarDayMeta = styled.span<CalendarDayButtonProps>`
     translate: -20px;
     ${textStyle({ size: "s", weight: "semibold", spacing: "s", uppercase: true })}
 
-    ${CalendarDayButton}:not(:disabled):hover & {
+    ${GridDayButton}:not(:disabled):hover & {
         color: ${theme.primaryAction};
     }
 `;
 
-export const CalendarDayEventCount = styled.strong<CalendarDayButtonProps>`
+export const GridDayEventCount = styled.strong<GridDayButtonProps>`
     color: ${theme.primaryAccent};
     ${textStyle({ size: "m", weight: "bold", lineHeight: "none" })}
 
-    ${CalendarDayButton}:not(:disabled):hover & {
+    ${GridDayButton}:not(:disabled):hover & {
         color: ${theme.primaryAction};
     }
 `;

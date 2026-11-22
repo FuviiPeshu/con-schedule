@@ -8,8 +8,8 @@ const pageElements = {
     get listViewButton() {
         return screen.getByRole("button", { name: "List view" });
     },
-    get calendarViewButton() {
-        return screen.getByRole("button", { name: "Calendar view" });
+    get gridViewButton() {
+        return screen.getByRole("button", { name: "Grid view" });
     },
     get compactViewCheckbox() {
         return screen.getByRole("checkbox", { name: "Compact" });
@@ -45,11 +45,11 @@ describe("Components / ScheduleViewControls", () => {
         const { onViewChange } = setup(ScheduleView.List);
 
         expect(pageElements.listViewButton).toHaveAttribute("aria-pressed", "true");
-        expect(pageElements.calendarViewButton).toHaveAttribute("aria-pressed", "false");
+        expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "false");
 
-        fireEvent.click(pageElements.calendarViewButton);
+        fireEvent.click(pageElements.gridViewButton);
 
-        expect(onViewChange).toHaveBeenCalledWith(ScheduleView.Calendar);
+        expect(onViewChange).toHaveBeenCalledWith(ScheduleView.Grid);
     });
 
     it("should offer compact option in the list and report its change", () => {
@@ -70,8 +70,8 @@ describe("Components / ScheduleViewControls", () => {
         expect(onListDisplayModeChange).toHaveBeenCalledWith(ListDisplayMode.Full);
     });
 
-    it("should disable compact option in the calendar view", () => {
-        setup(ScheduleView.Calendar);
+    it("should disable compact option in the grid view", () => {
+        setup(ScheduleView.Grid);
 
         expect(pageElements.compactViewCheckbox).toBeDisabled();
     });
@@ -84,22 +84,22 @@ describe("Components / ScheduleViewControls", () => {
         );
 
         expect(pageElements.listViewButton).toHaveAttribute("aria-pressed", "true");
-        expect(pageElements.calendarViewButton).toHaveAttribute("aria-pressed", "false");
+        expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "false");
         expect(pageElements.listViewButton.querySelector("svg")).toBeInTheDocument();
         expect(pageElements.compactViewCheckbox).toBeChecked();
         expect(screen.queryByText("Compact")).not.toBeInTheDocument();
 
-        fireEvent.click(pageElements.calendarViewButton);
+        fireEvent.click(pageElements.gridViewButton);
         fireEvent.click(pageElements.compactViewCheckbox);
 
-        expect(onViewChange).toHaveBeenCalledWith(ScheduleView.Calendar);
+        expect(onViewChange).toHaveBeenCalledWith(ScheduleView.Grid);
         expect(onListDisplayModeChange).toHaveBeenCalledWith(ListDisplayMode.Full);
     });
 
-    it("should disable compact control when a collapsed panel shows calendar view", () => {
-        setup(ScheduleView.Calendar, ListDisplayMode.Full, true);
+    it("should disable compact control when a collapsed panel shows grid view", () => {
+        setup(ScheduleView.Grid, ListDisplayMode.Full, true);
 
         expect(pageElements.compactViewCheckbox).toBeDisabled();
-        expect(pageElements.calendarViewButton).toHaveAttribute("aria-pressed", "true");
+        expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "true");
     });
 });

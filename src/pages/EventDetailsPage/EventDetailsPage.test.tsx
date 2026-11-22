@@ -197,7 +197,7 @@ describe("Pages / EventDetailsPage", () => {
             );
         });
 
-        it("should link values to the calendar view if event was opened from it", () => {
+        it("should link values to the grid view if event was opened from it", () => {
             renderEvent({ path: "/event/621?tag=Music&date=2026-08-21" });
 
             expect(screen.getByRole("link", { name: "Information" })).toHaveAttribute(
@@ -207,7 +207,7 @@ describe("Pages / EventDetailsPage", () => {
         });
 
         it("should keep the stored view when the details URL names none", () => {
-            window.localStorage.setItem("con-schedule:EF30:view", JSON.stringify("calendar"));
+            window.localStorage.setItem("con-schedule:EF30:view", JSON.stringify("grid"));
             renderEvent();
 
             expect(screen.getByRole("link", { name: "Auditorium" })).toHaveAttribute(

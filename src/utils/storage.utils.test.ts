@@ -33,7 +33,7 @@ describe("Utils / Storage", () => {
     });
 
     it("should serialize and deserialize stored values", () => {
-        const value = { view: "calendar", pageSize: 20, rooms: ["Auditorium"] };
+        const value = { view: "grid", pageSize: 20, rooms: ["Auditorium"] };
 
         writeStoredValue("schedule-preferences", value);
 

@@ -18,7 +18,7 @@ interface ResolveScheduleViewParams {
     storedView: ScheduleView;
 }
 
-/** Resolves URL: `date` selects Calendar, `page` selects List, otherwise use the stored view */
+/** Resolves URL: `date` selects Grid, `page` selects List, otherwise use the stored view */
 export const resolveScheduleView = ({
     searchParams,
     reset,
@@ -32,5 +32,5 @@ export const resolveScheduleView = ({
         return ScheduleView.List;
     }
 
-    return searchParams.has("date") ? ScheduleView.Calendar : storedView;
+    return searchParams.has("date") ? ScheduleView.Grid : storedView;
 };

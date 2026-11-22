@@ -5,7 +5,7 @@ import {
     EXAMPLE_EVENT_MOCK_DATA,
     OTHER_EXAMPLE_EVENT_MOCK_DATA,
 } from "../__mocks__/schedule.mocks";
-import { useCalendarSchedule } from "./useCalendarSchedule";
+import { useGridSchedule } from "./useGridSchedule";
 
 const opening = EXAMPLE_EVENT_MOCK_DATA; // 2026-08-20
 const lounge = OTHER_EXAMPLE_EVENT_MOCK_DATA; // 2026-08-21
@@ -18,7 +18,7 @@ const setup = (
     const filteredEvents = options.filteredEvents ?? events;
     const updateSearchParams = vi.fn();
     const hook = renderHook(() =>
-        useCalendarSchedule({ events, filteredEvents, selectedDay, updateSearchParams })
+        useGridSchedule({ events, filteredEvents, selectedDay, updateSearchParams })
     );
 
     return { ...hook, updateSearchParams };
@@ -33,7 +33,7 @@ const applyLastUpdate = (
     return params;
 };
 
-describe("Hooks / useCalendarSchedule", () => {
+describe("Hooks / useGridSchedule", () => {
     it("should keep a valid selected day without touching the URL", () => {
         const { result, updateSearchParams } = setup("2026-08-21");
 
@@ -61,8 +61,8 @@ describe("Hooks / useCalendarSchedule", () => {
     it("should disable days without matching events but keep them listed", () => {
         const { result } = setup("2026-08-21", { filteredEvents: [lounge] });
 
-        expect([...result.current.disabledCalendarDays]).toEqual(["2026-08-20"]);
-        expect(result.current.calendarDays).toHaveLength(2);
+        expect([...result.current.disabledGridDays]).toEqual(["2026-08-20"]);
+        expect(result.current.gridDays).toHaveLength(2);
     });
 
     it("should keep a shared day selected even when the filters leave it empty", () => {
@@ -76,7 +76,7 @@ describe("Hooks / useCalendarSchedule", () => {
         const { result, updateSearchParams } = setup("2026-08-21", { events: [] });
 
         expect(result.current.activeDay).toBe("");
-        expect(result.current.calendarDays).toEqual([]);
+        expect(result.current.gridDays).toEqual([]);
         expect(updateSearchParams).not.toHaveBeenCalled();
     });
 

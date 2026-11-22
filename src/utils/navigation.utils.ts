@@ -48,7 +48,7 @@ export const getScheduleFilterLinkProps = ({
 }: ScheduleFilterLinkParams) => {
     const params = new URLSearchParams({ [filter]: value });
 
-    if (view === ScheduleView.Calendar) {
+    if (view === ScheduleView.Grid) {
         params.set("date", dayKey);
     } else {
         params.set("page", "1");

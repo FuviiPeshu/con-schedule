@@ -35,7 +35,7 @@ export type FilterUIConfig = FilterAppliedConfig & { emptyLabel: string };
 
 export type SelectFilterUIConfig = FilterUIConfig & { filterKey: SelectFilterKey };
 
-export type CalendarDay = {
+export type GridDay = {
     value: string;
     label: string;
     weekday: string;
@@ -44,7 +44,7 @@ export type CalendarDay = {
     eventsCount: number;
 };
 
-export type CalendarRoom = {
+export type GridRoom = {
     value: string;
     label: string;
     placeholder?: boolean;
@@ -65,7 +65,7 @@ export type CompactEventRowData = {
 
 export const ScheduleView = {
     List: "list",
-    Calendar: "calendar",
+    Grid: "grid",
 } as const;
 export type ScheduleView = (typeof ScheduleView)[keyof typeof ScheduleView];
 
@@ -75,11 +75,11 @@ export const ListDisplayMode = {
 } as const;
 export type ListDisplayMode = (typeof ListDisplayMode)[keyof typeof ListDisplayMode];
 
-export const CalendarOrientation = {
+export const GridOrientation = {
     Rooms: "rooms",
     Times: "times",
 } as const;
-export type CalendarOrientation = (typeof CalendarOrientation)[keyof typeof CalendarOrientation];
+export type GridOrientation = (typeof GridOrientation)[keyof typeof GridOrientation];
 
 export const FeedState = {
     Countdown: "Countdown",

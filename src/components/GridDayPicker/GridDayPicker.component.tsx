@@ -1,40 +1,40 @@
 import { useElementWidth } from "../../hooks/useElementWidth";
-import type { CalendarDay } from "../../schedule.types";
-import { getDayColumns } from "../../utils/calendarDayStrip.utils";
+import type { GridDay } from "../../schedule.types";
+import { getDayColumns } from "../../utils/gridDayStrip.utils";
 import { getDayKeyTitle } from "../../utils/scheduleFilters.utils";
 import {
-    CalendarDayButton,
-    CalendarDayCell,
-    CalendarDayDate,
-    CalendarDayDateDetails,
-    CalendarDayEdge,
-    CalendarDayEventCount,
-    CalendarDayMeta,
-    CalendarDayNumber,
-    CalendarDayPicker,
-    CalendarDayStrip,
-    CalendarDayWeekday,
-} from "./CalendarDayPicker.styled";
+    GridDayButton,
+    GridDayCell,
+    GridDayDate,
+    GridDayDateDetails,
+    GridDayEdge,
+    GridDayEventCount,
+    GridDayMeta,
+    GridDayNumber,
+    GridDayPicker,
+    GridDayStrip,
+    GridDayWeekday,
+} from "./GridDayPicker.styled";
 
-interface CalendarDayPickerProps {
-    days: CalendarDay[];
+interface GridDayPickerProps {
+    days: GridDay[];
     activeDay: string;
     disabledDays: ReadonlySet<string>;
     onSelectDay: (day: string) => void;
 }
 
-export const CalendarDayPickerComponent = ({
+export const GridDayPickerComponent = ({
     days,
     activeDay,
     disabledDays,
     onSelectDay,
-}: CalendarDayPickerProps) => {
+}: GridDayPickerProps) => {
     const [stripRef, stripWidth] = useElementWidth<HTMLDivElement>();
     const columns = getDayColumns(days.length, stripWidth);
 
     return (
-        <CalendarDayPicker>
-            <CalendarDayStrip
+        <GridDayPicker>
+            <GridDayStrip
                 ref={stripRef}
                 role="group"
                 aria-label="Schedule days"
@@ -47,12 +47,12 @@ export const CalendarDayPickerComponent = ({
                     const isRowEnd = column === columns - 1 || index === days.length - 1;
 
                     return (
-                        <CalendarDayCell
+                        <GridDayCell
                             key={day.value}
                             $mirrored={Math.floor(index / columns) % 2 === 1}
                         >
-                            {column === 0 && <CalendarDayEdge aria-hidden $side="start" />}
-                            <CalendarDayButton
+                            {column === 0 && <GridDayEdge aria-hidden $side="start" />}
+                            <GridDayButton
                                 type="button"
                                 aria-label={`${day.label} (${day.eventsCount} events)`}
                                 aria-pressed={isActive}
@@ -61,28 +61,28 @@ export const CalendarDayPickerComponent = ({
                                 onClick={() => onSelectDay(day.value)}
                                 $active={isActive}
                             >
-                                <CalendarDayDate>
-                                    <CalendarDayWeekday $active={isActive}>
+                                <GridDayDate>
+                                    <GridDayWeekday $active={isActive}>
                                         {day.day} {day.month}
-                                    </CalendarDayWeekday>
-                                    <CalendarDayDateDetails>
-                                        <CalendarDayNumber $active={isActive}>
+                                    </GridDayWeekday>
+                                    <GridDayDateDetails>
+                                        <GridDayNumber $active={isActive}>
                                             {day.weekday}
-                                        </CalendarDayNumber>
-                                    </CalendarDayDateDetails>
-                                </CalendarDayDate>
-                                <CalendarDayMeta $active={isActive}>
-                                    <CalendarDayEventCount $active={isActive}>
+                                        </GridDayNumber>
+                                    </GridDayDateDetails>
+                                </GridDayDate>
+                                <GridDayMeta $active={isActive}>
+                                    <GridDayEventCount $active={isActive}>
                                         {day.eventsCount}
-                                    </CalendarDayEventCount>
+                                    </GridDayEventCount>
                                     <span>{day.eventsCount === 1 ? "event" : "events"}</span>
-                                </CalendarDayMeta>
-                            </CalendarDayButton>
-                            {isRowEnd && <CalendarDayEdge aria-hidden $side="end" />}
-                        </CalendarDayCell>
+                                </GridDayMeta>
+                            </GridDayButton>
+                            {isRowEnd && <GridDayEdge aria-hidden $side="end" />}
+                        </GridDayCell>
                     );
                 })}
-            </CalendarDayStrip>
-        </CalendarDayPicker>
+            </GridDayStrip>
+        </GridDayPicker>
     );
 };

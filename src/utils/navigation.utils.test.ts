@@ -64,10 +64,10 @@ describe("Utils / Navigation", () => {
         });
     });
 
-    it("should open calendar on the event day with only the chosen filter", () => {
+    it("should open grid on the event day with only the chosen filter", () => {
         expect(
             getScheduleFilterLinkProps({
-                view: ScheduleView.Calendar,
+                view: ScheduleView.Grid,
                 filter: "room",
                 value: "Hall H",
                 dayKey: "2026-08-20",

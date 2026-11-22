@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent, PointerEvent, RefObject } from "react";
 
 import { conId } from "../configuration";
-import type { CalendarOrientation } from "../schedule.types";
+import type { GridOrientation } from "../schedule.types";
 import { readStoredValue } from "../utils/storage.utils";
 import { useThrottledStorageWrite } from "./useThrottledStorageWrite";
 
-const horizontalScrollStorageKey = `con-schedule:${conId}:calendar:scroll-x`;
+const horizontalScrollStorageKey = `con-schedule:${conId}:grid:scroll-x`;
 const panStartThresholdPx = 4; // pointer travel below this distance is treated as a click, not a drag
 
 type PanGesture = {
@@ -24,21 +24,21 @@ const getVerticalScroller = (scheduleContent: HTMLElement | null): Element | nul
         ? scheduleContent
         : document.scrollingElement;
 
-interface UseCalendarGridInteractionsParams {
+interface UseGridInteractionsParams {
     scheduleContentRef: RefObject<HTMLDivElement | null>;
     activeDay: string;
-    orientation: CalendarOrientation;
+    orientation: GridOrientation;
     /** Number of events in the grid; the viewport only exists while this is above zero */
     eventCount: number;
 }
 
-/** Measures the calendar viewport and owns its scrolling: synced scrollbars, drag-to-pan, persisted offset */
-export const useCalendarGridInteractions = ({
+/** Measures the grid viewport and owns its scrolling: synced scrollbars, drag-to-pan, persisted offset */
+export const useGridInteractions = ({
     scheduleContentRef,
     activeDay,
     orientation,
     eventCount,
-}: UseCalendarGridInteractionsParams) => {
+}: UseGridInteractionsParams) => {
     const [availableWidth, setAvailableWidth] = useState(0);
     const [availableHeight, setAvailableHeight] = useState(0);
     const [isPanning, setIsPanning] = useState(false);
@@ -46,7 +46,7 @@ export const useCalendarGridInteractions = ({
 
     const viewportRef = useRef<HTMLDivElement>(null);
     const horizontalScrollRef = useRef<HTMLDivElement>(null);
-    const calendarCanvasRef = useRef<HTMLDivElement>(null);
+    const gridCanvasRef = useRef<HTMLDivElement>(null);
     const roomHeaderViewportRef = useRef<HTMLDivElement>(null);
     const panRef = useRef<PanGesture | null>(null);
     const suppressClickRef = useRef(false);
@@ -212,7 +212,7 @@ export const useCalendarGridInteractions = ({
 
     useEffect(() => {
         const viewport = viewportRef.current;
-        const canvas = calendarCanvasRef.current;
+        const canvas = gridCanvasRef.current;
 
         if (!viewport) {
             return;
@@ -244,7 +244,7 @@ export const useCalendarGridInteractions = ({
         hasHorizontalOverflow,
         viewportRef,
         horizontalScrollRef,
-        calendarCanvasRef,
+        gridCanvasRef,
         roomHeaderViewportRef,
         startGridPan,
         moveGridPan,

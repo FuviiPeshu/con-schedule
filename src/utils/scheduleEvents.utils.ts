@@ -1,11 +1,6 @@
 import type { EventSlot } from "../api";
 import { conNewDayEventStartTime } from "../configuration";
-import type {
-    CalendarDay,
-    CalendarRoom,
-    CompactEventRowData,
-    PositionedEvent,
-} from "../schedule.types";
+import type { CompactEventRowData, GridDay, GridRoom, PositionedEvent } from "../schedule.types";
 import {
     formatEventTime,
     formatScheduleDay,
@@ -43,7 +38,7 @@ export const eventOverlapsScheduleDay = (event: EventSlot, selectedDay: string):
     return startMinuteOffset < 1440 && endMinuteOffset > 0;
 };
 
-/** Keeps calendar blocks at least 30 minutes tall */
+/** Keeps grid blocks at least 30 minutes tall */
 const getEndMinute = (event: EventSlot, startMinute: number, selectedDay: string) => {
     if (!event.end) {
         return startMinute + Math.max(event.duration, 30);
@@ -51,8 +46,8 @@ const getEndMinute = (event: EventSlot, startMinute: number, selectedDay: string
     return Math.max(startMinute + 30, getScheduleMinuteOffset(event.end, selectedDay));
 };
 
-/** Extracts unique room names from events and returns them as calendar rooms */
-export const getCalendarRooms = (events: EventSlot[], selectedDay: string): CalendarRoom[] => {
+/** Extracts unique room names from events and returns them as grid rooms */
+export const getGridRooms = (events: EventSlot[], selectedDay: string): GridRoom[] => {
     const roomNames = new Set<string>();
 
     events.forEach((event) => {
@@ -66,11 +61,11 @@ export const getCalendarRooms = (events: EventSlot[], selectedDay: string): Cale
         .map((roomName) => ({ value: roomName, label: roomName }));
 };
 
-/** Positions events within the calendar grid based on their start and end times and room assignment */
-export const getPositionedEvents = (
+/** Positions events within the grid grid based on their start and end times and room assignment */
+export const getGridEvents = (
     events: EventSlot[],
     selectedDay: string,
-    rooms = getCalendarRooms(events, selectedDay)
+    rooms = getGridRooms(events, selectedDay)
 ): PositionedEvent[] => {
     const roomIndexes = new Map(rooms.map((room, index) => [room.value, index]));
 
@@ -106,7 +101,7 @@ export const getPositionedEvents = (
 };
 
 /** Includes a +N suffix when an offset falls after the convention-day boundary */
-export const getCalendarTimeLabel = (offsetMinutes: number): string => {
+export const getGridTimeLabel = (offsetMinutes: number): string => {
     const totalMinutes = parseClockTime(conNewDayEventStartTime) + offsetMinutes;
     const dayOffset = Math.floor(totalMinutes / 1440);
     const minutes = totalMinutes % 1440;
@@ -117,7 +112,7 @@ export const getCalendarTimeLabel = (offsetMinutes: number): string => {
 };
 
 /** Lists convention days overlapped by events, with each day's event count */
-export const getCalendarDays = (events: EventSlot[]): CalendarDay[] => {
+export const getGridDays = (events: EventSlot[]): GridDay[] => {
     const dayKeys = new Set<string>();
 
     events.forEach((event) => {

@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { CalendarDay } from "../../schedule.types";
-import { CalendarDayPickerComponent } from "./CalendarDayPicker.component";
+import type { GridDay } from "../../schedule.types";
+import { GridDayPickerComponent } from "./GridDayPicker.component";
 
 const pageElements = {
     get thursdayButton() {
@@ -16,7 +16,7 @@ const pageElements = {
     },
 };
 
-const days: CalendarDay[] = [
+const days: GridDay[] = [
     {
         value: "2026-08-20",
         label: "Thursday (20th\u00A0August)",
@@ -35,13 +35,11 @@ const days: CalendarDay[] = [
     },
 ];
 
-const renderPicker = (
-    overrides: Partial<Parameters<typeof CalendarDayPickerComponent>[0]> = {}
-) => {
+const renderPicker = (overrides: Partial<Parameters<typeof GridDayPickerComponent>[0]> = {}) => {
     const onSelectDay = vi.fn();
 
     render(
-        <CalendarDayPickerComponent
+        <GridDayPickerComponent
             days={days}
             activeDay="2026-08-20"
             disabledDays={new Set()}
@@ -53,7 +51,7 @@ const renderPicker = (
     return { onSelectDay };
 };
 
-describe("Components / CalendarDayPicker", () => {
+describe("Components / GridDayPicker", () => {
     afterEach(() => {
         vi.restoreAllMocks();
     });

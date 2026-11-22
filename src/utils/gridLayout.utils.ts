@@ -1,5 +1,5 @@
-import { CalendarOrientation } from "../schedule.types";
-import type { CalendarRoom, PositionedEvent } from "../schedule.types";
+import { GridOrientation } from "../schedule.types";
+import type { GridRoom, PositionedEvent } from "../schedule.types";
 
 export const gridCellHeight = 100;
 export const gridHalfCellHeight = gridCellHeight / 2;
@@ -7,50 +7,50 @@ export const roomColumnMinWidth = 256;
 export const timeColumnWidth = 80;
 export const gridEventMargin = 2;
 export const minimumTimelineMinutes = 16 * 60;
-export const calendarHalfHourWidth = 72;
-export const calendarRoomRowHeight = 112;
-export const calendarRoomLabelWidth = 176;
+export const gridHalfHourWidth = 72;
+export const gridRoomRowHeight = 112;
+export const gridRoomLabelWidth = 176;
 
-export type CalendarEventLayout = {
+export type GridEventLayout = {
     top: number;
     height: number;
     left: number;
     width: number;
 };
 
-export type CalendarGridRow = CalendarRoom & {
+export type GridRoomRow = GridRoom & {
     placeholder?: boolean;
 };
 
-export type CalendarGridLayout = {
+export type GridLayout = {
     timelineHeight: number;
     roomColumnWidths: number[];
     roomColumnOffsets: number[];
     resolvedRoomColumns: string;
-    calendarWidth: number;
+    gridWidth: number;
     timelineWidth: number;
-    alternateCalendarWidth: number;
-    horizontalCalendarWidth: number;
-    calendarRows: CalendarGridRow[];
-    calendarRowHeights: number[];
-    calendarRowOffsets: number[];
-    calendarBodyWidth: number;
-    calendarBodyHeight: number;
-    calendarLaneOffsetWidth: number;
-    calendarLaneWidth: number;
+    alternateGridWidth: number;
+    horizontalGridWidth: number;
+    gridRows: GridRoomRow[];
+    gridRowHeights: number[];
+    gridRowOffsets: number[];
+    gridBodyWidth: number;
+    gridBodyHeight: number;
+    gridLaneOffsetWidth: number;
+    gridLaneWidth: number;
 };
 
-export type CalendarTimelineLayout = {
+export type GridTimelineLayout = {
     timelineStartMinute: number;
     timelineEndMinute: number;
     timelineHalfHours: number;
 };
 
-/** Adds placeholder columns when needed to fill the calendar viewport */
-export const getCalendarGridRooms = (
-    rooms: CalendarRoom[],
+/** Adds placeholder columns when needed to fill the grid viewport */
+export const getGridRoomsWithPlaceholders = (
+    rooms: GridRoom[],
     availableWidth: number
-): CalendarRoom[] => {
+): GridRoom[] => {
     const availableRoomWidth = Math.max(0, availableWidth - timeColumnWidth);
     const minimumGridRoomCount = Math.max(
         rooms.length,
@@ -73,7 +73,7 @@ export const getCalendarGridRooms = (
 };
 
 /** Adds a half-hour leading buffer and keeps the timeline at least 16 hours long */
-export const getCalendarTimelineLayout = (events: PositionedEvent[]): CalendarTimelineLayout => {
+export const getGridTimelineLayout = (events: PositionedEvent[]): GridTimelineLayout => {
     const minEventStart = events.length ? Math.min(...events.map((event) => event.startMinute)) : 0;
     const maxEventEnd = events.length ? Math.max(...events.map((event) => event.endMinute)) : 1440;
     const timelineStartMinute = Math.floor(minEventStart / 60) * 60 - 30;
@@ -89,7 +89,7 @@ export const getCalendarTimelineLayout = (events: PositionedEvent[]): CalendarTi
     };
 };
 
-export type CalendarHourMark = {
+export type GridHourMark = {
     /** Position on the half-hour grid, counted from the timeline start */
     halfHour: number;
     /** Minutes from the convention-day start, used for the label */
@@ -97,27 +97,27 @@ export type CalendarHourMark = {
 };
 
 /** Marks full hours only; half-hour edge buffers intentionally have no mark */
-export const getCalendarHourMarks = (
+export const getGridHourMarks = (
     timelineStartMinute: number,
     timelineHalfHours: number
-): CalendarHourMark[] =>
+): GridHourMark[] =>
     Array.from({ length: timelineHalfHours + 1 }, (_, halfHour) => ({
         halfHour,
         offsetMinutes: timelineStartMinute + halfHour * 30,
     })).filter(({ offsetMinutes }) => offsetMinutes % 60 === 0);
 
-interface CalendarGridLayoutParams {
-    orientation: CalendarOrientation;
-    gridRooms: CalendarRoom[];
-    rooms: CalendarRoom[];
+interface GridLayoutParams {
+    orientation: GridOrientation;
+    gridRooms: GridRoom[];
+    rooms: GridRoom[];
     availableWidth: number;
     availableHeight: number;
     roomWidthOverrides: Record<string, number>;
     timelineHalfHours: number;
 }
 
-/** Computes layout for the calendar grid, including room column widths and offsets */
-export const getCalendarGridLayout = ({
+/** Computes layout for the grid grid, including room column widths and offsets */
+export const getGridLayout = ({
     orientation,
     gridRooms,
     rooms,
@@ -125,7 +125,7 @@ export const getCalendarGridLayout = ({
     availableHeight,
     roomWidthOverrides,
     timelineHalfHours,
-}: CalendarGridLayoutParams): CalendarGridLayout => {
+}: GridLayoutParams): GridLayout => {
     const timelineHeight = Math.max(timelineHalfHours * gridHalfCellHeight, availableHeight);
     const baseRoomWidths = gridRooms.map(
         (room) => roomWidthOverrides[room.value] ?? roomColumnMinWidth
@@ -157,14 +157,14 @@ export const getCalendarGridLayout = ({
         totalRoomWidth += width;
     });
 
-    const calendarWidth = timeColumnWidth + totalRoomWidth;
-    const timelineWidth = timelineHalfHours * calendarHalfHourWidth;
-    const alternateCalendarWidth = calendarRoomLabelWidth + timelineWidth;
+    const gridWidth = timeColumnWidth + totalRoomWidth;
+    const timelineWidth = timelineHalfHours * gridHalfHourWidth;
+    const alternateGridWidth = gridRoomLabelWidth + timelineWidth;
     const minimumRoomRowCount = Math.max(
         rooms.length,
-        Math.ceil(availableHeight / calendarRoomRowHeight)
+        Math.ceil(availableHeight / gridRoomRowHeight)
     );
-    const calendarRows: CalendarGridRow[] = [
+    const gridRows: GridRoomRow[] = [
         ...rooms,
         ...Array.from({ length: minimumRoomRowCount - rooms.length }, (_, index) => ({
             value: `__empty-room-row-${index}`,
@@ -172,22 +172,22 @@ export const getCalendarGridLayout = ({
             placeholder: true,
         })),
     ];
-    const calendarBodyHeight =
-        orientation === CalendarOrientation.Rooms
+    const gridBodyHeight =
+        orientation === GridOrientation.Rooms
             ? timelineHeight
-            : Math.max(availableHeight, rooms.length * calendarRoomRowHeight);
-    const calendarRowHeights = calendarRows.map((_, rowIndex) =>
-        orientation === CalendarOrientation.Times &&
-        rowIndex === calendarRows.length - 1 &&
-        calendarRows.length > rooms.length
-            ? Math.max(0, calendarBodyHeight - rowIndex * calendarRoomRowHeight)
-            : calendarRoomRowHeight
+            : Math.max(availableHeight, rooms.length * gridRoomRowHeight);
+    const gridRowHeights = gridRows.map((_, rowIndex) =>
+        orientation === GridOrientation.Times &&
+        rowIndex === gridRows.length - 1 &&
+        gridRows.length > rooms.length
+            ? Math.max(0, gridBodyHeight - rowIndex * gridRoomRowHeight)
+            : gridRoomRowHeight
     );
-    const calendarRowOffsets: number[] = [];
+    const gridRowOffsets: number[] = [];
     let totalRowHeight = 0;
 
-    calendarRowHeights.forEach((height) => {
-        calendarRowOffsets.push(totalRowHeight);
+    gridRowHeights.forEach((height) => {
+        gridRowOffsets.push(totalRowHeight);
         totalRowHeight += height;
     });
 
@@ -196,34 +196,30 @@ export const getCalendarGridLayout = ({
         roomColumnWidths,
         roomColumnOffsets,
         resolvedRoomColumns: `${timeColumnWidth}px ${roomColumnWidths.map((width) => `${width}px`).join(" ")}`,
-        calendarWidth,
+        gridWidth,
         timelineWidth,
-        alternateCalendarWidth,
-        horizontalCalendarWidth:
-            orientation === CalendarOrientation.Rooms ? calendarWidth : alternateCalendarWidth,
-        calendarRows,
-        calendarRowHeights,
-        calendarRowOffsets,
-        calendarBodyWidth:
-            orientation === CalendarOrientation.Rooms ? calendarWidth : alternateCalendarWidth,
-        calendarBodyHeight,
-        calendarLaneOffsetWidth:
-            orientation === CalendarOrientation.Rooms ? timeColumnWidth : calendarRoomLabelWidth,
-        calendarLaneWidth:
-            orientation === CalendarOrientation.Rooms
-                ? calendarWidth - timeColumnWidth
-                : timelineWidth,
+        alternateGridWidth,
+        horizontalGridWidth: orientation === GridOrientation.Rooms ? gridWidth : alternateGridWidth,
+        gridRows,
+        gridRowHeights,
+        gridRowOffsets,
+        gridBodyWidth: orientation === GridOrientation.Rooms ? gridWidth : alternateGridWidth,
+        gridBodyHeight,
+        gridLaneOffsetWidth:
+            orientation === GridOrientation.Rooms ? timeColumnWidth : gridRoomLabelWidth,
+        gridLaneWidth:
+            orientation === GridOrientation.Rooms ? gridWidth - timeColumnWidth : timelineWidth,
     };
 };
 
-/** Computes layout for an individual calendar event within the grid */
-export const getCalendarEventLayout = (
+/** Computes layout for an individual grid event within the grid */
+export const getGridEventLayout = (
     event: PositionedEvent,
-    orientation: CalendarOrientation,
+    orientation: GridOrientation,
     timelineStartMinute: number,
-    layout: CalendarGridLayout
-): CalendarEventLayout =>
-    orientation === CalendarOrientation.Rooms
+    layout: GridLayout
+): GridEventLayout =>
+    orientation === GridOrientation.Rooms
         ? {
               top:
                   ((event.startMinute - timelineStartMinute) / 60) * gridCellHeight +
@@ -234,12 +230,12 @@ export const getCalendarEventLayout = (
               width: layout.roomColumnWidths[event.roomIndex] - gridEventMargin,
           }
         : {
-              top: layout.calendarRowOffsets[event.roomIndex] + gridEventMargin,
-              height: layout.calendarRowHeights[event.roomIndex] - gridEventMargin * 2,
+              top: layout.gridRowOffsets[event.roomIndex] + gridEventMargin,
+              height: layout.gridRowHeights[event.roomIndex] - gridEventMargin * 2,
               left:
-                  ((event.startMinute - timelineStartMinute) / 30) * calendarHalfHourWidth +
+                  ((event.startMinute - timelineStartMinute) / 30) * gridHalfHourWidth +
                   gridEventMargin,
               width:
-                  ((event.endMinute - event.startMinute) / 30) * calendarHalfHourWidth -
+                  ((event.endMinute - event.startMinute) / 30) * gridHalfHourWidth -
                   gridEventMargin * 2,
           };

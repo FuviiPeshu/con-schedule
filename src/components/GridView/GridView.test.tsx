@@ -7,8 +7,8 @@ import {
     OTHER_EXAMPLE_EVENT_MOCK_DATA,
 } from "../../__mocks__/schedule.mocks";
 import type { EventSlot } from "../../api";
-import { CalendarOrientation } from "../../schedule.types";
-import { CalendarViewComponent } from "./CalendarView.component";
+import { GridOrientation } from "../../schedule.types";
+import { GridViewComponent } from "./GridView.component";
 
 const opening = EXAMPLE_EVENT_MOCK_DATA; // Auditorium, 2026-08-20
 const secondRoom: EventSlot = {
@@ -61,24 +61,24 @@ const readUpdateParams = (updateSearchParams: ReturnType<typeof vi.fn>, query = 
     return params;
 };
 
-describe("Components / CalendarView", () => {
+describe("Components / GridView", () => {
     const updateSearchParams = vi.fn();
     const onOrientationChange = vi.fn();
 
-    const renderCalendar = ({
+    const renderGrid = ({
         events = [opening, secondRoom, lounge],
         filteredEvents = events,
-        orientation = CalendarOrientation.Rooms,
+        orientation = GridOrientation.Rooms,
         entry = "/?date=2026-08-20",
     }: {
         events?: EventSlot[];
         filteredEvents?: EventSlot[];
-        orientation?: CalendarOrientation;
+        orientation?: GridOrientation;
         entry?: string;
     } = {}) =>
         render(
             <MemoryRouter initialEntries={[entry]}>
-                <CalendarViewComponent
+                <GridViewComponent
                     events={events}
                     filteredEvents={filteredEvents}
                     scheduleContentRef={{ current: null }}
@@ -96,7 +96,7 @@ describe("Components / CalendarView", () => {
     });
 
     it("should show selected day's events as links that keep the schedule query", () => {
-        renderCalendar({ entry: "/?date=2026-08-20&room=Auditorium" });
+        renderGrid({ entry: "/?date=2026-08-20&room=Auditorium" });
 
         expect(pageElements.openingEventLink).toHaveAttribute(
             "href",
@@ -107,7 +107,7 @@ describe("Components / CalendarView", () => {
     });
 
     it("should mark selected day and select another one through the URL", () => {
-        renderCalendar();
+        renderGrid();
 
         expect(pageElements.thursdayButton).toHaveAttribute("aria-pressed", "true");
 
@@ -117,14 +117,14 @@ describe("Components / CalendarView", () => {
     });
 
     it("should disable days without matching events but keep them visible", () => {
-        renderCalendar({ filteredEvents: [lounge], entry: "/?date=2026-08-21" });
+        renderGrid({ filteredEvents: [lounge], entry: "/?date=2026-08-21" });
 
         expect(pageElements.thursdayButton).toBeDisabled();
         expect(pageElements.fridayButton).toBeEnabled();
     });
 
     it("should hide a room, list it as hidden, and show it again", () => {
-        renderCalendar();
+        renderGrid();
 
         fireEvent.click(pageElements.hideSecondRoomButton);
 
@@ -137,7 +137,7 @@ describe("Components / CalendarView", () => {
     });
 
     it("should explain when every room of the day is hidden", () => {
-        renderCalendar({ events: [opening], entry: "/?date=2026-08-20" });
+        renderGrid({ events: [opening], entry: "/?date=2026-08-20" });
 
         fireEvent.click(pageElements.hideAuditoriumButton);
 
@@ -149,38 +149,38 @@ describe("Components / CalendarView", () => {
     });
 
     it("should resize a room column from its header handle with the keyboard", () => {
-        renderCalendar();
+        renderGrid();
 
         const handle = screen.getByRole("button", { name: "Resize Auditorium column" });
         fireEvent.keyDown(handle, { key: "ArrowRight" });
 
         const storedWidths = JSON.parse(
-            window.localStorage.getItem("con-schedule:EF30:calendar:room-widths") ?? "{}"
+            window.localStorage.getItem("con-schedule:EF30:grid:room-widths") ?? "{}"
         ) as Record<string, number>;
         expect(storedWidths.Auditorium).toBe(266);
     });
 
     it("should explain when no event matches the filters", () => {
-        renderCalendar({ filteredEvents: [] });
+        renderGrid({ filteredEvents: [] });
 
         expect(screen.getByText("No events match current filters.")).toBeInTheDocument();
     });
 
     it("should ask to swap between room and time orientation", () => {
-        renderCalendar();
+        renderGrid();
 
         fireEvent.click(pageElements.swapOrientationButton);
 
-        expect(onOrientationChange).toHaveBeenCalledWith(CalendarOrientation.Times);
+        expect(onOrientationChange).toHaveBeenCalledWith(GridOrientation.Times);
     });
 
     it("should render the same events in the time orientation", () => {
-        renderCalendar({ orientation: CalendarOrientation.Times });
+        renderGrid({ orientation: GridOrientation.Times });
 
         expect(pageElements.openingEventLink).toBeInTheDocument();
 
         fireEvent.click(pageElements.swapOrientationButton);
 
-        expect(onOrientationChange).toHaveBeenCalledWith(CalendarOrientation.Rooms);
+        expect(onOrientationChange).toHaveBeenCalledWith(GridOrientation.Rooms);
     });
 });

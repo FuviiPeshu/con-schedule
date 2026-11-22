@@ -4,70 +4,66 @@ import { useLocation, useSearchParams } from "react-router-dom";
 import { TfiClose, TfiExchangeVertical } from "react-icons/tfi";
 
 import type { EventSlot } from "../../api";
-import { useCalendarGridInteractions } from "../../hooks/useCalendarGridInteractions";
-import { useCalendarRoomPreferences } from "../../hooks/useCalendarRoomPreferences";
-import { useCalendarSchedule } from "../../hooks/useCalendarSchedule";
-import { CalendarOrientation } from "../../schedule.types";
-import {
-    calendarHalfHourWidth,
-    calendarRoomLabelWidth,
-    getCalendarEventLayout,
-    getCalendarGridLayout,
-    getCalendarGridRooms,
-    getCalendarHourMarks,
-    getCalendarTimelineLayout,
-    gridHalfCellHeight,
-    timeColumnWidth,
-} from "../../utils/calendarLayout.utils";
-import type { CalendarEventLayout } from "../../utils/calendarLayout.utils";
+import { useGridInteractions } from "../../hooks/useGridInteractions";
+import { useGridRoomPreferences } from "../../hooks/useGridRoomPreferences";
+import { useGridSchedule } from "../../hooks/useGridSchedule";
+import { GridOrientation } from "../../schedule.types";
 import { formatEventDuration, formatEventTime } from "../../utils/dateTime.utils";
+import {
+    getGridEventLayout,
+    getGridHourMarks,
+    getGridLayout,
+    getGridRoomsWithPlaceholders,
+    getGridTimelineLayout,
+    gridHalfCellHeight,
+    gridHalfHourWidth,
+    gridRoomLabelWidth,
+    timeColumnWidth,
+} from "../../utils/gridLayout.utils";
+import type { GridEventLayout } from "../../utils/gridLayout.utils";
 import { getEventLinkProps } from "../../utils/navigation.utils";
+import { getGridEvents, getGridRooms, getGridTimeLabel } from "../../utils/scheduleEvents.utils";
+import { GridDayPickerComponent } from "../GridDayPicker";
+import { GridHiddenRoomsComponent } from "./GridHiddenRooms.component";
 import {
-    getCalendarRooms,
-    getCalendarTimeLabel,
-    getPositionedEvents,
-} from "../../utils/scheduleEvents.utils";
-import { CalendarDayPickerComponent } from "../CalendarDayPicker";
-import { CalendarHiddenRoomsComponent } from "./CalendarHiddenRooms.component";
-import {
-    CalendarCanvas,
-    CalendarEmpty,
-    CalendarEvent,
-    CalendarEventMeta,
-    CalendarEventTime,
-    CalendarEventTitle,
-    CalendarGridHours,
-    CalendarGridLane,
-    CalendarGridRoomLabel,
-    CalendarGridRoomLabelColumn,
-    CalendarHorizontalScroll,
-    CalendarHorizontalScrollContent,
-    CalendarHourLabel,
-    CalendarHourLine,
-    CalendarOrientationArrowIcon,
-    CalendarOrientationButton,
-    CalendarRoomDivider,
-    CalendarRoomHeader,
-    CalendarRoomHeaderViewport,
-    CalendarRoomHide,
-    CalendarRoomLabel,
-    CalendarRoomResizeHandle,
-    CalendarScrollViewport,
-    CalendarTimeGridHeaderLabel,
-    CalendarTimeGridHeaderTimeline,
-    CalendarTimeGridLine,
-    CalendarViewport,
-    CalendarViewWrapper,
-} from "./CalendarView.styled";
+    GridCanvas,
+    GridEmpty,
+    GridEvent,
+    GridEventMeta,
+    GridEventTime,
+    GridEventTitle,
+    GridHorizontalScroll,
+    GridHorizontalScrollContent,
+    GridHourLabel,
+    GridHourLine,
+    GridHours,
+    GridLane,
+    GridOrientationArrowIcon,
+    GridOrientationButton,
+    GridRoomDivider,
+    GridRoomHeader,
+    GridRoomHeaderViewport,
+    GridRoomHide,
+    GridRoomLabel,
+    GridRoomResizeHandle,
+    GridScrollViewport,
+    GridTimeHeaderLabel,
+    GridTimeHeaderTimeline,
+    GridTimeLine,
+    GridTimelineRoomLabel,
+    GridTimelineRoomLabels,
+    GridViewport,
+    GridViewWrapper,
+} from "./GridView.styled";
 
-interface CalendarEventLinkProps {
+interface GridEventLinkProps {
     event: EventSlot;
-    layout: CalendarEventLayout;
+    layout: GridEventLayout;
     search: string;
 }
 
-const CalendarEventLink = ({ event, layout, search }: CalendarEventLinkProps) => (
-    <CalendarEvent
+const GridEventLink = ({ event, layout, search }: GridEventLinkProps) => (
+    <GridEvent
         {...getEventLinkProps(event.id, search)}
         aria-label={`${event.start ? formatEventTime(event.start) : "TBD"} ${event.title} ${event.room.name} / ${formatEventDuration(event.duration)}`}
         $trackColor={event.track.color}
@@ -76,24 +72,24 @@ const CalendarEventLink = ({ event, layout, search }: CalendarEventLinkProps) =>
         $left={layout.left}
         $width={layout.width}
     >
-        <CalendarEventTime>{event.start ? formatEventTime(event.start) : "TBD"}</CalendarEventTime>
-        <CalendarEventTitle>{event.title}</CalendarEventTitle>
-        <CalendarEventMeta>
+        <GridEventTime>{event.start ? formatEventTime(event.start) : "TBD"}</GridEventTime>
+        <GridEventTitle>{event.title}</GridEventTitle>
+        <GridEventMeta>
             {event.room.name} / {formatEventDuration(event.duration)}
-        </CalendarEventMeta>
-    </CalendarEvent>
+        </GridEventMeta>
+    </GridEvent>
 );
 
-interface CalendarViewProps {
+interface GridViewProps {
     events: EventSlot[];
     filteredEvents: EventSlot[];
     scheduleContentRef: React.RefObject<HTMLDivElement | null>;
     updateSearchParams: (update: (params: URLSearchParams) => void) => void;
-    orientation: CalendarOrientation;
-    onOrientationChange: (orientation: CalendarOrientation) => void;
+    orientation: GridOrientation;
+    onOrientationChange: (orientation: GridOrientation) => void;
 }
 
-export const CalendarViewComponent: FC<CalendarViewProps> = ({
+export const GridViewComponent: FC<GridViewProps> = ({
     events,
     filteredEvents,
     scheduleContentRef,
@@ -104,7 +100,7 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
     const location = useLocation();
     const [searchParams] = useSearchParams();
 
-    const { calendarDays, disabledCalendarDays, activeDay, setSelectedDay } = useCalendarSchedule({
+    const { gridDays, disabledGridDays, activeDay, setSelectedDay } = useGridSchedule({
         events,
         filteredEvents,
         selectedDay: searchParams.get("date") ?? "",
@@ -119,10 +115,10 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
         moveRoomResize,
         finishRoomResize,
         resizeRoomWithKeyboard,
-    } = useCalendarRoomPreferences();
+    } = useGridRoomPreferences();
 
     const allRooms = useMemo(
-        () => getCalendarRooms(filteredEvents, activeDay),
+        () => getGridRooms(filteredEvents, activeDay),
         [activeDay, filteredEvents]
     );
     const rooms = useMemo(
@@ -134,7 +130,7 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
         [allRooms, hiddenRoomSet]
     );
     const positionedEvents = useMemo(
-        () => getPositionedEvents(filteredEvents, activeDay, rooms),
+        () => getGridEvents(filteredEvents, activeDay, rooms),
         [activeDay, filteredEvents, rooms]
     );
 
@@ -145,14 +141,14 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
         hasHorizontalOverflow,
         viewportRef,
         horizontalScrollRef,
-        calendarCanvasRef,
+        gridCanvasRef,
         roomHeaderViewportRef,
         startGridPan,
         moveGridPan,
         finishGridPan,
         suppressDraggedLinkClick,
         syncHorizontalScroll,
-    } = useCalendarGridInteractions({
+    } = useGridInteractions({
         scheduleContentRef,
         activeDay,
         orientation,
@@ -160,16 +156,16 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
     });
 
     const gridRooms = useMemo(
-        () => getCalendarGridRooms(rooms, availableWidth),
+        () => getGridRoomsWithPlaceholders(rooms, availableWidth),
         [availableWidth, rooms]
     );
     const { timelineStartMinute, timelineHalfHours } = useMemo(
-        () => getCalendarTimelineLayout(positionedEvents),
+        () => getGridTimelineLayout(positionedEvents),
         [positionedEvents]
     );
     const gridLayout = useMemo(
         () =>
-            getCalendarGridLayout({
+            getGridLayout({
                 orientation,
                 gridRooms,
                 rooms,
@@ -193,20 +189,20 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
         roomColumnOffsets,
         resolvedRoomColumns,
         timelineWidth,
-        horizontalCalendarWidth,
-        calendarRows,
-        calendarRowHeights,
-        calendarRowOffsets,
-        calendarBodyWidth,
-        calendarBodyHeight,
-        calendarLaneOffsetWidth,
-        calendarLaneWidth,
+        horizontalGridWidth,
+        gridRows,
+        gridRowHeights,
+        gridRowOffsets,
+        gridBodyWidth,
+        gridBodyHeight,
+        gridLaneOffsetWidth,
+        gridLaneWidth,
     } = gridLayout;
     const positionedEventLayouts = useMemo(
         () =>
             positionedEvents.map((positionedEvent) => ({
                 positionedEvent,
-                layout: getCalendarEventLayout(
+                layout: getGridEventLayout(
                     positionedEvent,
                     orientation,
                     timelineStartMinute,
@@ -216,62 +212,60 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
         [gridLayout, orientation, positionedEvents, timelineStartMinute]
     );
     const hourMarks = useMemo(
-        () => getCalendarHourMarks(timelineStartMinute, timelineHalfHours),
+        () => getGridHourMarks(timelineStartMinute, timelineHalfHours),
         [timelineHalfHours, timelineStartMinute]
     );
 
     const toggleOrientation = () => {
         onOrientationChange(
-            orientation === CalendarOrientation.Rooms
-                ? CalendarOrientation.Times
-                : CalendarOrientation.Rooms
+            orientation === GridOrientation.Rooms ? GridOrientation.Times : GridOrientation.Rooms
         );
     };
 
     return (
-        <CalendarViewWrapper>
-            <CalendarDayPickerComponent
-                days={calendarDays}
+        <GridViewWrapper>
+            <GridDayPickerComponent
+                days={gridDays}
                 activeDay={activeDay}
-                disabledDays={disabledCalendarDays}
+                disabledDays={disabledGridDays}
                 onSelectDay={setSelectedDay}
             />
-            <CalendarHiddenRoomsComponent
+            <GridHiddenRoomsComponent
                 rooms={hiddenRoomDetails}
                 orientation={orientation}
                 onShowRoom={toggleRoom}
             />
             {positionedEvents.length === 0 ? (
-                <CalendarEmpty>
+                <GridEmpty>
                     {allRooms.length > 0 && rooms.length === 0
                         ? "All room columns are hidden. Remove at least one room from the hidden list above."
                         : "No events match current filters."}
-                </CalendarEmpty>
+                </GridEmpty>
             ) : (
-                <CalendarViewport>
-                    <CalendarRoomHeaderViewport ref={roomHeaderViewportRef}>
-                        <CalendarRoomHeader
+                <GridViewport>
+                    <GridRoomHeaderViewport ref={roomHeaderViewportRef}>
+                        <GridRoomHeader
                             style={{
                                 gridTemplateColumns:
-                                    orientation === CalendarOrientation.Rooms
+                                    orientation === GridOrientation.Rooms
                                         ? resolvedRoomColumns
-                                        : `${calendarRoomLabelWidth}px ${timelineWidth}px`,
+                                        : `${gridRoomLabelWidth}px ${timelineWidth}px`,
                             }}
                         >
-                            <CalendarOrientationButton
+                            <GridOrientationButton
                                 variant="icon"
                                 type="button"
                                 aria-label="Swap columns and rows"
                                 title="Swap columns and rows"
                                 onClick={toggleOrientation}
                             >
-                                <CalendarOrientationArrowIcon aria-hidden="true">
+                                <GridOrientationArrowIcon aria-hidden="true">
                                     <TfiExchangeVertical aria-hidden="true" focusable="false" />
-                                </CalendarOrientationArrowIcon>
-                            </CalendarOrientationButton>
-                            {orientation === CalendarOrientation.Rooms ? (
+                                </GridOrientationArrowIcon>
+                            </GridOrientationButton>
+                            {orientation === GridOrientation.Rooms ? (
                                 gridRooms.map((room, roomIndex) => (
-                                    <CalendarRoomLabel
+                                    <GridRoomLabel
                                         key={room.value}
                                         title={room.label}
                                         $hidden={
@@ -282,17 +276,17 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
                                     >
                                         {!room.placeholder && <span>{room.label}</span>}
                                         {!room.placeholder && (
-                                            <CalendarRoomHide
+                                            <GridRoomHide
                                                 variant="secondary"
                                                 aria-label={`${hiddenRoomSet.has(room.value) ? "Show" : "Hide"} ${room.label}`}
                                                 title={`${hiddenRoomSet.has(room.value) ? "Show" : "Hide"} ${room.label}`}
                                                 onClick={() => toggleRoom(room.value)}
                                             >
                                                 <TfiClose aria-hidden="true" focusable="false" />
-                                            </CalendarRoomHide>
+                                            </GridRoomHide>
                                         )}
                                         {!room.placeholder && (
-                                            <CalendarRoomResizeHandle
+                                            <GridRoomResizeHandle
                                                 type="button"
                                                 aria-label={`Resize ${room.label} column`}
                                                 title={`Resize ${room.label} column`}
@@ -315,25 +309,25 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
                                                 }
                                             />
                                         )}
-                                    </CalendarRoomLabel>
+                                    </GridRoomLabel>
                                 ))
                             ) : (
-                                <CalendarTimeGridHeaderTimeline style={{ width: timelineWidth }}>
+                                <GridTimeHeaderTimeline style={{ width: timelineWidth }}>
                                     {hourMarks.map((mark) => (
-                                        <CalendarTimeGridHeaderLabel
+                                        <GridTimeHeaderLabel
                                             key={mark.halfHour}
-                                            $left={mark.halfHour * calendarHalfHourWidth}
+                                            $left={mark.halfHour * gridHalfHourWidth}
                                         >
-                                            {getCalendarTimeLabel(mark.offsetMinutes)}
-                                        </CalendarTimeGridHeaderLabel>
+                                            {getGridTimeLabel(mark.offsetMinutes)}
+                                        </GridTimeHeaderLabel>
                                     ))}
-                                </CalendarTimeGridHeaderTimeline>
+                                </GridTimeHeaderTimeline>
                             )}
-                        </CalendarRoomHeader>
-                    </CalendarRoomHeaderViewport>
-                    <CalendarScrollViewport
+                        </GridRoomHeader>
+                    </GridRoomHeaderViewport>
+                    <GridScrollViewport
                         ref={viewportRef}
-                        data-testid="calendar-grid-viewport"
+                        data-testid="grid-grid-viewport"
                         onPointerDown={startGridPan}
                         onPointerMove={moveGridPan}
                         onPointerUp={finishGridPan}
@@ -343,58 +337,55 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
                         onScroll={() => syncHorizontalScroll(viewportRef.current?.scrollLeft ?? 0)}
                         $panning={isPanning}
                     >
-                        <CalendarCanvas
-                            ref={calendarCanvasRef}
+                        <GridCanvas
+                            ref={gridCanvasRef}
                             style={{
-                                width: calendarBodyWidth,
-                                height: calendarBodyHeight,
+                                width: gridBodyWidth,
+                                height: gridBodyHeight,
                             }}
                         >
-                            {orientation === CalendarOrientation.Rooms ? (
-                                <CalendarGridHours
-                                    $width={timeColumnWidth}
-                                    $height={calendarBodyHeight}
-                                >
+                            {orientation === GridOrientation.Rooms ? (
+                                <GridHours $width={timeColumnWidth} $height={gridBodyHeight}>
                                     {hourMarks.map((mark) => (
-                                        <CalendarHourLabel
+                                        <GridHourLabel
                                             key={mark.halfHour}
                                             style={{ top: mark.halfHour * gridHalfCellHeight }}
                                         >
-                                            {getCalendarTimeLabel(mark.offsetMinutes)}
-                                        </CalendarHourLabel>
+                                            {getGridTimeLabel(mark.offsetMinutes)}
+                                        </GridHourLabel>
                                     ))}
-                                </CalendarGridHours>
+                                </GridHours>
                             ) : (
-                                <CalendarGridRoomLabelColumn $height={calendarBodyHeight}>
-                                    {calendarRows.map((room, roomIndex) => (
-                                        <CalendarGridRoomLabel
+                                <GridTimelineRoomLabels $height={gridBodyHeight}>
+                                    {gridRows.map((room, roomIndex) => (
+                                        <GridTimelineRoomLabel
                                             key={room.value}
-                                            $height={calendarRowHeights[roomIndex]}
+                                            $height={gridRowHeights[roomIndex]}
                                         >
                                             <span>{room.label}</span>
                                             {!room.placeholder && (
-                                                <CalendarRoomHide
+                                                <GridRoomHide
                                                     variant="secondary"
                                                     aria-label={`Hide ${room.label}`}
                                                     title={`Hide ${room.label}`}
                                                     onClick={() => toggleRoom(room.value)}
                                                 >
                                                     x
-                                                </CalendarRoomHide>
+                                                </GridRoomHide>
                                             )}
-                                        </CalendarGridRoomLabel>
+                                        </GridTimelineRoomLabel>
                                     ))}
-                                </CalendarGridRoomLabelColumn>
+                                </GridTimelineRoomLabels>
                             )}
-                            <CalendarGridLane
-                                $left={calendarLaneOffsetWidth}
-                                $width={calendarLaneWidth}
-                                $height={calendarBodyHeight}
+                            <GridLane
+                                $left={gridLaneOffsetWidth}
+                                $width={gridLaneWidth}
+                                $height={gridBodyHeight}
                             >
-                                {orientation === CalendarOrientation.Rooms ? (
+                                {orientation === GridOrientation.Rooms ? (
                                     <>
                                         {gridRooms.slice(1).map((room, roomIndex) => (
-                                            <CalendarRoomDivider
+                                            <GridRoomDivider
                                                 key={room.value}
                                                 style={{
                                                     left: `${roomColumnOffsets[roomIndex + 1]}px`,
@@ -402,7 +393,7 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
                                             />
                                         ))}
                                         {hourMarks.map((mark) => (
-                                            <CalendarHourLine
+                                            <GridHourLine
                                                 key={mark.halfHour}
                                                 style={{ top: mark.halfHour * gridHalfCellHeight }}
                                             />
@@ -411,45 +402,43 @@ export const CalendarViewComponent: FC<CalendarViewProps> = ({
                                 ) : (
                                     <>
                                         {hourMarks.map((mark) => (
-                                            <CalendarTimeGridLine
+                                            <GridTimeLine
                                                 key={mark.halfHour}
-                                                $left={mark.halfHour * calendarHalfHourWidth}
+                                                $left={mark.halfHour * gridHalfHourWidth}
                                             />
                                         ))}
-                                        {calendarRows.map((room, roomIndex) => (
-                                            <CalendarHourLine
+                                        {gridRows.map((room, roomIndex) => (
+                                            <GridHourLine
                                                 key={room.value}
-                                                style={{ top: calendarRowOffsets[roomIndex] }}
+                                                style={{ top: gridRowOffsets[roomIndex] }}
                                             />
                                         ))}
                                     </>
                                 )}
                                 {positionedEventLayouts.map(({ positionedEvent, layout }) => (
-                                    <CalendarEventLink
+                                    <GridEventLink
                                         event={positionedEvent.event}
                                         layout={layout}
                                         key={positionedEvent.event.id}
                                         search={location.search}
                                     />
                                 ))}
-                            </CalendarGridLane>
-                        </CalendarCanvas>
-                    </CalendarScrollViewport>
+                            </GridLane>
+                        </GridCanvas>
+                    </GridScrollViewport>
                     {hasHorizontalOverflow && (
-                        <CalendarHorizontalScroll
+                        <GridHorizontalScroll
                             ref={horizontalScrollRef}
-                            aria-label={`Scroll calendar ${orientation === CalendarOrientation.Rooms ? "rooms" : "times"} horizontally`}
+                            aria-label={`Scroll grid ${orientation === GridOrientation.Rooms ? "rooms" : "times"} horizontally`}
                             onScroll={() =>
                                 syncHorizontalScroll(horizontalScrollRef.current?.scrollLeft ?? 0)
                             }
                         >
-                            <CalendarHorizontalScrollContent
-                                style={{ width: horizontalCalendarWidth }}
-                            />
-                        </CalendarHorizontalScroll>
+                            <GridHorizontalScrollContent style={{ width: horizontalGridWidth }} />
+                        </GridHorizontalScroll>
                     )}
-                </CalendarViewport>
+                </GridViewport>
             )}
-        </CalendarViewWrapper>
+        </GridViewWrapper>
     );
 };

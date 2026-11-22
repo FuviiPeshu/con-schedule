@@ -6,10 +6,10 @@ import {
 } from "../__mocks__/schedule.mocks";
 import {
     eventOverlapsScheduleDay,
-    getCalendarDays,
-    getCalendarRooms,
     getCompactEventRows,
-    getPositionedEvents,
+    getGridDays,
+    getGridEvents,
+    getGridRooms,
 } from "./scheduleEvents.utils";
 import { UNSCHEDULED_FILTER } from "./scheduleFilters.utils";
 
@@ -65,9 +65,9 @@ describe("Utils / getCompactEventRows", () => {
     });
 });
 
-describe("Utils / getCalendarDays", () => {
+describe("Utils / getGridDays", () => {
     it("should count every event overlapping a day, including ones continuing past the boundary", () => {
-        const days = getCalendarDays([opening, lounge]);
+        const days = getGridDays([opening, lounge]);
 
         expect(days.map((day) => [day.value, day.eventsCount])).toEqual([
             ["2026-08-20", 1],
@@ -75,8 +75,8 @@ describe("Utils / getCalendarDays", () => {
         ]);
     });
 
-    it("should expose formatted label and its calendar parts for each day", () => {
-        expect(getCalendarDays([opening])[0]).toMatchObject({
+    it("should expose formatted label and its grid parts for each day", () => {
+        expect(getGridDays([opening])[0]).toMatchObject({
             label: "Thursday (20th\u00A0August)",
             weekday: "Thursday",
             day: "20th",
@@ -85,8 +85,8 @@ describe("Utils / getCalendarDays", () => {
     });
 
     it("should ignore unscheduled events and return nothing for an empty list", () => {
-        expect(getCalendarDays([{ ...opening, start: null, end: null }])).toEqual([]);
-        expect(getCalendarDays([])).toEqual([]);
+        expect(getGridDays([{ ...opening, start: null, end: null }])).toEqual([]);
+        expect(getGridDays([])).toEqual([]);
     });
 
     it("should place events that end before the day start on the previous day", () => {
@@ -96,8 +96,8 @@ describe("Utils / getCalendarDays", () => {
             end: "2026-08-21T04:00:00+02:00",
         };
 
-        expect(getCalendarDays([earlyMorning]).map((day) => day.value)).toEqual(["2026-08-20"]);
-        expect(getCalendarDays([opening, earlyMorning, lounge]).map((day) => day.value)).toEqual([
+        expect(getGridDays([earlyMorning]).map((day) => day.value)).toEqual(["2026-08-20"]);
+        expect(getGridDays([opening, earlyMorning, lounge]).map((day) => day.value)).toEqual([
             "2026-08-20",
             "2026-08-21",
         ]);
@@ -111,10 +111,7 @@ describe("Utils / getCalendarDays", () => {
             duration: 60,
         };
 
-        expect(getCalendarDays([noEnd]).map((day) => day.value)).toEqual([
-            "2026-08-20",
-            "2026-08-21",
-        ]);
+        expect(getGridDays([noEnd]).map((day) => day.value)).toEqual(["2026-08-20", "2026-08-21"]);
     });
 });
 
@@ -136,9 +133,9 @@ describe("Utils / eventOverlapsScheduleDay", () => {
     });
 });
 
-describe("Utils / getCalendarRooms", () => {
+describe("Utils / getGridRooms", () => {
     it("should return unique rooms sorted by name for the selected day only", () => {
-        const rooms = getCalendarRooms(
+        const rooms = getGridRooms(
             [lounge, { ...opening, id: 10, room: { id: 3, name: "Zeta" } }, opening, opening],
             "2026-08-20"
         );
@@ -147,16 +144,12 @@ describe("Utils / getCalendarRooms", () => {
     });
 });
 
-describe("Utils / getPositionedEvents", () => {
+describe("Utils / getGridEvents", () => {
     it("should skip events in rooms that are not part of the visible rooms", () => {
         const secondRoomEvent = { ...opening, id: 12, room: { id: 2, name: "Second Room" } };
         const visibleRooms = [{ value: "Second Room", label: "Second Room" }];
 
-        const positioned = getPositionedEvents(
-            [opening, secondRoomEvent],
-            "2026-08-20",
-            visibleRooms
-        );
+        const positioned = getGridEvents([opening, secondRoomEvent], "2026-08-20", visibleRooms);
 
         expect(positioned.map((item) => item.event.id)).toEqual([12]);
         expect(positioned[0].roomIndex).toBe(0);
@@ -171,7 +164,7 @@ describe("Utils / getPositionedEvents", () => {
             end: "2026-08-20T10:30:00+02:00",
         };
 
-        const positioned = getPositionedEvents([earlierInSecondRoom, opening], "2026-08-20");
+        const positioned = getGridEvents([earlierInSecondRoom, opening], "2026-08-20");
 
         expect(positioned.map((item) => item.event.id)).toEqual([opening.id, 11]);
     });
@@ -179,13 +172,13 @@ describe("Utils / getPositionedEvents", () => {
     it("should give events without an end at least a half-hour slot", () => {
         const shortNoEnd = { ...opening, end: null, duration: 10 };
 
-        const [positioned] = getPositionedEvents([shortNoEnd], "2026-08-20");
+        const [positioned] = getGridEvents([shortNoEnd], "2026-08-20");
 
         expect(positioned.endMinute - positioned.startMinute).toBe(30);
     });
 
     it("should clip nothing and keep offsets past the day boundary for overnight events", () => {
-        const [positioned] = getPositionedEvents([lounge], "2026-08-21");
+        const [positioned] = getGridEvents([lounge], "2026-08-21");
 
         expect(positioned.startMinute).toBe(4 * 60);
         expect(positioned.endMinute).toBe(20 * 60);

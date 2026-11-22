@@ -7,11 +7,11 @@ import {
     roomWidthMax,
     roomWidthMin,
     roomWidthStep,
-    useCalendarRoomPreferences,
-} from "./useCalendarRoomPreferences";
+    useGridRoomPreferences,
+} from "./useGridRoomPreferences";
 
-const hiddenRoomsKey = `con-schedule:${conId}:calendar:hidden-rooms`;
-const roomWidthsKey = `con-schedule:${conId}:calendar:room-widths`;
+const hiddenRoomsKey = `con-schedule:${conId}:grid:hidden-rooms`;
+const roomWidthsKey = `con-schedule:${conId}:grid:room-widths`;
 
 const readStored = (key: string) => JSON.parse(window.localStorage.getItem(key) ?? "null");
 
@@ -36,7 +36,7 @@ const pointerEvent = (pointerId: number, clientX: number) => {
     } as unknown as PointerEvent<HTMLButtonElement> & { currentTarget: typeof currentTarget };
 };
 
-describe("Hooks / useCalendarRoomPreferences", () => {
+describe("Hooks / useGridRoomPreferences", () => {
     beforeEach(() => {
         window.localStorage.clear();
     });
@@ -46,7 +46,7 @@ describe("Hooks / useCalendarRoomPreferences", () => {
     });
 
     it("should hide and show rooms and persist the choice", () => {
-        const { result } = renderHook(() => useCalendarRoomPreferences());
+        const { result } = renderHook(() => useGridRoomPreferences());
 
         act(() => result.current.toggleRoom("Auditorium"));
         expect(result.current.hiddenRoomSet.has("Auditorium")).toBe(true);
@@ -60,7 +60,7 @@ describe("Hooks / useCalendarRoomPreferences", () => {
     it("should restore stored hidden rooms and drop non-string entries", () => {
         window.localStorage.setItem(hiddenRoomsKey, JSON.stringify(["Auditorium", 7, null]));
 
-        const { result } = renderHook(() => useCalendarRoomPreferences());
+        const { result } = renderHook(() => useGridRoomPreferences());
 
         expect(result.current.hiddenRooms).toEqual(["Auditorium"]);
     });
@@ -68,7 +68,7 @@ describe("Hooks / useCalendarRoomPreferences", () => {
     it("should ignore stored hidden rooms that are not a list", () => {
         window.localStorage.setItem(hiddenRoomsKey, '{"a":1}');
 
-        const { result } = renderHook(() => useCalendarRoomPreferences());
+        const { result } = renderHook(() => useGridRoomPreferences());
 
         expect(result.current.hiddenRooms).toEqual([]);
     });
@@ -79,7 +79,7 @@ describe("Hooks / useCalendarRoomPreferences", () => {
             JSON.stringify({ Small: 10, Large: 9000, Fine: 300, Text: "wide", Nothing: null })
         );
 
-        const { result } = renderHook(() => useCalendarRoomPreferences());
+        const { result } = renderHook(() => useGridRoomPreferences());
 
         expect(result.current.roomWidthOverrides).toEqual({
             Small: roomWidthMin,
@@ -89,7 +89,7 @@ describe("Hooks / useCalendarRoomPreferences", () => {
     });
 
     it("should resize with arrow keys in fixed steps and persist the width", () => {
-        const { result } = renderHook(() => useCalendarRoomPreferences());
+        const { result } = renderHook(() => useGridRoomPreferences());
         const right = keyEvent("ArrowRight");
 
         act(() => result.current.resizeRoomWithKeyboard(right, "Auditorium", 256));
@@ -103,7 +103,7 @@ describe("Hooks / useCalendarRoomPreferences", () => {
     });
 
     it("should jump to the limits with Home and End and never exceed them", () => {
-        const { result } = renderHook(() => useCalendarRoomPreferences());
+        const { result } = renderHook(() => useGridRoomPreferences());
 
         act(() => result.current.resizeRoomWithKeyboard(keyEvent("Home"), "Room", 300));
         expect(result.current.roomWidthOverrides.Room).toBe(roomWidthMin);
@@ -123,7 +123,7 @@ describe("Hooks / useCalendarRoomPreferences", () => {
     });
 
     it("should resize while dragging the handle and stop when released", () => {
-        const { result } = renderHook(() => useCalendarRoomPreferences());
+        const { result } = renderHook(() => useGridRoomPreferences());
         const start = pointerEvent(1, 100);
 
         act(() => result.current.startRoomResize(start, "Room", 300));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DAY_TILE_MIN_WIDTH, getDayColumns } from "./calendarDayStrip.utils";
+import { DAY_TILE_MIN_WIDTH, getDayColumns } from "./gridDayStrip.utils";
 
 describe("Utils / getDayColumns", () => {
     it("should keep all days in one row when the strip is wide enough", () => {

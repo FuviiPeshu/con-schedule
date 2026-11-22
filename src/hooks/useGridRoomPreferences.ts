@@ -4,8 +4,8 @@ import type { KeyboardEvent, PointerEvent } from "react";
 import { conId } from "../configuration";
 import { usePersistedState } from "./usePersistedState";
 
-const hiddenRoomsStorageKey = `con-schedule:${conId}:calendar:hidden-rooms`;
-const roomWidthsStorageKey = `con-schedule:${conId}:calendar:room-widths`;
+const hiddenRoomsStorageKey = `con-schedule:${conId}:grid:hidden-rooms`;
+const roomWidthsStorageKey = `con-schedule:${conId}:grid:room-widths`;
 
 export const roomWidthMin = 160;
 export const roomWidthMax = 560;
@@ -53,8 +53,8 @@ type RoomResizeGesture = {
     startWidth: number;
 };
 
-/** Persisted per-room calendar preferences: which rooms are hidden and how wide each column is */
-export const useCalendarRoomPreferences = () => {
+/** Persisted per-room grid preferences: which rooms are hidden and how wide each column is */
+export const useGridRoomPreferences = () => {
     const [hiddenRooms, setHiddenRooms] = usePersistedState(
         hiddenRoomsStorageKey,
         parseHiddenRooms

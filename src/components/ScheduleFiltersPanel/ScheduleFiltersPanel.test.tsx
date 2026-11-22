@@ -139,7 +139,7 @@ describe("Components / ScheduleFiltersPanel", () => {
         expect(screen.getByTitle("ROOM: Auditorium")).toBeInTheDocument();
         expect(screen.getByRole("group", { name: "Schedule view" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "List view" })).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Calendar view" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Grid view" })).toBeInTheDocument();
         expect(screen.getByRole("checkbox", { name: "Compact" })).toBeInTheDocument();
 
         fireEvent.click(pageElements.expandFiltersButton);

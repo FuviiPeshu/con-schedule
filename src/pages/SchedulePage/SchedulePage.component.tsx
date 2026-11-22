@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 
 import type { EventSlot } from "../../api";
-import { CalendarViewComponent } from "../../components/CalendarView";
+import { GridViewComponent } from "../../components/GridView";
 import { ListViewComponent } from "../../components/ListView";
 import { ScheduleFiltersPanel } from "../../components/ScheduleFiltersPanel";
 import { inputDebounceMs, storagePrefix } from "../../configuration";
@@ -11,14 +11,14 @@ import { usePersistedState } from "../../hooks/usePersistedState";
 import { useSchedule } from "../../hooks/useSchedule";
 import { useScheduleScroll } from "../../hooks/useScheduleScroll";
 import {
-    CalendarOrientation,
+    GridOrientation,
     ListDisplayMode,
     ScheduleFilters,
     ScheduleView,
 } from "../../schedule.types";
 import { mediaQuery } from "../../styles/media";
 import { isScheduleReset, isScheduleScrollReset } from "../../utils/navigation.utils";
-import { getCalendarDays } from "../../utils/scheduleEvents.utils";
+import { getGridDays } from "../../utils/scheduleEvents.utils";
 import {
     emptyFilters,
     eventMatchesFilters,
@@ -41,16 +41,13 @@ import {
 const storageKeys = {
     filtersOpen: `${storagePrefix}:filters-open`,
     listScrollY: `${storagePrefix}:scroll-y:list`,
-    calendarScrollY: `${storagePrefix}:scroll-y:calendar`,
+    gridScrollY: `${storagePrefix}:scroll-y:grid`,
     listDisplayMode: `${storagePrefix}:list-display-mode`,
-    calendarOrientation: `${storagePrefix}:calendar-orientation`,
+    gridOrientation: `${storagePrefix}:grid-orientation`,
 } as const;
 
 const parseListDisplayMode = oneOf(Object.values(ListDisplayMode), ListDisplayMode.Full);
-const parseCalendarOrientation = oneOf(
-    Object.values(CalendarOrientation),
-    CalendarOrientation.Rooms
-);
+const parseGridOrientation = oneOf(Object.values(GridOrientation), GridOrientation.Rooms);
 
 const noEvents: EventSlot[] = []; // stable reference so memos keyed on the events do not rerun while the schedule is loading
 
@@ -65,9 +62,9 @@ export const SchedulePage = () => {
         storageKeys.listDisplayMode,
         parseListDisplayMode
     );
-    const [calendarOrientation, setCalendarOrientation] = usePersistedState(
-        storageKeys.calendarOrientation,
-        parseCalendarOrientation
+    const [gridOrientation, setGridOrientation] = usePersistedState(
+        storageKeys.gridOrientation,
+        parseGridOrientation
     );
 
     const location = useLocation();
@@ -100,8 +97,8 @@ export const SchedulePage = () => {
         storedView: scheduleView,
     });
     const scrollStorageKey =
-        activeScheduleView === ScheduleView.Calendar
-            ? storageKeys.calendarScrollY
+        activeScheduleView === ScheduleView.Grid
+            ? storageKeys.gridScrollY
             : storageKeys.listScrollY;
 
     const appliedFilters = useMemo<ScheduleFilters>(
@@ -230,7 +227,7 @@ export const SchedulePage = () => {
 
     const changeScheduleView = (view: ScheduleView) => {
         const firstMatchingDay =
-            view === ScheduleView.Calendar ? getCalendarDays(filteredEvents)[0]?.value : undefined;
+            view === ScheduleView.Grid ? getGridDays(filteredEvents)[0]?.value : undefined;
 
         setScheduleView(view);
 
@@ -276,19 +273,19 @@ export const SchedulePage = () => {
                 ref={scheduleContentRef}
                 data-testid="schedule-content"
                 onScroll={handleScheduleScroll}
-                $calendarMode={activeScheduleView === ScheduleView.Calendar}
+                $gridMode={activeScheduleView === ScheduleView.Grid}
                 $verticalScrollbarWidth={verticalScrollbarWidth}
             >
-                <ScheduleBody $calendarMode={activeScheduleView === ScheduleView.Calendar}>
+                <ScheduleBody $gridMode={activeScheduleView === ScheduleView.Grid}>
                     {isError && <ErrorBanner>Error occured, showing mock data.</ErrorBanner>}
-                    {activeScheduleView === ScheduleView.Calendar ? (
-                        <CalendarViewComponent
+                    {activeScheduleView === ScheduleView.Grid ? (
+                        <GridViewComponent
                             events={events}
                             filteredEvents={filteredEvents}
                             scheduleContentRef={scheduleContentRef}
                             updateSearchParams={updateSearchParams}
-                            orientation={calendarOrientation}
-                            onOrientationChange={setCalendarOrientation}
+                            orientation={gridOrientation}
+                            onOrientationChange={setGridOrientation}
                         />
                     ) : (
                         <ListViewComponent

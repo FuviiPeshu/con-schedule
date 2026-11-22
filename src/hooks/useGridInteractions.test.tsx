@@ -3,10 +3,10 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { conId } from "../configuration";
-import { CalendarOrientation } from "../schedule.types";
-import { useCalendarGridInteractions } from "./useCalendarGridInteractions";
+import { GridOrientation } from "../schedule.types";
+import { useGridInteractions } from "./useGridInteractions";
 
-const scrollKey = `con-schedule:${conId}:calendar:scroll-x`;
+const scrollKey = `con-schedule:${conId}:grid:scroll-x`;
 
 type Metrics = {
     clientWidth: number;
@@ -41,10 +41,10 @@ class PointerEventPolyfill extends MouseEvent {
 
 const Harness = ({ eventCount = 1 }: { eventCount?: number }) => {
     const contentRef = useRef<HTMLDivElement>(null);
-    const grid = useCalendarGridInteractions({
+    const grid = useGridInteractions({
         scheduleContentRef: contentRef,
         activeDay: "2026-08-20",
-        orientation: CalendarOrientation.Rooms,
+        orientation: GridOrientation.Rooms,
         eventCount,
     });
 
@@ -61,7 +61,7 @@ const Harness = ({ eventCount = 1 }: { eventCount?: number }) => {
                     onClickCapture={grid.suppressDraggedLinkClick}
                     onScroll={() => grid.syncHorizontalScroll(0)}
                 >
-                    <div ref={grid.calendarCanvasRef} />
+                    <div ref={grid.gridCanvasRef} />
                     <button type="button">Hide</button>
                     <a href="#event">Event</a>
                 </div>
@@ -96,7 +96,7 @@ const drag = (
     fireEvent.pointerMove(target, { pointerId, pointerType, clientX: to[0], clientY: to[1] });
 };
 
-describe("Hooks / useCalendarGridInteractions", () => {
+describe("Hooks / useGridGridInteractions", () => {
     beforeEach(() => {
         window.localStorage.clear();
         vi.stubGlobal("PointerEvent", PointerEventPolyfill);

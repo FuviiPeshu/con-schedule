@@ -5,7 +5,7 @@ import { ellipsis, scrollbar } from "../../styles/mixins";
 import { borderWidth, transition } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { fontSize, textStyle, typography } from "../../styles/typography";
-import { gridHalfCellHeight } from "../../utils/calendarLayout.utils";
+import { gridHalfCellHeight } from "../../utils/gridLayout.utils";
 import { ButtonComponent } from "../Button";
 
 const stickyFirstColumn = css`
@@ -16,7 +16,7 @@ const stickyFirstColumn = css`
     box-shadow: 8px -8px 8px -8px ${theme.black};
 `;
 
-export const CalendarViewWrapper = styled.section`
+export const GridViewWrapper = styled.section`
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
@@ -25,7 +25,7 @@ export const CalendarViewWrapper = styled.section`
     background: ${theme.surfaceDark};
 `;
 
-export const CalendarRoomControls = styled.div`
+export const GridRoomControls = styled.div`
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -35,14 +35,14 @@ export const CalendarRoomControls = styled.div`
     margin: 0 16px 16px;
 `;
 
-export const CalendarRoomControlsLabel = styled.span`
+export const GridRoomControlsLabel = styled.span`
     flex: 0 0 auto;
     margin-right: 4px;
     color: ${theme.primaryAccent};
     ${typography.captionLabel}
 `;
 
-export const CalendarHiddenRoom = styled.div`
+export const GridHiddenRoom = styled.div`
     display: flex;
     align-items: center;
     gap: 4px;
@@ -58,7 +58,7 @@ export const CalendarHiddenRoom = styled.div`
     }
 `;
 
-export const CalendarViewport = styled.div`
+export const GridViewport = styled.div`
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
@@ -67,7 +67,7 @@ export const CalendarViewport = styled.div`
     position: relative;
 `;
 
-export const CalendarRoomHeaderViewport = styled.div`
+export const GridRoomHeaderViewport = styled.div`
     position: sticky;
     top: 0;
     z-index: 4;
@@ -77,7 +77,7 @@ export const CalendarRoomHeaderViewport = styled.div`
     box-shadow: 8px 8px 8px -8px ${theme.black};
 `;
 
-export const CalendarScrollViewport = styled.div<{ $panning: boolean }>`
+export const GridScrollViewport = styled.div<{ $panning: boolean }>`
     flex: 1 0 auto;
     min-height: 0;
     width: 100%;
@@ -102,7 +102,7 @@ export const CalendarScrollViewport = styled.div<{ $panning: boolean }>`
     }
 `;
 
-export const CalendarHorizontalScroll = styled.div`
+export const GridHorizontalScroll = styled.div`
     position: fixed;
     right: var(--schedule-scrollbar-width, 12px);
     bottom: 0;
@@ -116,24 +116,24 @@ export const CalendarHorizontalScroll = styled.div`
     ${scrollbar({ thumb: theme.primaryAccent })}
 `;
 
-export const CalendarHorizontalScrollContent = styled.div`
+export const GridHorizontalScrollContent = styled.div`
     height: 1px;
 `;
 
-export const CalendarCanvas = styled.div`
+export const GridCanvas = styled.div`
     position: relative;
     display: block;
     min-width: max-content;
 `;
 
-export const CalendarGridHours = styled.div<{ $width: number; $height: number }>`
+export const GridHours = styled.div<{ $width: number; $height: number }>`
     ${stickyFirstColumn}
     width: ${({ $width }) => `${$width}px`};
     height: ${({ $height }) => `${$height}px`};
     border-right: ${borderWidth.thin} solid ${theme.primaryDeep};
 `;
 
-export const CalendarGridLane = styled.div<{
+export const GridLane = styled.div<{
     $left: number;
     $width: number;
     $height: number;
@@ -146,13 +146,13 @@ export const CalendarGridLane = styled.div<{
     background: ${theme.surfaceBase};
 `;
 
-export const CalendarGridRoomLabelColumn = styled.div<{ $height: number }>`
+export const GridTimelineRoomLabels = styled.div<{ $height: number }>`
     ${stickyFirstColumn}
     width: 176px;
     height: ${({ $height }) => `${$height}px`};
 `;
 
-export const CalendarGridRoomLabel = styled.div<{ $height: number }>`
+export const GridTimelineRoomLabel = styled.div<{ $height: number }>`
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -167,18 +167,18 @@ export const CalendarGridRoomLabel = styled.div<{ $height: number }>`
     ${textStyle({ size: "m", weight: "bold", lineHeight: "tight" })}
     word-wrap: break-word;
 
-    ${CalendarGridRoomLabelColumn} &:first-child {
+    ${GridTimelineRoomLabels} &:first-child {
         border-top: 0;
     }
 `;
 
-export const CalendarRoomHeader = styled.div`
+export const GridRoomHeader = styled.div`
     display: grid;
     width: max-content;
     min-height: 64px;
 `;
 
-export const CalendarRoomCorner = styled.div`
+export const GridRoomCorner = styled.div`
     display: grid;
     place-items: center end;
     padding: 8px 12px;
@@ -188,7 +188,7 @@ export const CalendarRoomCorner = styled.div`
     text-align: right;
 `;
 
-export const CalendarOrientationButton = styled(ButtonComponent)`
+export const GridOrientationButton = styled(ButtonComponent)`
     ${stickyFirstColumn}
     z-index: 4;
     border-left: 0;
@@ -200,12 +200,12 @@ export const CalendarOrientationButton = styled(ButtonComponent)`
     }
 `;
 
-export const CalendarOrientationArrowIcon = styled.div`
+export const GridOrientationArrowIcon = styled.div`
     width: 32px;
     height: 32px;
 `;
 
-export const CalendarRoomLabel = styled.div<{ $hidden: boolean; $placeholder: boolean }>`
+export const GridRoomLabel = styled.div<{ $hidden: boolean; $placeholder: boolean }>`
     position: relative;
     display: flex;
     align-items: center;
@@ -221,11 +221,11 @@ export const CalendarRoomLabel = styled.div<{ $hidden: boolean; $placeholder: bo
     word-wrap: break-word;
 `;
 
-export const CalendarRoomHide = styled(ButtonComponent)`
+export const GridRoomHide = styled(ButtonComponent)`
     margin-left: 8px;
 `;
 
-export const CalendarRoomResizeHandle = styled.button`
+export const GridRoomResizeHandle = styled.button`
     position: absolute;
     top: 0;
     right: -5px;
@@ -243,7 +243,7 @@ export const CalendarRoomResizeHandle = styled.button`
     }
 `;
 
-export const CalendarRoomDivider = styled.span`
+export const GridRoomDivider = styled.span`
     position: absolute;
     top: 0;
     bottom: 0;
@@ -252,7 +252,7 @@ export const CalendarRoomDivider = styled.span`
     opacity: 0.64;
 `;
 
-export const CalendarHourLabel = styled.span`
+export const GridHourLabel = styled.span`
     position: absolute;
     right: 8px;
     color: ${theme.textSubtle};
@@ -260,7 +260,7 @@ export const CalendarHourLabel = styled.span`
     transform: translateY(-50%);
 `;
 
-export const CalendarHourLine = styled.span`
+export const GridHourLine = styled.span`
     position: absolute;
     right: 0;
     left: 0;
@@ -269,7 +269,7 @@ export const CalendarHourLine = styled.span`
     opacity: 0.64;
 `;
 
-export const CalendarEvent = styled(Link).attrs<{
+export const GridEvent = styled(Link).attrs<{
     $trackColor: string;
     $top: number;
     $height: number;
@@ -311,34 +311,34 @@ export const CalendarEvent = styled(Link).attrs<{
     ${({ $height }) =>
         $height < gridHalfCellHeight &&
         css`
-            ${CalendarEventTime} {
+            ${GridEventTime} {
                 display: none;
             }
 
-            ${CalendarEventTitle} {
+            ${GridEventTitle} {
                 font-size: ${fontSize.m};
             }
 
-            ${CalendarEventMeta} {
+            ${GridEventMeta} {
                 margin-top: 4px;
             }
         `}
 `;
 
-export const CalendarEventTime = styled.span`
+export const GridEventTime = styled.span`
     display: block;
     margin-bottom: 4px;
     color: ${theme.primaryAction};
     ${textStyle({ size: "s", spacing: "s" })}
 `;
 
-export const CalendarEventTitle = styled.strong`
+export const GridEventTitle = styled.strong`
     display: block;
     ${textStyle({ size: "base", lineHeight: "tight" })}
     word-wrap: break-word;
 `;
 
-export const CalendarEventMeta = styled.span`
+export const GridEventMeta = styled.span`
     display: block;
     margin-top: 8px;
     color: ${theme.textAccent};
@@ -346,14 +346,14 @@ export const CalendarEventMeta = styled.span`
     word-wrap: break-word;
 `;
 
-export const CalendarEmpty = styled.p`
+export const GridEmpty = styled.p`
     height: 100%;
     margin: 0;
     padding: 32px 24px;
     color: ${theme.textMuted};
 `;
 
-export const CalendarTimeGridHeaderTimeline = styled.div`
+export const GridTimeHeaderTimeline = styled.div`
     grid-column: 2;
     position: relative;
     height: 64px;
@@ -361,7 +361,7 @@ export const CalendarTimeGridHeaderTimeline = styled.div`
     border-bottom: ${borderWidth.base} solid ${theme.primaryDeep};
 `;
 
-export const CalendarTimeGridHeaderLabel = styled.span<{ $left: number }>`
+export const GridTimeHeaderLabel = styled.span<{ $left: number }>`
     position: absolute;
     top: 50%;
     left: ${({ $left }) => `${$left}px`};
@@ -370,7 +370,7 @@ export const CalendarTimeGridHeaderLabel = styled.span<{ $left: number }>`
     transform: translate(-50%, -50%);
 `;
 
-export const CalendarTimeGridLine = styled.span<{ $left: number }>`
+export const GridTimeLine = styled.span<{ $left: number }>`
     position: absolute;
     top: 0;
     bottom: 0;

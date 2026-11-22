@@ -34,8 +34,8 @@ const pageElements = {
     get fursuitLoungeCheckbox() {
         return screen.getByRole("checkbox", { name: "Fursuit Lounge" });
     },
-    get calendarViewButton() {
-        return screen.getByRole("button", { name: "Calendar view" });
+    get gridViewButton() {
+        return screen.getByRole("button", { name: "Grid view" });
     },
     get thursdayDayButton() {
         return screen.getByRole("button", { name: /Thursday\s+\(20th\s+August\)/ });
@@ -136,7 +136,7 @@ describe("Pages / SchedulePage", () => {
 
         renderPage();
 
-        await user.click(pageElements.calendarViewButton);
+        await user.click(pageElements.gridViewButton);
 
         expect(pageElements.thursdayDayButton).toBeInTheDocument();
         expect(pageElements.fridayDayButton).toBeInTheDocument();
@@ -161,7 +161,7 @@ describe("Pages / SchedulePage", () => {
 
         await user.click(pageElements.dateFilter);
         await user.click(screen.getByRole("option", { name: /Thursday\s+\(20th\s+August\)/ }));
-        await user.click(pageElements.calendarViewButton);
+        await user.click(pageElements.gridViewButton);
 
         expect(pageElements.thursdayDayButton).toHaveAttribute("aria-pressed", "true");
         expect(pageElements.fridayDayButton).not.toBeDisabled();
@@ -185,7 +185,7 @@ describe("Pages / SchedulePage", () => {
         expect(params.get("room")).toBe("Fursuit Lounge");
         expect(params.get("page")).toBe("1");
 
-        await user.click(pageElements.calendarViewButton);
+        await user.click(pageElements.gridViewButton);
         params = new URLSearchParams(window.location.search);
         expect(params.get("room")).toBe("Fursuit Lounge");
         expect(params.get("date")).toBe("2026-08-21");
@@ -201,28 +201,28 @@ describe("Pages / SchedulePage", () => {
         const user = userEvent.setup();
 
         const firstRender = renderPage();
-        await user.click(pageElements.calendarViewButton);
+        await user.click(pageElements.gridViewButton);
         firstRender.unmount();
         renderPage();
 
-        expect(pageElements.calendarViewButton).toHaveAttribute("aria-pressed", "true");
+        expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "true");
     });
 
-    it("should restore calendar view and selected day from a direct URL", async () => {
+    it("should restore grid view and selected day from a direct URL", async () => {
         window.localStorage.setItem("con-schedule:EF30:view", JSON.stringify("list"));
         window.history.replaceState({}, "", "/?date=2026-08-21");
 
         renderPage();
 
         await waitFor(() => {
-            expect(pageElements.calendarViewButton).toHaveAttribute("aria-pressed", "true");
+            expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "true");
             expect(pageElements.fridayDayButton).toHaveAttribute("aria-pressed", "true");
         });
     });
 
     it("should keep the URL-selected view while resetting only its scroll position", async () => {
         window.localStorage.setItem("con-schedule:EF30:view", JSON.stringify("list"));
-        window.localStorage.setItem("con-schedule:EF30:scroll-y:calendar", "240");
+        window.localStorage.setItem("con-schedule:EF30:scroll-y:grid", "240");
 
         render(
             <MemoryRouter
@@ -239,9 +239,9 @@ describe("Pages / SchedulePage", () => {
         );
 
         await waitFor(() => {
-            expect(pageElements.calendarViewButton).toHaveAttribute("aria-pressed", "true");
+            expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "true");
             expect(pageElements.thursdayDayButton).toHaveAttribute("aria-pressed", "true");
-            expect(window.localStorage.getItem("con-schedule:EF30:scroll-y:calendar")).toBe("0");
+            expect(window.localStorage.getItem("con-schedule:EF30:scroll-y:grid")).toBe("0");
         });
     });
 
