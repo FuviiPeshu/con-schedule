@@ -83,4 +83,20 @@ export const SelectItem = styled.button`
     &[aria-selected="true"] {
         ${popoverSelectedItem}
     }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+
+    &:disabled:hover,
+    &:disabled:focus-visible {
+        background: transparent;
+        color: ${theme.text};
+    }
+
+    &[aria-selected="true"]:disabled:hover,
+    &[aria-selected="true"]:disabled:focus-visible {
+        color: ${theme.primaryAction};
+    }
 `;

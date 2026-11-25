@@ -68,7 +68,7 @@ export const GridDayEdge = styled.span<{ $side: "start" | "end" }>`
     top: 0;
     bottom: 0;
     width: ${DAY_TILE_SLANT}px;
-    background: ${theme.primaryDeep};
+    background: ${theme.primary};
     pointer-events: none;
     scale: 1 var(--day-tile-flip);
 
@@ -113,7 +113,7 @@ export const GridDayButton = styled.button<GridDayButtonProps>`
     }
 
     &::before {
-        background: ${({ $active }) => ($active ? theme.primaryAction : theme.primaryDeep)};
+        background: ${({ $active }) => ($active ? theme.primaryAction : theme.primary)};
     }
 
     &::after {

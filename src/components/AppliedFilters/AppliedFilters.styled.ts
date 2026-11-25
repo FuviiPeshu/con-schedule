@@ -113,7 +113,7 @@ export const AppliedFilterCompact = styled.button`
     align-items: center;
     width: 100%;
     padding: 4px;
-    border: ${borderWidth.base} solid ${theme.primaryDeep};
+    border: ${borderWidth.base} solid ${theme.primary};
     border-left-color: ${theme.primaryAccent};
     background: ${theme.surfaceRaised};
     color: ${theme.primaryAccent};
@@ -139,7 +139,7 @@ export const ExpandedAppliedFilterWrapper = styled.div<{ $visible: boolean }>`
     gap: 4px;
     width: 256px;
     padding: 4px;
-    border: ${borderWidth.base} solid ${theme.primaryDeep};
+    border: ${borderWidth.base} solid ${theme.primary};
     border-left-color: ${theme.primaryAccent};
     background: ${theme.surfaceRaised};
     pointer-events: auto;

@@ -12,6 +12,10 @@ export const CheckboxLabel = styled.label<{ $bold?: boolean; $compact?: boolean 
     cursor: pointer;
     ${({ $bold }) => textStyle({ size: "m", weight: $bold ? "bold" : "regular", spacing: "s", uppercase: true })}
 
+    &[data-highlighted] {
+        color: ${theme.primaryAction};
+    }
+
     &:has(input:disabled) {
         cursor: default;
         color: ${theme.textMuted};
@@ -66,13 +70,13 @@ export const CheckboxInput = styled.input`
     width: 100%;
     height: 100%;
     margin: 0;
-    border: ${borderWidth.base} solid ${theme.primaryDeep};
+    border: ${borderWidth.base} solid ${theme.primary};
     background: transparent;
     cursor: pointer;
 
     &:checked {
         border-color: ${theme.primaryAction};
-        background: ${theme.primaryDeep};
+        background: ${theme.primary};
     }
 
     &:disabled {

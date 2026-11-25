@@ -8,7 +8,7 @@ export const ModalDialog = styled.dialog`
     inset: 0;
     display: grid;
     place-items: center;
-    width: 100vw;
+    width: auto;
     max-width: none;
     height: 100dvh;
     max-height: none;

@@ -10,7 +10,7 @@ export const FilterAside = styled.aside<{ $collapsed: boolean }>`
     grid-area: aside;
     display: flex;
     flex-direction: column;
-    border-right: ${borderWidth.thin} solid ${theme.primaryDeep};
+    border-right: ${borderWidth.thin} solid ${theme.primary};
     color: ${theme.text};
     background: ${theme.surfaceDark};
     padding: 20px;

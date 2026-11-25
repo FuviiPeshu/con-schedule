@@ -55,8 +55,8 @@ export const SegmentedButton = styled.button<SegmentedButtonProps>`
     text-align: start;
     padding: 8px 10px;
     border: 0;
-    border-right: ${borderWidth.thin} solid ${theme.primaryDeep};
-    background: ${({ $active }) => ($active ? theme.primaryDeep : theme.surfaceRaised)};
+    border-right: ${borderWidth.thin} solid ${theme.primary};
+    background: ${({ $active }) => ($active ? theme.primary : theme.surfaceRaised)};
     color: ${({ $active }) => ($active ? theme.text : theme.textSubtle)};
     cursor: pointer;
     ${({ $custom }) => !$custom && typography.boldUppercaseLabel}
@@ -102,7 +102,7 @@ export const SegmentedButton = styled.button<SegmentedButtonProps>`
             width: 100%;
             min-height: 36px;
             border-right: 0;
-            border-bottom: ${borderWidth.thin} solid ${theme.primaryDeep};
+            border-bottom: ${borderWidth.thin} solid ${theme.primary};
 
             &:last-child {
                 border-bottom: 0;

@@ -4,6 +4,7 @@ import { borderWidth } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { textStyle, typography } from "../../styles/typography";
 import { CardWrapper } from "../EventCard/EventCard.styled";
+import { StripedDivider } from "../StripedDivider";
 
 export const ListViewPanel = styled.section`
     flex: 1 0 auto;
@@ -68,15 +69,11 @@ export const DayLabel = styled.h3`
     }
 `;
 
-export const DayRule = styled.span`
-    width: 100%;
-    height: 2px;
-    background: repeating-linear-gradient(
-        -42deg,
-        ${theme.textSubtle} 8px 24px,
-        ${theme.primaryDeep} 24px 40px
-    );
-`;
+export const DayRule = styled(StripedDivider).attrs({
+    $height: 2,
+    $stripeColor: theme.primary,
+    $gapColor: theme.textSubtle,
+})``;
 
 export const ListStatus = styled.p`
     margin: 32px 0;

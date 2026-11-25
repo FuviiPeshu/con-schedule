@@ -1,4 +1,4 @@
-export const textBlockMaxWidth = "2000px";
+export const textBlockMaxWidth = "1500px";
 
 export const borderWidth = {
     thin: "1px",

@@ -195,7 +195,7 @@ export const ListViewComponent = ({
                                             <DayLabel title={getDayKeyTitle(row.dayKey)}>
                                                 {formatDayKey(row.dayKey)}
                                             </DayLabel>
-                                            <DayRule aria-hidden="true" />
+                                            <DayRule />
                                         </DayMarker>
                                     )}
                                     <CompactEventRow>
@@ -222,7 +222,7 @@ export const ListViewComponent = ({
                                         <DayLabel title={getDayKeyTitle(dayKey)}>
                                             {formatDayKey(dayKey)}
                                         </DayLabel>
-                                        <DayRule aria-hidden="true" />
+                                        <DayRule />
                                     </DayMarker>
                                 )}
                                 <EventCardComponent event={event} />

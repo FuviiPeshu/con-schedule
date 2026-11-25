@@ -25,7 +25,9 @@ type CollapsedFilterKey = "search" | SelectFilterKey;
 
 interface CollapsedFilterControlsProps {
     filters: ScheduleFilters;
+    activeFilters?: ScheduleFilters;
     filterOptions: FilterOptions;
+    disableAllDates?: boolean;
     onFilterChange: (
         filter: keyof ScheduleFilters,
         value: ScheduleFilters[keyof ScheduleFilters]
@@ -37,7 +39,9 @@ const getSelectedValues = (value: string | string[]) =>
 
 export const CollapsedFilterControls = ({
     filters,
+    activeFilters = filters,
     filterOptions,
+    disableAllDates = false,
     onFilterChange,
 }: CollapsedFilterControlsProps) => {
     const [filtersOpen, setFiltersOpen] = useState(false);
@@ -57,7 +61,7 @@ export const CollapsedFilterControls = ({
             ? []
             : activeFilter === "date"
               ? [
-                    { value: "", label: activeFilterConfig?.emptyLabel ?? "All dates" },
+                    { value: "", label: activeFilterConfig?.emptyLabel ?? "All dates", disabled: disableAllDates },
                     ...filterOptions.date,
                 ]
               : filterOptions[activeFilter];
@@ -67,7 +71,7 @@ export const CollapsedFilterControls = ({
               normalizeText(option.label).includes(normalizedQuery)
           )
         : activeFilterOptions;
-    const { search: searchQuery, ...filterValues } = filters;
+    const { search: searchQuery, ...filterValues } = activeFilters;
     const activeFilterCount =
         Object.values(filterValues).reduce(
             (count, value) => count + (Array.isArray(value) ? value.length : value ? 1 : 0),
@@ -209,6 +213,7 @@ export const CollapsedFilterControls = ({
                                             role="option"
                                             aria-selected={filters.date === option.value}
                                             title={option.title}
+                                            disabled={option.disabled}
                                             data-popover-item
                                             onClick={() => onFilterChange("date", option.value)}
                                         >

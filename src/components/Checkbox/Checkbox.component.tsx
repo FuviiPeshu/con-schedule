@@ -19,6 +19,7 @@ export interface CheckboxProps extends Omit<
     icon?: React.ReactElement<IconType>;
     bold?: boolean;
     compact?: boolean;
+    highlighted?: boolean;
 }
 
 export const CheckboxComponent = ({
@@ -27,9 +28,15 @@ export const CheckboxComponent = ({
     icon,
     bold,
     compact = false,
+    highlighted = false,
     ...props
 }: CheckboxProps) => (
-    <CheckboxLabel title={compact ? label : undefined} $bold={bold} $compact={compact}>
+    <CheckboxLabel
+        title={compact ? label : undefined}
+        data-highlighted={highlighted || undefined}
+        $bold={bold}
+        $compact={compact}
+    >
         <CheckboxControl>
             <CheckboxInput
                 {...props}

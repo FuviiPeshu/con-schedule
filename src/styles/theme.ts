@@ -9,7 +9,7 @@ export const themeBase = {
     ...themeCommon,
 
     primary: "#00504a",
-    primaryDeep: "#00504a",
+    primaryDeep: "#003633",
     primaryAction: "#ffd700",
     primaryAccent: "#7faca9",
 

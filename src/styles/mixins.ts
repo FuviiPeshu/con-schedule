@@ -12,7 +12,7 @@ export const ellipsis = css`
     white-space: nowrap;
 `;
 
-export const lineClamp = (lines: number) => css`
+export const lineClamp = (lines: number | string) => css`
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
@@ -64,7 +64,7 @@ export const slashPrefix = ({ gap, size }: SlashPrefixParams) => css`
 export const field = css`
     width: 100%;
     padding: 8px 10px;
-    border: ${borderWidth.base} solid ${theme.primaryDeep};
+    border: ${borderWidth.base} solid ${theme.primary};
     border-radius: 0;
     outline: 0;
     background: ${theme.surfaceRaised};

@@ -26,6 +26,7 @@ export interface SelectProps {
     size?: SelectSize;
     placement?: PopoverPlacement;
     disabled?: boolean;
+    emptyDisabled?: boolean;
     searchable?: boolean;
 }
 
@@ -38,6 +39,7 @@ export const SelectComponent = ({
     size = "m",
     placement,
     disabled,
+    emptyDisabled = false,
     searchable = false,
 }: SelectProps) => {
     const [open, setOpen] = useState(false);
@@ -116,6 +118,7 @@ export const SelectComponent = ({
                         role="option"
                         aria-selected={choice.value === value}
                         title={choice.title}
+                        disabled={emptyDisabled && choice.value === ""}
                         data-popover-item
                         onClick={() => selectValue(choice.value)}
                     >

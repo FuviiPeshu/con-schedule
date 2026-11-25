@@ -20,7 +20,7 @@ export const PagePickerTrigger = styled.button<{ $minWidth?: number }>`
     min-height: 32px;
     padding: 0 8px;
     border: ${borderWidth.base} solid transparent;
-    border-bottom-color: ${theme.primaryDeep};
+    border-bottom-color: ${theme.primary};
     background: transparent;
     color: ${theme.textSubtle};
     cursor: pointer;

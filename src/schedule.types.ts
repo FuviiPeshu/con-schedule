@@ -19,6 +19,7 @@ export type FilterOption = {
     value: string;
     label: string;
     title?: string;
+    disabled?: boolean;
 };
 
 export type FilterKey = keyof ScheduleFilters;

@@ -19,7 +19,7 @@ export const CardWrapper = styled(Link)<{ $trackColor: string }>`
     border: ${borderWidth.thick} solid transparent;
     border-top-width: ${borderWidth.base};
     border-bottom-width: ${borderWidth.base};
-    border-color: ${theme.primaryDeep};
+    border-color: ${theme.primary};
     background: ${theme.surfaceRaised};
     color: ${theme.text};
     text-decoration: none;
@@ -40,7 +40,7 @@ export const CardWrapper = styled(Link)<{ $trackColor: string }>`
         position: absolute;
         z-index: 0;
         inset: -2px 0;
-        background: ${theme.primaryDeep};
+        background: ${theme.primary};
         content: "";
         pointer-events: none;
         transform: scaleX(0);
@@ -74,14 +74,6 @@ export const CardWrapper = styled(Link)<{ $trackColor: string }>`
         grid-template-columns: 72px minmax(0, 1fr) max-content;
         gap: 14px;
         padding: 16px 16px 16px 12px;
-    }
-
-    ${media.smallMobile} {
-        grid-template-columns: 1fr max-content;
-
-        > :first-child {
-            grid-column: 1 / -1;
-        }
     }
 `;
 
@@ -132,6 +124,12 @@ export const CardContent = styled.div`
 export const TitleRow = styled.div`
     display: flex;
     align-items: center;
+
+    ${media.mobile} {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 4px;
+    }
 `;
 
 export const Title = styled.h3`
@@ -157,6 +155,10 @@ export const Location = styled.span`
     text-transform: uppercase;
 
     ${slashPrefix({ gap: "8px", size: "base" })}
+
+    ${media.mobile} {
+        margin-left: 0;
+    }
 `;
 
 export const Description = styled.p`
@@ -195,6 +197,10 @@ export const CardArrow = styled.span`
 
     ${CardWrapper}:hover & {
         color: ${theme.primaryAction};
+    }
+
+    ${media.mobile} {
+        display: none;
     }
 `;
 

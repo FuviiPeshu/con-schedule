@@ -445,7 +445,7 @@ export const DetailsBodySection = styled.section`
 export const DetailsRail = styled.aside`
     display: grid;
     align-content: start;
-    background-color: ${theme.primaryDeep};
+    background-color: ${theme.primary};
 `;
 
 export const MetaPanel = styled.section`
