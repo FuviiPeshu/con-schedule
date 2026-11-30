@@ -56,6 +56,9 @@ export type PositionedEvent = {
     startMinute: number;
     endMinute: number;
     roomIndex: number;
+    laneIndex: number;
+    laneCount: number;
+    overlapGroupId: string;
 };
 
 export type CompactEventRowData = {

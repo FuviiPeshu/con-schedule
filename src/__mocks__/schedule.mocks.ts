@@ -24,6 +24,7 @@ export const EXAMPLE_EVENT_MOCK_DATA: EventSlot = {
     tags: [{ id: 22, tag: "Information" }],
     is_blocker: false,
     slot_index: 0,
+    dayKey: "2026-08-20",
 };
 
 export const OTHER_EXAMPLE_EVENT_MOCK_DATA: EventSlot = {
@@ -47,6 +48,7 @@ export const OTHER_EXAMPLE_EVENT_MOCK_DATA: EventSlot = {
     tags: [{ id: 1, tag: "EF-Services" }],
     is_blocker: false,
     slot_index: 0,
+    dayKey: "2026-08-21",
 };
 
 export const SCHEDULE_MOCK_DATA: ScheduleResponse = {

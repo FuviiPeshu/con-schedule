@@ -14,7 +14,13 @@ const mockedConfiguration = vi.hoisted(() => ({
 }));
 const mockedFetchSchedule = vi.hoisted(() => vi.fn());
 
-vi.mock("../configuration", () => mockedConfiguration);
+// Keeps the real timezone and day start that building the schedule needs; tests only switch these two
+vi.mock("../configuration", async (importOriginal) =>
+    Object.assign(mockedConfiguration, {
+        ...(await importOriginal<typeof import("../configuration")>()),
+        ...mockedConfiguration,
+    })
+);
 vi.mock("../api", async () => {
     const actual = await vi.importActual<typeof import("../api")>("../api");
     return { ...actual, fetchSchedule: mockedFetchSchedule };

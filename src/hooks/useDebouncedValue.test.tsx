@@ -13,25 +13,25 @@ describe("Hooks / useDebouncedValue", () => {
     });
 
     it("should start with the initial value", () => {
-        const { result } = renderHook(() => useDebouncedValue("a", 100));
+        const { result } = renderHook(() => useDebouncedValue("mockValue1", 100));
 
-        expect(result.current).toBe("a");
+        expect(result.current).toBe("mockValue1");
     });
 
     it("should publish only the latest value once the delay has passed without changes", () => {
         const { result, rerender } = renderHook(({ value }) => useDebouncedValue(value, 100), {
-            initialProps: { value: "a" },
+            initialProps: { value: "mockValue1" },
         });
 
-        rerender({ value: "ab" });
+        rerender({ value: "mockValue2" });
         act(() => vi.advanceTimersByTime(60));
-        rerender({ value: "abc" });
+        rerender({ value: "mockValue3" });
         act(() => vi.advanceTimersByTime(60));
 
-        expect(result.current).toBe("a");
+        expect(result.current).toBe("mockValue1");
 
         act(() => vi.advanceTimersByTime(40));
 
-        expect(result.current).toBe("abc");
+        expect(result.current).toBe("mockValue3");
     });
 });

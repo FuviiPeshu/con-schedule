@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { styled } from "styled-components";
 
-import { borderWidth, transition } from "../../styles/stylePrimitives";
+import { transition } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
 
@@ -51,10 +51,5 @@ export const SimpleBackLink = styled(Link)`
         text-decoration: underline;
         text-decoration-color: ${theme.primaryAction};
         text-underline-offset: 4px;
-    }
-
-    &:focus-visible {
-        outline: ${borderWidth.base} solid ${theme.primaryAction};
-        outline-offset: 4px;
     }
 `;

@@ -21,26 +21,37 @@ export const apiBase = import.meta.env.DEV ? "/schedule-api" : conConfig.apiUrl;
 
 // App behaviour configuration
 export const syncIntervalMs = 5 * 60 * 1000; // how often the schedule is re-fetched from the API
-export const storagePrefix = `con-schedule:${conId}`;
+export const storagePrefix = `con-schedule:${conId}`; // namespace for every storage key (utils/storage.utils.ts)
 export const inputDebounceMs = 128;
+export const filterChipCollapseDelayMs = 500; // how long expanded applied-filter chip stays open after unfocus
+export const horizontalScrollSaveDelayMs = 256; // how long for grid scroll to be saved once scrolling has paused
 export const fullDayPageSize = "full-day" as const;
 export const pageSizeOptions = [5, 10, 20, 50, 100, fullDayPageSize] as const;
 export const defaultPageSize: PageSize = 10;
+export const scheduleQueryKeys = {
+    room: "room",
+    date: "date",
+    tag: "tag",
+    speaker: "speaker",
+    search: "search",
+    page: "page",
+    overlap: "overlap",
+} as const;
 export const filterInputConfig: FilterUIConfig = {
     label: "Search",
-    filterKey: "search",
+    filterKey: scheduleQueryKeys.search,
     emptyLabel: "Search events",
 } as const;
 export const filterSelectConfigs: SelectFilterUIConfig[] = [
-    { label: "Date", filterKey: "date", emptyLabel: "All dates" },
-    { label: "Room", filterKey: "room", emptyLabel: "All rooms" },
-    { label: "Tag", filterKey: "tag", emptyLabel: "All tags" },
-    { label: "Speaker", filterKey: "speaker", emptyLabel: "All speakers" },
+    { label: "Date", filterKey: scheduleQueryKeys.date, emptyLabel: "All dates" },
+    { label: "Room", filterKey: scheduleQueryKeys.room, emptyLabel: "All rooms" },
+    { label: "Tag", filterKey: scheduleQueryKeys.tag, emptyLabel: "All tags" },
+    { label: "Speaker", filterKey: scheduleQueryKeys.speaker, emptyLabel: "All speakers" },
 ] as const;
 export const appliedFilterConfigs: FilterAppliedConfig[] = [
-    { label: "QUERY", filterKey: "search" },
-    { label: "DATE", filterKey: "date" },
-    { label: "ROOM", filterKey: "room" },
-    { label: "TAG", filterKey: "tag" },
-    { label: "SPEAKER", filterKey: "speaker" },
+    { label: "QUERY", filterKey: scheduleQueryKeys.search },
+    { label: "DATE", filterKey: scheduleQueryKeys.date },
+    { label: "ROOM", filterKey: scheduleQueryKeys.room },
+    { label: "TAG", filterKey: scheduleQueryKeys.tag },
+    { label: "SPEAKER", filterKey: scheduleQueryKeys.speaker },
 ] as const;

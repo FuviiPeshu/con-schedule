@@ -1,4 +1,6 @@
+import { scheduleQueryKeys } from "../configuration";
 import { ScheduleView } from "../schedule.types";
+import type { SelectFilterKey } from "../schedule.types";
 
 /** Router state attached to links that leave the schedule, so the way back can restore its position */
 const openedFromScheduleState = { fromSchedule: true } as const;
@@ -20,13 +22,13 @@ export const isScheduleReset = (state: unknown): boolean => hasStateFlag(state, 
 export const isScheduleScrollReset = (state: unknown): boolean =>
     isScheduleReset(state) || hasStateFlag(state, "resetScheduleScroll");
 
-/** Link props for an event detail page; `search` carries the schedule's filters and position */
+/** Link props for an event detail page ('search' carries the schedule's filters and position) */
 export const getEventLinkProps = (eventId: number, search: string) => ({
     to: { pathname: `/event/${eventId}`, search },
     state: openedFromScheduleState,
 });
 
-/** Preserves schedule position when returning from it; otherwise uses the fallback query and resets */
+/** Preserves schedule position when navigating from it (otherwise uses the fallback query and resets) */
 export const getScheduleLinkProps = (state: unknown, search: string, fallbackSearch: string) =>
     isOpenedFromSchedule(state)
         ? { to: { pathname: "/", search }, state: openedFromScheduleState }
@@ -34,12 +36,12 @@ export const getScheduleLinkProps = (state: unknown, search: string, fallbackSea
 
 interface ScheduleFilterLinkParams {
     view: ScheduleView;
-    filter: "room" | "tag" | "speaker";
+    filter: Exclude<SelectFilterKey, typeof scheduleQueryKeys.date>;
     value: string;
     dayKey: string;
 }
 
-/** Opens the schedule in the given view with only this filter applied, from the top */
+/** Opens schedule in given view with only provided filter (and view's main one) applied */
 export const getScheduleFilterLinkProps = ({
     view,
     filter,
@@ -49,9 +51,9 @@ export const getScheduleFilterLinkProps = ({
     const params = new URLSearchParams({ [filter]: value });
 
     if (view === ScheduleView.Grid) {
-        params.set("date", dayKey);
+        params.set(scheduleQueryKeys.date, dayKey);
     } else {
-        params.set("page", "1");
+        params.set(scheduleQueryKeys.page, "1");
     }
 
     return { to: { pathname: "/", search: `?${params}` }, state: resetScheduleScrollState };

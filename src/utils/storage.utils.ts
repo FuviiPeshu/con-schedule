@@ -1,3 +1,20 @@
+import { storagePrefix } from "../configuration";
+
+/** Object with localStorage keys that are being used in the app */
+export const storageKeys = {
+    view: `${storagePrefix}:view`,
+    pageSize: `${storagePrefix}:page-size`,
+    filtersOpen: `${storagePrefix}:filters-open`,
+    listDisplayMode: `${storagePrefix}:list-display-mode`,
+    listScrollY: `${storagePrefix}:scroll-y:list`,
+    gridScrollY: `${storagePrefix}:scroll-y:grid`,
+    gridScrollX: `${storagePrefix}:grid:scroll-x`,
+    gridOrientation: `${storagePrefix}:grid-orientation`,
+    gridFollowScroll: `${storagePrefix}:grid-follow-scroll`,
+    gridHiddenRooms: `${storagePrefix}:grid:hidden-rooms`,
+    gridRoomWidths: `${storagePrefix}:grid:room-widths`,
+} as const;
+
 /** Writes JSON value to localStorage when storage is available */
 export const writeStoredValue = <T>(key: string, value: T): void => {
     if (typeof window === "undefined" || !window.localStorage) {

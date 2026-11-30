@@ -2,7 +2,7 @@ import { useLocation } from "react-router-dom";
 import { TfiMore } from "react-icons/tfi";
 
 import type { EventSlot } from "../../api";
-import { formatEventDuration, formatEventTime } from "../../utils/dateTime.utils";
+import { formatEventDuration, formatEventStart, formatEventTime } from "../../utils/dateTime.utils";
 import { getEventLinkProps } from "../../utils/navigation.utils";
 import {
     CardArrow,
@@ -35,7 +35,7 @@ export const EventCardComponent = ({ event }: EventCardProps) => {
             $trackColor={event.track.color}
         >
             <TimeBlock>
-                <TimeStart>{event.start ? formatEventTime(event.start) : "TBD"}</TimeStart>
+                <TimeStart>{formatEventStart(event.start)}</TimeStart>
                 <TimeEnd>{event.end ? `to ${formatEventTime(event.end)}` : "Open window"}</TimeEnd>
                 {event.duration > 0 && <Duration>({formatEventDuration(event.duration)})</Duration>}
             </TimeBlock>

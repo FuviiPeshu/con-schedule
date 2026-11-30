@@ -5,7 +5,7 @@ import { borderWidth } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { textStyle, typography } from "../../styles/typography";
 
-export type PopoverPlacement = "above" | "below";
+export type PopoverPlacement = "top" | "bottom";
 export type PopoverAlign = "center" | "stretch" | "end";
 
 export const PopoverAnchor = styled.div<{ $align: PopoverAlign }>`

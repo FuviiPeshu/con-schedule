@@ -1,13 +1,10 @@
 import { TfiShiftLeftAlt, TfiShiftRightAlt } from "react-icons/tfi";
 
 import { filterInputConfig, filterSelectConfigs } from "../../configuration";
-import type {
-    FilterOptions,
-    ListDisplayMode,
-    ScheduleFilters,
-    ScheduleView,
-} from "../../schedule.types";
+import { ScheduleView } from "../../schedule.types";
+import type { FilterOptions, ListDisplayMode, ScheduleFilters } from "../../schedule.types";
 import { AppliedFiltersComponent } from "../AppliedFilters";
+import type { GridSettingsActions } from "../GridSettingsMenu";
 import { InputComponent } from "../Input";
 import { MultiSelectComponent } from "../MultiSelect";
 import { ScheduleViewControlsComponent } from "../ScheduleViewControls";
@@ -34,6 +31,7 @@ interface ScheduleFiltersPanelProps {
     onViewChange: (view: ScheduleView) => void;
     listDisplayMode: ListDisplayMode;
     onListDisplayModeChange: (mode: ListDisplayMode) => void;
+    gridSettings: GridSettingsActions;
     onToggle: () => void;
     onFilterChange: (
         filter: keyof ScheduleFilters,
@@ -51,106 +49,118 @@ export const ScheduleFiltersPanel = ({
     onViewChange,
     listDisplayMode,
     onListDisplayModeChange,
+    gridSettings,
     onToggle,
     onFilterChange,
     onClear,
-}: ScheduleFiltersPanelProps) => (
-    <FilterAside aria-label="Schedule filters" $collapsed={!filtersOpen}>
-        <FilterHeader $collapsed={!filtersOpen}>
-            {filtersOpen && <FilterPanelTitle>Control panel</FilterPanelTitle>}
-            <CollapseButton
-                variant="icon"
-                aria-label={filtersOpen ? "Collapse filters" : "Expand filters"}
-                aria-expanded={filtersOpen}
-                aria-controls="schedule-filters"
-                title={filtersOpen ? "Collapse filters" : "Expand filters"}
-                onClick={onToggle}
-            >
-                <CollapseIcon aria-hidden="true" $collapsed={!filtersOpen}>
-                    {filtersOpen ? (
-                        <TfiShiftLeftAlt aria-hidden="true" focusable="false" />
-                    ) : (
-                        <TfiShiftRightAlt aria-hidden="true" focusable="false" />
-                    )}
-                </CollapseIcon>
-            </CollapseButton>
-        </FilterHeader>
-        {filtersOpen ? (
-            <FilterBody id="schedule-filters">
-                <ScheduleViewControlsComponent
-                    view={view}
-                    onViewChange={onViewChange}
-                    listDisplayMode={listDisplayMode}
-                    onListDisplayModeChange={onListDisplayModeChange}
-                />
-                <FilterControls role="group" aria-label="Schedule filters">
-                    <FilterLabel>
-                        {filterInputConfig.label}
-                        <InputComponent
-                            type="search"
-                            aria-label={filterInputConfig.emptyLabel}
-                            placeholder={filterInputConfig.emptyLabel}
-                            value={filters.search}
-                            onChange={(value) => onFilterChange("search", value)}
-                        />
-                    </FilterLabel>
-                    {filterSelectConfigs.map(({ label, filterKey, emptyLabel }) => (
-                        <FilterLabel key={filterKey}>
-                            {label}
-                            {filterKey !== "date" ? (
-                                <MultiSelectComponent
-                                    aria-label={`Filter by ${label.toLocaleLowerCase()}`}
-                                    value={filters[filterKey]}
-                                    options={filterOptions[filterKey]}
-                                    emptyLabel={emptyLabel}
-                                    onChange={(value) => onFilterChange(filterKey, value)}
-                                    searchable
-                                />
-                            ) : (
-                                <SelectComponent
-                                    size="m"
-                                    aria-label={`Filter by ${label.toLocaleLowerCase()}`}
-                                    value={filters[filterKey]}
-                                    options={filterOptions[filterKey]}
-                                    emptyLabel={emptyLabel}
-                                    onChange={(value) => onFilterChange(filterKey, value)}
-                                    searchable
-                                />
-                            )}
+}: ScheduleFiltersPanelProps) => {
+    // The grid always shows one day, so its date is not listed as a filter and cannot be changed here
+    const isGrid = view === ScheduleView.Grid;
+    const appliedFilters = isGrid ? { ...filters, date: "" } : filters;
+
+    return (
+        <FilterAside aria-label="Schedule filters" $collapsed={!filtersOpen}>
+            <FilterHeader $collapsed={!filtersOpen}>
+                {filtersOpen && <FilterPanelTitle>Control panel</FilterPanelTitle>}
+                <CollapseButton
+                    variant="icon"
+                    aria-label={filtersOpen ? "Collapse filters" : "Expand filters"}
+                    aria-expanded={filtersOpen}
+                    aria-controls="schedule-filters"
+                    title={filtersOpen ? "Collapse filters" : "Expand filters"}
+                    onClick={onToggle}
+                >
+                    <CollapseIcon aria-hidden="true" $collapsed={!filtersOpen}>
+                        {filtersOpen ? (
+                            <TfiShiftLeftAlt aria-hidden="true" focusable="false" />
+                        ) : (
+                            <TfiShiftRightAlt aria-hidden="true" focusable="false" />
+                        )}
+                    </CollapseIcon>
+                </CollapseButton>
+            </FilterHeader>
+            {filtersOpen ? (
+                <FilterBody id="schedule-filters">
+                    <ScheduleViewControlsComponent
+                        view={view}
+                        onViewChange={onViewChange}
+                        listDisplayMode={listDisplayMode}
+                        onListDisplayModeChange={onListDisplayModeChange}
+                        gridSettings={gridSettings}
+                    />
+                    <FilterControls role="group" aria-label="Schedule filters">
+                        <FilterLabel>
+                            {filterInputConfig.label}
+                            <InputComponent
+                                type="search"
+                                aria-label={filterInputConfig.emptyLabel}
+                                placeholder={filterInputConfig.emptyLabel}
+                                value={filters.search}
+                                onChange={(value) => onFilterChange("search", value)}
+                            />
                         </FilterLabel>
-                    ))}
-                </FilterControls>
-                <AppliedFiltersComponent
-                    filters={filters}
-                    filterOptions={filterOptions}
-                    onRemove={(filter) => onFilterChange(filter, "")}
-                />
-                <ResetButton variant="primary" disabled={!hasActiveFilters} onClick={onClear}>
-                    Clear all filters
-                </ResetButton>
-            </FilterBody>
-        ) : (
-            <>
-                <ScheduleViewControlsComponent
-                    view={view}
-                    onViewChange={onViewChange}
-                    listDisplayMode={listDisplayMode}
-                    onListDisplayModeChange={onListDisplayModeChange}
-                    collapsed
-                />
-                <CollapsedFilterControls
-                    filters={filters}
-                    filterOptions={filterOptions}
-                    onFilterChange={onFilterChange}
-                />
-                <AppliedFiltersComponent
-                    filters={filters}
-                    filterOptions={filterOptions}
-                    onRemove={(filter) => onFilterChange(filter, "")}
-                    onClear={onClear}
-                    compact
-                />
-            </>
-        )}
-    </FilterAside>
-);
+                        {filterSelectConfigs.map(({ label, filterKey, emptyLabel }) => (
+                            <FilterLabel key={filterKey}>
+                                {label}
+                                {filterKey !== "date" ? (
+                                    <MultiSelectComponent
+                                        aria-label={`Filter by ${label.toLocaleLowerCase()}`}
+                                        value={filters[filterKey]}
+                                        options={filterOptions[filterKey]}
+                                        emptyLabel={emptyLabel}
+                                        onChange={(value) => onFilterChange(filterKey, value)}
+                                        searchable
+                                    />
+                                ) : (
+                                    <SelectComponent
+                                        size="m"
+                                        aria-label={`Filter by ${label.toLocaleLowerCase()}`}
+                                        value={filters[filterKey]}
+                                        options={filterOptions[filterKey]}
+                                        emptyLabel={emptyLabel}
+                                        onChange={(value) => onFilterChange(filterKey, value)}
+                                        emptyDisabled={isGrid}
+                                        searchable
+                                    />
+                                )}
+                            </FilterLabel>
+                        ))}
+                    </FilterControls>
+                    <AppliedFiltersComponent
+                        filters={appliedFilters}
+                        filterOptions={filterOptions}
+                        onRemove={(filter) => onFilterChange(filter, "")}
+                    />
+                    <ResetButton variant="primary" disabled={!hasActiveFilters} onClick={onClear}>
+                        Clear all filters
+                    </ResetButton>
+                </FilterBody>
+            ) : (
+                <>
+                    <ScheduleViewControlsComponent
+                        view={view}
+                        onViewChange={onViewChange}
+                        listDisplayMode={listDisplayMode}
+                        onListDisplayModeChange={onListDisplayModeChange}
+                        gridSettings={gridSettings}
+                        collapsed
+                    />
+                    <CollapsedFilterControls
+                        filters={filters}
+                        activeFilters={appliedFilters}
+                        disableAllDates={isGrid}
+                        filterOptions={filterOptions}
+                        onFilterChange={onFilterChange}
+                    />
+                    <AppliedFiltersComponent
+                        filters={appliedFilters}
+                        filterOptions={filterOptions}
+                        onRemove={(filter) => onFilterChange(filter, "")}
+                        onClear={onClear}
+                        compact
+                    />
+                </>
+            )}
+        </FilterAside>
+    );
+};

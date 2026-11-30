@@ -2,16 +2,19 @@ import type { EventSlot } from "../api";
 import { conNewDayEventStartTime } from "../configuration";
 import type { CompactEventRowData, GridDay, GridRoom, PositionedEvent } from "../schedule.types";
 import {
+    formatEventDuration,
+    formatEventStart,
     formatEventTime,
     formatScheduleDay,
     getScheduleDayKey,
     getScheduleDayParts,
     getScheduleMinuteOffset,
+    isDateDayKey,
     parseClockTime,
+    TIME_TBD,
 } from "./dateTime.utils";
-import { getEventDayKey } from "./scheduleFilters.utils";
 
-/** Uses duration when no end is provided; unscheduled events have no end */
+/** Uses duration + start to calculatr when no end is provided */
 const getEventEndIso = (event: EventSlot): string | null => {
     if (event.end) {
         return event.end;
@@ -21,9 +24,47 @@ const getEventEndIso = (event: EventSlot): string | null => {
     return new Date(Date.parse(event.start) + event.duration * 60_000).toISOString();
 };
 
-/** Tests overlap with the selected convention-day window, including overnight events */
-export const eventOverlapsScheduleDay = (event: EventSlot, selectedDay: string): boolean => {
+/** Formats time range shown in a grid event card */
+export const getGridEventTimeRange = (event: EventSlot): string => {
+    const duration = formatEventDuration(event.duration);
+
     if (!event.start) {
+        return `${TIME_TBD} (${duration})`;
+    }
+
+    const end = getEventEndIso(event);
+    const start = formatEventTime(event.start);
+
+    return end ? `${start} - ${formatEventTime(end)} (${duration})` : `${start} (${duration})`;
+};
+
+/** Formats union of connected array of overlapping events */
+export const getGridEventGroupTimeRange = (events: PositionedEvent[]): string => {
+    const starts = events.flatMap((event) => (event.event.start ? [event.event.start] : []));
+    const ends = events.flatMap((event) => {
+        const end = getEventEndIso(event.event);
+        return end ? [end] : [];
+    });
+
+    if (starts.length === 0) {
+        return TIME_TBD;
+    }
+
+    const start = starts.reduce((earliest, value) =>
+        Date.parse(value) < Date.parse(earliest) ? value : earliest
+    );
+    const end = ends.length
+        ? ends.reduce((latest, value) => (Date.parse(value) > Date.parse(latest) ? value : latest))
+        : null;
+
+    return `${formatEventTime(start)} - ${end ? formatEventTime(end) : "Open"}`;
+};
+
+/** Tests overlap with selected convention-day window (including overnight events) */
+export const eventOverlapsScheduleDay = (event: EventSlot, selectedDay: string): boolean => {
+    if (!event.start || !isDateDayKey(event.dayKey)) {
+        return event.dayKey === selectedDay;
+    } else if (!isDateDayKey(selectedDay)) {
         return false;
     }
 
@@ -46,49 +87,130 @@ const getEndMinute = (event: EventSlot, startMinute: number, selectedDay: string
     return Math.max(startMinute + 30, getScheduleMinuteOffset(event.end, selectedDay));
 };
 
-/** Extracts unique room names from events and returns them as grid rooms */
-export const getGridRooms = (events: EventSlot[], selectedDay: string): GridRoom[] => {
-    const roomNames = new Set<string>();
-
-    events.forEach((event) => {
-        if (eventOverlapsScheduleDay(event, selectedDay)) {
-            roomNames.add(event.room.name);
-        }
-    });
-
-    return [...roomNames]
+/** Converts room names into sorted grid rooms */
+const toSortedGridRooms = (roomNames: Iterable<string>): GridRoom[] =>
+    [...roomNames]
         .sort((first, second) => first.localeCompare(second))
         .map((roomName) => ({ value: roomName, label: roomName }));
+
+/** Extracts unique room names from events and returns them as grid rooms */
+export const getGridRooms = (events: EventSlot[], selectedDay: string): GridRoom[] =>
+    toSortedGridRooms(
+        new Set(
+            events
+                .filter((event) => eventOverlapsScheduleDay(event, selectedDay))
+                .map((event) => event.room.name)
+        )
+    );
+
+/** Returns every room of the schedule */
+export const getAllGridRooms = (events: EventSlot[]): GridRoom[] =>
+    toSortedGridRooms(new Set(events.map((event) => event.room.name)));
+
+/** Assigns side-by-side lanes to connected overlap groups within each room */
+const assignOverlapLanes = (events: PositionedEvent[]): PositionedEvent[] => {
+    let activeRoomIndex: number | null = null;
+    let activeGroupId = "";
+    let activeGroup: PositionedEvent[] = [];
+    let laneEnds: number[] = [];
+    let groupIndex = 0;
+
+    const finishGroup = () => {
+        const laneCount = Math.max(1, laneEnds.length);
+
+        activeGroup.forEach((event) => {
+            event.laneCount = laneCount;
+        });
+        activeGroup = [];
+    };
+
+    events.forEach((event) => {
+        const startsNewGroup =
+            activeRoomIndex !== event.roomIndex ||
+            laneEnds.every((end) => end <= event.startMinute);
+
+        if (startsNewGroup) {
+            finishGroup();
+            activeRoomIndex = event.roomIndex;
+            activeGroupId = `${event.roomIndex}-${groupIndex}`;
+            groupIndex += 1;
+            laneEnds = [];
+        }
+
+        const availableLane = laneEnds.findIndex((end) => end <= event.startMinute);
+        const laneIndex = availableLane === -1 ? laneEnds.length : availableLane;
+
+        laneEnds[laneIndex] = event.endMinute;
+        event.laneIndex = laneIndex;
+        event.overlapGroupId = activeGroupId;
+        activeGroup.push(event);
+    });
+
+    finishGroup();
+    return events;
 };
 
-/** Positions events within the grid grid based on their start and end times and room assignment */
+/** Gets the day used to calculate event time offsets (named days use the day of their earliest timed event) */
+const getTimeReferenceDay = (events: EventSlot[], selectedDay: string): string | undefined => {
+    if (isDateDayKey(selectedDay)) {
+        return selectedDay;
+    }
+
+    const firstStart = events.reduce<string | undefined>(
+        (first, event) =>
+            event.dayKey === selectedDay &&
+            event.start &&
+            (!first || Date.parse(event.start) < Date.parse(first))
+                ? event.start
+                : first,
+        undefined
+    );
+
+    return firstStart ? getScheduleDayKey(firstStart) : undefined;
+};
+
+/** Positions events within the grid based on their start, end, room and overlap lanes */
 export const getGridEvents = (
     events: EventSlot[],
     selectedDay: string,
     rooms = getGridRooms(events, selectedDay)
 ): PositionedEvent[] => {
     const roomIndexes = new Map(rooms.map((room, index) => [room.value, index]));
-
-    return events
+    const timeDay = getTimeReferenceDay(events, selectedDay);
+    const unscheduledRoomEnds = new Map<number, number>();
+    const positionedEvents = events
         .flatMap((event) => {
             if (!eventOverlapsScheduleDay(event, selectedDay)) {
                 return [];
             }
 
             const roomIndex = roomIndexes.get(event.room.name);
-
             if (roomIndex === undefined) {
                 return [];
             }
 
-            const startMinute = getScheduleMinuteOffset(event.start!, selectedDay);
-            const endMinute = getEndMinute(event, startMinute, selectedDay);
+            let startMinute: number;
+            let endMinute: number;
+
+            if (event.start && timeDay) {
+                startMinute = getScheduleMinuteOffset(event.start, timeDay);
+                endMinute = getEndMinute(event, startMinute, timeDay);
+            } else {
+                // Without times the events of a room are stacked one after another
+                startMinute = unscheduledRoomEnds.get(roomIndex) ?? 0;
+                endMinute = startMinute + Math.max(event.duration, 30);
+                unscheduledRoomEnds.set(roomIndex, endMinute);
+            }
+
             return [
                 {
                     event,
                     startMinute,
                     endMinute,
                     roomIndex,
+                    laneIndex: 0,
+                    laneCount: 1,
+                    overlapGroupId: "",
                 },
             ];
         })
@@ -98,9 +220,11 @@ export const getGridEvents = (
                 first.startMinute - second.startMinute ||
                 first.endMinute - second.endMinute
         );
+
+    return assignOverlapLanes(positionedEvents);
 };
 
-/** Includes a +N suffix when an offset falls after the convention-day boundary */
+/** Includes '+N' suffix when offset falls after the convention-day boundary */
 export const getGridTimeLabel = (offsetMinutes: number): string => {
     const totalMinutes = parseClockTime(conNewDayEventStartTime) + offsetMinutes;
     const dayOffset = Math.floor(totalMinutes / 1440);
@@ -111,25 +235,26 @@ export const getGridTimeLabel = (offsetMinutes: number): string => {
     return `${String(hours).padStart(2, "0")}:${String(remainder).padStart(2, "0")}${dayOffset > 0 ? ` +${dayOffset}` : ""}`;
 };
 
-/** Lists convention days overlapped by events, with each day's event count */
+/** Lists convention days overlapped by events with each day's event count */
 export const getGridDays = (events: EventSlot[]): GridDay[] => {
     const dayKeys = new Set<string>();
+    const dayNames = new Set<string>();
 
     events.forEach((event) => {
-        if (!event.start) {
+        if (!isDateDayKey(event.dayKey)) {
+            dayNames.add(event.dayKey);
             return;
         }
 
-        dayKeys.add(getScheduleDayKey(event.start));
+        dayKeys.add(event.dayKey);
 
-        const end = getEventEndIso(event);
-
+        const end = event.start && getEventEndIso(event);
         if (end) {
             dayKeys.add(getScheduleDayKey(end));
         }
     });
 
-    return [...dayKeys].flatMap((value) => {
+    const days = [...dayKeys].flatMap((value) => {
         const eventsCount = events.filter((event) => eventOverlapsScheduleDay(event, value)).length;
 
         return eventsCount > 0
@@ -143,6 +268,16 @@ export const getGridDays = (events: EventSlot[]): GridDay[] => {
               ]
             : [];
     });
+    const namedDays = [...dayNames].map((name) => ({
+        value: name,
+        label: name,
+        weekday: name,
+        day: "",
+        month: "",
+        eventsCount: events.filter((event) => event.dayKey === name).length,
+    }));
+
+    return [...days, ...namedDays];
 };
 
 /** Groups consecutive events by convention day and local start time */
@@ -150,8 +285,8 @@ export const getCompactEventRows = (events: EventSlot[]): CompactEventRowData[] 
     const rows: CompactEventRowData[] = [];
 
     events.forEach((event) => {
-        const dayKey = getEventDayKey(event);
-        const timeLabel = event.start ? formatEventTime(event.start) : "TBD";
+        const { dayKey } = event;
+        const timeLabel = formatEventStart(event.start);
         const previousRow = rows[rows.length - 1];
 
         if (previousRow?.dayKey === dayKey && previousRow.timeLabel === timeLabel) {

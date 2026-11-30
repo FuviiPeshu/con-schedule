@@ -5,13 +5,13 @@ import { describe, expect, it } from "vitest";
 import { MultiSelectPanelComponent } from "./MultiSelectPanel.component";
 
 const options = [
-    { value: "F", label: "Fuvii" },
-    { value: "I", label: "Iri" },
-    { value: "S", label: "Soren" },
+    { value: "mockValue1", label: "Mock Label 1" },
+    { value: "mockValue2", label: "Mock Label 2" },
+    { value: "mockValue3", label: "Mock Label 3" },
 ];
 
 const Harness = ({
-    initial = ["F", "I"],
+    initial = ["mockValue1", "mockValue2"],
     fill = false,
     showSelectAll = false,
 }: {
@@ -23,7 +23,7 @@ const Harness = ({
 
     return (
         <MultiSelectPanelComponent
-            aria-label="Letters"
+            aria-label="Mock Labels"
             options={options}
             value={value}
             onChange={setValue}
@@ -38,21 +38,21 @@ describe("Components / MultiSelectPanel", () => {
     it("should list options with selected values checked and proper count", () => {
         render(<Harness />);
 
-        expect(screen.getByRole("checkbox", { name: "Fuvii" })).toBeChecked();
-        expect(screen.getByRole("checkbox", { name: "Soren" })).not.toBeChecked();
+        expect(screen.getByRole("checkbox", { name: "Mock Label 1" })).toBeChecked();
+        expect(screen.getByRole("checkbox", { name: "Mock Label 3" })).not.toBeChecked();
         expect(screen.getByText("2 selected")).toBeInTheDocument();
     });
 
     it("should filter options by search text and show empty message when nothing matches", () => {
         render(<Harness />);
-        const search = screen.getByRole("searchbox", { name: "Search letters" });
+        const search = screen.getByRole("searchbox", { name: "Search mock labels" });
 
-        fireEvent.change(search, { target: { value: "fu" } });
+        fireEvent.change(search, { target: { value: "mock label 1" } });
 
-        expect(screen.getByRole("checkbox", { name: "Fuvii" })).toBeInTheDocument();
-        expect(screen.queryByRole("checkbox", { name: "Iri" })).not.toBeInTheDocument();
+        expect(screen.getByRole("checkbox", { name: "Mock Label 1" })).toBeInTheDocument();
+        expect(screen.queryByRole("checkbox", { name: "Mock Label 2" })).not.toBeInTheDocument();
 
-        fireEvent.change(search, { target: { value: "mock-empty-search" } });
+        fireEvent.change(search, { target: { value: "Mock Label 4" } });
 
         expect(screen.getByText("No matching options.")).toBeInTheDocument();
     });
@@ -74,11 +74,11 @@ describe("Components / MultiSelectPanel", () => {
     it("should select, unselect and clear options", () => {
         render(<Harness />);
 
-        fireEvent.click(screen.getByRole("checkbox", { name: "Soren" }));
+        fireEvent.click(screen.getByRole("checkbox", { name: "Mock Label 3" }));
         expect(screen.getByText("3 selected")).toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole("checkbox", { name: "Fuvii" }));
-        expect(screen.getByRole("checkbox", { name: "Fuvii" })).not.toBeChecked();
+        fireEvent.click(screen.getByRole("checkbox", { name: "Mock Label 1" }));
+        expect(screen.getByRole("checkbox", { name: "Mock Label 1" })).not.toBeChecked();
         expect(screen.getByText("2 selected")).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("button", { name: "Clear" }));

@@ -6,15 +6,22 @@ import {
 } from "../__mocks__/schedule.mocks";
 import {
     eventOverlapsScheduleDay,
+    getAllGridRooms,
     getCompactEventRows,
     getGridDays,
     getGridEvents,
+    getGridEventTimeRange,
     getGridRooms,
 } from "./scheduleEvents.utils";
-import { UNSCHEDULED_FILTER } from "./scheduleFilters.utils";
 
 const opening = EXAMPLE_EVENT_MOCK_DATA;
 const lounge = OTHER_EXAMPLE_EVENT_MOCK_DATA;
+
+describe("Utils / getGridEventTimeRange", () => {
+    it("should include end time and formatted duration", () => {
+        expect(getGridEventTimeRange(opening)).toBe("16:50 - 17:20 (30m)");
+    });
+});
 
 describe("Utils / getCompactEventRows", () => {
     it("should group consecutive events that start at the same time on the same day", () => {
@@ -34,6 +41,7 @@ describe("Utils / getCompactEventRows", () => {
             id: 3,
             start: "2026-08-21T16:50:00+02:00",
             end: "2026-08-21T17:20:00+02:00",
+            dayKey: "2026-08-21",
         };
 
         const rows = getCompactEventRows([opening, nextDay]);
@@ -42,7 +50,7 @@ describe("Utils / getCompactEventRows", () => {
         expect(rows.map((row) => row.dayKey)).toEqual(["2026-08-20", "2026-08-21"]);
     });
 
-    it("should only merge neighbouring events, keeping the input order", () => {
+    it("should only merge neighbouring events", () => {
         const interleaved = { ...opening, id: 4, start: "2026-08-20T18:00:00+02:00" };
 
         const rows = getCompactEventRows([opening, interleaved, { ...opening, id: 5 }]);
@@ -50,15 +58,15 @@ describe("Utils / getCompactEventRows", () => {
         expect(rows.map((row) => row.timeLabel)).toEqual(["16:50", "18:00", "16:50"]);
     });
 
-    it("should collect unscheduled events into TBD rows", () => {
-        const first = { ...opening, id: 6, start: null, end: null };
-        const second = { ...opening, id: 7, start: null, end: null };
+    it("should collect events of unscheduled day into TBD rows", () => {
+        const first = { ...opening, id: 6, start: null, end: null, dayKey: "Unscheduled" };
+        const second = { ...first, id: 7 };
 
         const rows = getCompactEventRows([first, second]);
 
         expect(rows).toHaveLength(1);
         expect(rows[0]).toMatchObject({
-            dayKey: UNSCHEDULED_FILTER.value,
+            dayKey: "Unscheduled",
             timeLabel: "TBD",
         });
         expect(rows[0].events).toHaveLength(2);
@@ -66,7 +74,7 @@ describe("Utils / getCompactEventRows", () => {
 });
 
 describe("Utils / getGridDays", () => {
-    it("should count every event overlapping a day, including ones continuing past the boundary", () => {
+    it("should count every event overlapping a day including ones continuing past the boundary", () => {
         const days = getGridDays([opening, lounge]);
 
         expect(days.map((day) => [day.value, day.eventsCount])).toEqual([
@@ -84,9 +92,44 @@ describe("Utils / getGridDays", () => {
         });
     });
 
-    it("should ignore unscheduled events and return nothing for an empty list", () => {
-        expect(getGridDays([{ ...opening, start: null, end: null }])).toEqual([]);
+    it("should return empty array when no events are provided", () => {
         expect(getGridDays([])).toEqual([]);
+    });
+
+    it("should list named days after dated days by their name only", () => {
+        const named = { ...opening, id: 40, dayKey: "Day one" };
+        const unscheduled = { ...opening, id: 41, start: null, end: null, dayKey: "Unscheduled" };
+
+        const days = getGridDays([named, opening, { ...named, id: 42 }, unscheduled]);
+
+        expect(days.map((day) => [day.value, day.eventsCount])).toEqual([
+            ["2026-08-20", 1],
+            ["Day one", 2],
+            ["Unscheduled", 1],
+        ]);
+        expect(days[1]).toEqual({
+            value: "Day one",
+            label: "Day one",
+            weekday: "Day one",
+            day: "",
+            month: "",
+            eventsCount: 2,
+        });
+    });
+
+    it("should keep events of a named day with no start in that day", () => {
+        const named = { ...opening, id: 43, dayKey: "Day one", start: null, end: null };
+
+        expect(getGridDays([named]).map((day) => day.value)).toEqual(["Day one"]);
+    });
+
+    it("should count start-less event of a dated day in that day and not as a separate day", () => {
+        const startless = { ...opening, id: 44, dayKey: "2026-08-20", start: null, end: null };
+
+        expect(getGridDays([opening, startless])).toMatchObject([
+            { value: "2026-08-20", label: "Thursday (20th\u00A0August)", eventsCount: 2 },
+        ]);
+        expect(getGridDays([startless]).map((day) => day.value)).toEqual(["2026-08-20"]);
     });
 
     it("should place events that end before the day start on the previous day", () => {
@@ -131,16 +174,72 @@ describe("Utils / eventOverlapsScheduleDay", () => {
         expect(eventOverlapsScheduleDay(crossesBoundary, "2026-08-21")).toBe(true);
         expect(eventOverlapsScheduleDay(endsAtBoundary, "2026-08-21")).toBe(false);
     });
+
+    it("should place start-less event only on its own day", () => {
+        const unplaced = { ...opening, start: null, end: null };
+
+        expect(eventOverlapsScheduleDay(unplaced, "2026-08-20")).toBe(true);
+        expect(eventOverlapsScheduleDay(unplaced, "2026-08-21")).toBe(false);
+        expect(eventOverlapsScheduleDay(unplaced, "Unscheduled")).toBe(false);
+    });
+
+    it("should place event of a named day only on that named day", () => {
+        const named = { ...opening, dayKey: "Day one" };
+
+        expect(eventOverlapsScheduleDay(named, "Day one")).toBe(true);
+        expect(eventOverlapsScheduleDay(named, "2026-08-20")).toBe(false);
+        expect(eventOverlapsScheduleDay(opening, "Day one")).toBe(false);
+    });
 });
 
 describe("Utils / getGridRooms", () => {
     it("should return unique rooms sorted by name for the selected day only", () => {
         const rooms = getGridRooms(
-            [lounge, { ...opening, id: 10, room: { id: 3, name: "Zeta" } }, opening, opening],
+            [
+                lounge,
+                { ...opening, id: 10, room: { id: 3, name: "Mock Room 3" } },
+                opening,
+                opening,
+            ],
             "2026-08-20"
         );
 
-        expect(rooms.map((room) => room.value)).toEqual(["Auditorium", "Zeta"]);
+        expect(rooms.map((room) => room.value)).toEqual(["Auditorium", "Mock Room 3"]);
+    });
+
+    it("should return rooms of named day for that day only", () => {
+        const named = { ...opening, id: 10, dayKey: "Day one", start: null, end: null };
+
+        expect(getGridRooms([opening, named, lounge], "Day one").map((room) => room.value)).toEqual(
+            ["Auditorium"]
+        );
+    });
+});
+
+describe("Utils / getAllGridRooms", () => {
+    it("should return all unique rooms of every day sorted by name", () => {
+        const rooms = getAllGridRooms([
+            lounge,
+            { ...opening, id: 10, room: { id: 3, name: "Mock Room 3" } },
+            opening,
+            opening,
+        ]);
+
+        expect(rooms.map((room) => room.value)).toEqual([
+            "Auditorium",
+            "Fursuit Lounge",
+            "Mock Room 3",
+        ]);
+    });
+
+    it("should include rooms of events without a time", () => {
+        const unscheduled = { ...opening, id: 11, start: null, end: null };
+
+        expect(getAllGridRooms([unscheduled]).map((room) => room.value)).toEqual(["Auditorium"]);
+    });
+
+    it("should return empty array when no events are provided", () => {
+        expect(getAllGridRooms([])).toEqual([]);
     });
 });
 
@@ -169,7 +268,68 @@ describe("Utils / getGridEvents", () => {
         expect(positioned.map((item) => item.event.id)).toEqual([opening.id, 11]);
     });
 
-    it("should give events without an end at least a half-hour slot", () => {
+    it("should assign overlapping events to separate lanes", () => {
+        const overlapping = {
+            ...opening,
+            id: 12,
+            start: "2026-08-20T17:00:00+02:00",
+            end: "2026-08-20T17:30:00+02:00",
+        };
+
+        const positioned = getGridEvents([opening, overlapping], "2026-08-20");
+
+        expect(positioned.map(({ laneIndex, laneCount }) => ({ laneIndex, laneCount }))).toEqual([
+            { laneIndex: 0, laneCount: 2 },
+            { laneIndex: 1, laneCount: 2 },
+        ]);
+        expect(positioned[0].overlapGroupId).toBe(positioned[1].overlapGroupId);
+    });
+
+    it("should reuse a lane and start new group for back-to-back event", () => {
+        const backToBack = {
+            ...opening,
+            id: 12,
+            start: "2026-08-20T17:20:00+02:00",
+            end: "2026-08-20T17:50:00+02:00",
+        };
+
+        const positioned = getGridEvents([opening, backToBack], "2026-08-20");
+
+        expect(positioned.map(({ laneIndex, laneCount }) => ({ laneIndex, laneCount }))).toEqual([
+            { laneIndex: 0, laneCount: 1 },
+            { laneIndex: 0, laneCount: 1 },
+        ]);
+        expect(positioned[0].overlapGroupId).not.toBe(positioned[1].overlapGroupId);
+    });
+
+    it("should reuse a freed lane inside a chained overlap group", () => {
+        const chained = [
+            opening,
+            {
+                ...opening,
+                id: 12,
+                start: "2026-08-20T17:00:00+02:00",
+                end: "2026-08-20T17:30:00+02:00",
+            },
+            {
+                ...opening,
+                id: 13,
+                start: "2026-08-20T17:20:00+02:00",
+                end: "2026-08-20T17:50:00+02:00",
+            },
+        ];
+
+        const positioned = getGridEvents(chained, "2026-08-20");
+
+        expect(positioned.map(({ laneIndex, laneCount }) => ({ laneIndex, laneCount }))).toEqual([
+            { laneIndex: 0, laneCount: 2 },
+            { laneIndex: 1, laneCount: 2 },
+            { laneIndex: 0, laneCount: 2 },
+        ]);
+        expect(new Set(positioned.map((event) => event.overlapGroupId))).toHaveLength(1);
+    });
+
+    it("should give events without end at least half-hour slot", () => {
         const shortNoEnd = { ...opening, end: null, duration: 10 };
 
         const [positioned] = getGridEvents([shortNoEnd], "2026-08-20");
@@ -182,5 +342,69 @@ describe("Utils / getGridEvents", () => {
 
         expect(positioned.startMinute).toBe(4 * 60);
         expect(positioned.endMinute).toBe(20 * 60);
+    });
+
+    it("should stack events of a named day without times one after another within each room", () => {
+        const unscheduled = (id: number, room: string, duration: number) => ({
+            ...opening,
+            id,
+            dayKey: "Unscheduled",
+            start: null,
+            end: null,
+            duration,
+            room: { id, name: room },
+        });
+        const events = [
+            unscheduled(30, "Auditorium", 60),
+            unscheduled(31, "Lounge", 10),
+            unscheduled(32, "Auditorium", 90),
+            opening,
+        ];
+
+        const positioned = getGridEvents(events, "Unscheduled");
+
+        expect(
+            positioned.map(({ event, roomIndex, startMinute, endMinute, laneCount }) => [
+                event.id,
+                roomIndex,
+                startMinute,
+                endMinute,
+                laneCount,
+            ])
+        ).toEqual([
+            [30, 0, 0, 60, 1],
+            [32, 0, 60, 150, 1],
+            [31, 1, 0, 30, 1],
+        ]);
+        expect(new Set(positioned.map((item) => item.overlapGroupId)).size).toBe(3);
+    });
+
+    it("should position named day by the times of its own events", () => {
+        const named = (id: number, start: string, end: string) => ({
+            ...opening,
+            id,
+            dayKey: "Day one",
+            start,
+            end,
+        });
+        const events = [
+            named(50, "6969-09-21T08:00:00+02:00", "6969-09-21T09:00:00+02:00"),
+            named(51, "6969-09-21T10:00:00+02:00", "6969-09-21T11:30:00+02:00"),
+            opening,
+        ];
+
+        const positioned = getGridEvents(events, "Day one");
+
+        // the convention day starts at 06:00
+        expect(
+            positioned.map(({ event, startMinute, endMinute }) => [
+                event.id,
+                startMinute,
+                endMinute,
+            ])
+        ).toEqual([
+            [50, 120, 180],
+            [51, 240, 330],
+        ]);
     });
 });

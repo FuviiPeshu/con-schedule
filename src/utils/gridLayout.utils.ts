@@ -10,6 +10,9 @@ export const minimumTimelineMinutes = 16 * 60;
 export const gridHalfHourWidth = 72;
 export const gridRoomRowHeight = 112;
 export const gridRoomLabelWidth = 176;
+export const gridMaximumVisibleOverlapLanes = 3;
+export const gridMinimumEventLaneHeight = gridRoomRowHeight / 2;
+export const gridStickyMargin = 2;
 
 export type GridEventLayout = {
     top: number;
@@ -17,6 +20,17 @@ export type GridEventLayout = {
     left: number;
     width: number;
 };
+
+export type GridEventCluster = {
+    id: number;
+    events: PositionedEvent[];
+    roomIndex: number;
+    startMinute: number;
+    endMinute: number;
+};
+
+export type GridDisplayItem =
+    { kind: "event"; value: PositionedEvent } | { kind: "cluster"; value: GridEventCluster };
 
 export type GridRoomRow = GridRoom & {
     placeholder?: boolean;
@@ -72,10 +86,14 @@ export const getGridRoomsWithPlaceholders = (
     ];
 };
 
-/** Adds a half-hour leading buffer and keeps the timeline at least 16 hours long */
+/** Adds half-hour leading buffer and keeps the timeline at least 16 hours long */
 export const getGridTimelineLayout = (events: PositionedEvent[]): GridTimelineLayout => {
-    const minEventStart = events.length ? Math.min(...events.map((event) => event.startMinute)) : 0;
-    const maxEventEnd = events.length ? Math.max(...events.map((event) => event.endMinute)) : 1440;
+    if (events.length === 0) {
+        return { timelineStartMinute: 0, timelineEndMinute: 30, timelineHalfHours: 1 };
+    }
+
+    const minEventStart = Math.min(...events.map((event) => event.startMinute));
+    const maxEventEnd = Math.max(...events.map((event) => event.endMinute));
     const timelineStartMinute = Math.floor(minEventStart / 60) * 60 - 30;
     const timelineEndMinute = Math.max(
         Math.ceil(maxEventEnd / 60) * 60,
@@ -96,7 +114,7 @@ export type GridHourMark = {
     offsetMinutes: number;
 };
 
-/** Marks full hours only; half-hour edge buffers intentionally have no mark */
+/** Provides time values and positions for full-hour labels and lines on the grid view */
 export const getGridHourMarks = (
     timelineStartMinute: number,
     timelineHalfHours: number
@@ -106,21 +124,106 @@ export const getGridHourMarks = (
         offsetMinutes: timelineStartMinute + halfHour * 30,
     })).filter(({ offsetMinutes }) => offsetMinutes % 60 === 0);
 
+/** Collapses dense overlap groups into clusters (selecting cluster opens modal with its events) */
+export const getGridDisplayItems = (events: PositionedEvent[]): GridDisplayItem[] => {
+    const groupedEvents = new Map<string, PositionedEvent[]>();
+
+    events.forEach((event) => {
+        const group = groupedEvents.get(event.overlapGroupId) ?? [];
+        group.push(event);
+        groupedEvents.set(event.overlapGroupId, group);
+    });
+
+    const emittedGroups = new Set<string>();
+
+    return events.flatMap((event): GridDisplayItem[] => {
+        if (event.laneCount <= gridMaximumVisibleOverlapLanes) {
+            return [{ kind: "event", value: event }];
+        } else if (emittedGroups.has(event.overlapGroupId)) {
+            return [];
+        }
+
+        emittedGroups.add(event.overlapGroupId);
+        const group = groupedEvents.get(event.overlapGroupId) ?? [event];
+
+        return [
+            {
+                kind: "cluster",
+                value: {
+                    id: group[0].event.id,
+                    events: group,
+                    roomIndex: event.roomIndex,
+                    startMinute: Math.min(...group.map((item) => item.startMinute)),
+                    endMinute: Math.max(...group.map((item) => item.endMinute)),
+                },
+            },
+        ];
+    });
+};
+
+/** Finds cluster containing provided event id */
+export const findGridCluster = (
+    items: GridDisplayItem[],
+    eventId: string | null
+): GridEventCluster | null => {
+    if (!eventId) {
+        return null;
+    }
+
+    for (const item of items) {
+        if (
+            item.kind === "cluster" &&
+            item.value.events.some(({ event }) => String(event.id) === eventId)
+        ) {
+            return item.value;
+        }
+    }
+
+    return null;
+};
+
+/** Get visual event rects for cluster (each event position and size inside it) */
+export const getGridClusterRects = (
+    { events, startMinute, endMinute }: GridEventCluster,
+    orientation: GridOrientation
+) => {
+    const span = Math.max(1, endMinute - startMinute);
+    const timeAxisIsVertical = orientation === GridOrientation.Rooms;
+
+    return events.map((positioned) => {
+        const across = (positioned.laneIndex / positioned.laneCount) * 100;
+        const acrossSize = 100 / positioned.laneCount;
+        const along = ((positioned.startMinute - startMinute) / span) * 100;
+        const alongSize = ((positioned.endMinute - positioned.startMinute) / span) * 100;
+
+        return {
+            id: positioned.event.id,
+            color: positioned.event.track.color,
+            x: timeAxisIsVertical ? across : along,
+            y: timeAxisIsVertical ? along : across,
+            width: timeAxisIsVertical ? acrossSize : alongSize,
+            height: timeAxisIsVertical ? alongSize : acrossSize,
+        };
+    });
+};
+
 interface GridLayoutParams {
     orientation: GridOrientation;
     gridRooms: GridRoom[];
     rooms: GridRoom[];
+    positionedEvents?: PositionedEvent[];
     availableWidth: number;
     availableHeight: number;
     roomWidthOverrides: Record<string, number>;
     timelineHalfHours: number;
 }
 
-/** Computes layout for the grid grid, including room column widths and offsets */
+/** Computes layout for the grid including room column widths and offsets */
 export const getGridLayout = ({
     orientation,
     gridRooms,
     rooms,
+    positionedEvents = [],
     availableWidth,
     availableHeight,
     roomWidthOverrides,
@@ -158,7 +261,10 @@ export const getGridLayout = ({
     });
 
     const gridWidth = timeColumnWidth + totalRoomWidth;
-    const timelineWidth = timelineHalfHours * gridHalfHourWidth;
+    const timelineWidth = Math.max(
+        timelineHalfHours * gridHalfHourWidth,
+        availableWidth - gridRoomLabelWidth
+    );
     const alternateGridWidth = gridRoomLabelWidth + timelineWidth;
     const minimumRoomRowCount = Math.max(
         rooms.length,
@@ -172,17 +278,42 @@ export const getGridLayout = ({
             placeholder: true,
         })),
     ];
+    const roomLaneCounts = rooms.map((_, roomIndex) =>
+        positionedEvents.reduce(
+            (maximum, event) =>
+                event.roomIndex === roomIndex && event.laneCount <= gridMaximumVisibleOverlapLanes
+                    ? Math.max(maximum, event.laneCount)
+                    : maximum,
+            1
+        )
+    );
+    const minimumGridRowHeights = gridRows.map((_, rowIndex) =>
+        rowIndex < rooms.length
+            ? Math.max(gridRoomRowHeight, roomLaneCounts[rowIndex] * gridMinimumEventLaneHeight)
+            : gridRoomRowHeight
+    );
+    const minimumGridBodyHeight = minimumGridRowHeights
+        .slice(0, rooms.length)
+        .reduce((total, height) => total + height, 0);
     const gridBodyHeight =
         orientation === GridOrientation.Rooms
             ? timelineHeight
-            : Math.max(availableHeight, rooms.length * gridRoomRowHeight);
-    const gridRowHeights = gridRows.map((_, rowIndex) =>
-        orientation === GridOrientation.Times &&
-        rowIndex === gridRows.length - 1 &&
-        gridRows.length > rooms.length
-            ? Math.max(0, gridBodyHeight - rowIndex * gridRoomRowHeight)
-            : gridRoomRowHeight
-    );
+            : Math.max(availableHeight, minimumGridBodyHeight);
+    const gridRowHeights = gridRows.map((_, rowIndex) => {
+        const isFinalPlaceholder =
+            orientation === GridOrientation.Times &&
+            rowIndex === gridRows.length - 1 &&
+            gridRows.length > rooms.length;
+
+        if (!isFinalPlaceholder) {
+            return minimumGridRowHeights[rowIndex];
+        }
+
+        const precedingHeight = minimumGridRowHeights
+            .slice(0, rowIndex)
+            .reduce((total, height) => total + height, 0);
+        return Math.max(0, gridBodyHeight - precedingHeight);
+    });
     const gridRowOffsets: number[] = [];
     let totalRowHeight = 0;
 
@@ -212,30 +343,40 @@ export const getGridLayout = ({
     };
 };
 
-/** Computes layout for an individual grid event within the grid */
+/** Computes layout for individual grid event within its overlap lane */
 export const getGridEventLayout = (
     event: PositionedEvent,
     orientation: GridOrientation,
     timelineStartMinute: number,
     layout: GridLayout
-): GridEventLayout =>
-    orientation === GridOrientation.Rooms
-        ? {
-              top:
-                  ((event.startMinute - timelineStartMinute) / 60) * gridCellHeight +
-                  gridEventMargin,
-              height:
-                  ((event.endMinute - event.startMinute) / 60) * gridCellHeight - gridEventMargin,
-              left: layout.roomColumnOffsets[event.roomIndex] + gridEventMargin,
-              width: layout.roomColumnWidths[event.roomIndex] - gridEventMargin,
-          }
-        : {
-              top: layout.gridRowOffsets[event.roomIndex] + gridEventMargin,
-              height: layout.gridRowHeights[event.roomIndex] - gridEventMargin * 2,
-              left:
-                  ((event.startMinute - timelineStartMinute) / 30) * gridHalfHourWidth +
-                  gridEventMargin,
-              width:
-                  ((event.endMinute - event.startMinute) / 30) * gridHalfHourWidth -
-                  gridEventMargin * 2,
-          };
+): GridEventLayout => {
+    const laneCount = Math.max(1, event.laneCount);
+
+    if (orientation === GridOrientation.Rooms) {
+        const laneWidth = layout.roomColumnWidths[event.roomIndex] / laneCount;
+
+        return {
+            top:
+                ((event.startMinute - timelineStartMinute) / 60) * gridCellHeight + gridEventMargin,
+            height:
+                ((event.endMinute - event.startMinute) / 60) * gridCellHeight - gridEventMargin * 2,
+            left:
+                layout.roomColumnOffsets[event.roomIndex] +
+                event.laneIndex * laneWidth +
+                gridEventMargin,
+            width: laneWidth - gridEventMargin * 2,
+        };
+    }
+
+    const laneHeight = layout.gridRowHeights[event.roomIndex] / laneCount;
+
+    return {
+        top:
+            layout.gridRowOffsets[event.roomIndex] + event.laneIndex * laneHeight + gridEventMargin,
+        height: laneHeight - gridEventMargin * 2,
+        left:
+            ((event.startMinute - timelineStartMinute) / 30) * gridHalfHourWidth + gridEventMargin,
+        width:
+            ((event.endMinute - event.startMinute) / 30) * gridHalfHourWidth - gridEventMargin * 2,
+    };
+};

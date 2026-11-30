@@ -9,6 +9,7 @@ import {
     formatEventTime,
     formatScheduleDay,
     formatScheduleDayTooltip,
+    getConventionDateBoundary,
     getEventLocalMinutes,
     getEventState,
     getFeedState,
@@ -16,12 +17,13 @@ import {
     getScheduleDayParts,
     getScheduleMinuteOffset,
     isEventLive,
-    parseConventionDate,
 } from "./dateTime.utils";
 
 describe("Utils / Header Helpers (convention lifecycle utils)", () => {
     it("should convert a convention date in the configured timezone", () => {
-        expect(parseConventionDate("2027-08-18").toISOString()).toBe("2027-08-17T22:00:00.000Z");
+        expect(getConventionDateBoundary("2027-08-18").toISOString()).toBe(
+            "2027-08-17T22:00:00.000Z"
+        );
     });
 
     it("should resolve countdown, online, and offline states properly", () => {

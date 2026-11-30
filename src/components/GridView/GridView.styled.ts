@@ -1,11 +1,10 @@
-import { Link } from "react-router-dom";
 import { css, styled } from "styled-components";
 
-import { ellipsis, scrollbar } from "../../styles/mixins";
-import { borderWidth, transition } from "../../styles/stylePrimitives";
+import { media } from "../../styles/media";
+import { scrollbar } from "../../styles/mixins";
+import { borderWidth } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
-import { fontSize, textStyle, typography } from "../../styles/typography";
-import { gridHalfCellHeight } from "../../utils/gridLayout.utils";
+import { fontSize, textStyle } from "../../styles/typography";
 import { ButtonComponent } from "../Button";
 
 const stickyFirstColumn = css`
@@ -16,6 +15,12 @@ const stickyFirstColumn = css`
     box-shadow: 8px -8px 8px -8px ${theme.black};
 `;
 
+const highlightableLabel = css`
+    &[data-highlighted] {
+        color: ${theme.primaryAction};
+    }
+`;
+
 export const GridViewWrapper = styled.section`
     display: flex;
     flex: 1 0 auto;
@@ -23,39 +28,6 @@ export const GridViewWrapper = styled.section`
     min-width: 0;
     min-height: 0;
     background: ${theme.surfaceDark};
-`;
-
-export const GridRoomControls = styled.div`
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-    max-height: none;
-    overflow: visible;
-    margin: 0 16px 16px;
-`;
-
-export const GridRoomControlsLabel = styled.span`
-    flex: 0 0 auto;
-    margin-right: 4px;
-    color: ${theme.primaryAccent};
-    ${typography.captionLabel}
-`;
-
-export const GridHiddenRoom = styled.div`
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 4px 4px 8px;
-    background: ${theme.surfaceRaised};
-    color: ${theme.textSubtle};
-    ${textStyle({ size: "s", weight: "bold", spacing: "s" })}
-    ${ellipsis}
-
-    > span {
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
 `;
 
 export const GridViewport = styled.div`
@@ -77,9 +49,9 @@ export const GridRoomHeaderViewport = styled.div`
     box-shadow: 8px 8px 8px -8px ${theme.black};
 `;
 
-export const GridScrollViewport = styled.div<{ $panning: boolean }>`
+export const GridScrollViewport = styled.div<{ $panning: boolean; $empty: boolean }>`
     flex: 1 0 auto;
-    min-height: 0;
+    min-height: ${({ $empty }) => ($empty ? "240px" : 0)};
     width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
@@ -88,6 +60,12 @@ export const GridScrollViewport = styled.div<{ $panning: boolean }>`
     scrollbar-width: none;
     touch-action: pan-x pan-y;
     user-select: none;
+
+    ${({ $empty }) =>
+        $empty &&
+        css`
+            display: flex;
+        `}
 
     ${({ $panning }) =>
         $panning &&
@@ -114,6 +92,10 @@ export const GridHorizontalScroll = styled.div`
     border-top: ${borderWidth.thin} solid ${theme.primaryAccent};
     background: ${theme.surfaceDark};
     ${scrollbar({ thumb: theme.primaryAccent })}
+
+    ${media.touch} {
+        display: none;
+    }
 `;
 
 export const GridHorizontalScrollContent = styled.div`
@@ -124,13 +106,26 @@ export const GridCanvas = styled.div`
     position: relative;
     display: block;
     min-width: max-content;
+
+    &[data-empty] > * {
+        height: 100%;
+    }
+`;
+
+export const GridItems = styled.div`
+    display: contents;
+
+    &[data-has-active] > :not([data-active]) {
+        // fade out inactive grid items
+        opacity: 0.32;
+    }
 `;
 
 export const GridHours = styled.div<{ $width: number; $height: number }>`
     ${stickyFirstColumn}
     width: ${({ $width }) => `${$width}px`};
     height: ${({ $height }) => `${$height}px`};
-    border-right: ${borderWidth.thin} solid ${theme.primaryDeep};
+    border-right: ${borderWidth.thin} solid ${theme.primary};
 `;
 
 export const GridLane = styled.div<{
@@ -161,11 +156,13 @@ export const GridTimelineRoomLabel = styled.div<{ $height: number }>`
     min-width: 176px;
     padding: 8px 12px;
     border-right: ${borderWidth.thin} solid ${theme.primary};
-    border-top: ${borderWidth.thin} solid ${theme.primaryDeep};
+    border-top: ${borderWidth.thin} solid ${theme.primary};
+    border-bottom: ${borderWidth.thin} solid ${theme.surfaceDark};
     background: ${theme.surfaceDark};
     color: ${theme.textSubtle};
     ${textStyle({ size: "m", weight: "bold", lineHeight: "tight" })}
     word-wrap: break-word;
+    ${highlightableLabel}
 
     ${GridTimelineRoomLabels} &:first-child {
         border-top: 0;
@@ -178,34 +175,13 @@ export const GridRoomHeader = styled.div`
     min-height: 64px;
 `;
 
-export const GridRoomCorner = styled.div`
-    display: grid;
-    place-items: center end;
-    padding: 8px 12px;
-    border-right: ${borderWidth.thin} solid ${theme.primary};
-    color: ${theme.textSubtle};
-    ${textStyle({ size: "s", spacing: "l" })}
-    text-align: right;
-`;
-
-export const GridOrientationButton = styled(ButtonComponent)`
+export const GridHeaderCorner = styled.div`
     ${stickyFirstColumn}
     z-index: 4;
-    border-left: 0;
-
-    &:not(:disabled):hover,
-    &:focus-visible {
-        background: ${theme.surfaceHover};
-        color: ${theme.primaryAction};
-    }
+    display: grid;
 `;
 
-export const GridOrientationArrowIcon = styled.div`
-    width: 32px;
-    height: 32px;
-`;
-
-export const GridRoomLabel = styled.div<{ $hidden: boolean; $placeholder: boolean }>`
+export const GridRoomLabel = styled.div`
     position: relative;
     display: flex;
     align-items: center;
@@ -215,10 +191,11 @@ export const GridRoomLabel = styled.div<{ $hidden: boolean; $placeholder: boolea
     border-top: ${borderWidth.base} solid ${theme.primary};
     border-bottom: ${borderWidth.base} solid ${theme.primary};
     border-right: ${borderWidth.thin} solid ${theme.primary};
-    color: ${({ $hidden }) => ($hidden ? theme.textMuted : theme.textSubtle)};
-    opacity: ${({ $hidden, $placeholder }) => ($hidden && !$placeholder ? 0.5 : 1)};
+    background: ${theme.surfaceDark};
+    color: ${theme.textSubtle};
     ${textStyle({ size: "m", weight: "bold", lineHeight: "tight" })}
     word-wrap: break-word;
+    ${highlightableLabel}
 `;
 
 export const GridRoomHide = styled(ButtonComponent)`
@@ -248,8 +225,8 @@ export const GridRoomDivider = styled.span`
     top: 0;
     bottom: 0;
     width: 1px;
-    background: ${theme.primaryDeep};
-    opacity: 0.64;
+    background: ${theme.surfaceRaised};
+    opacity: 1;
 `;
 
 export const GridHourLabel = styled.span`
@@ -258,6 +235,7 @@ export const GridHourLabel = styled.span`
     color: ${theme.textSubtle};
     font-size: ${fontSize.m};
     transform: translateY(-50%);
+    ${highlightableLabel}
 `;
 
 export const GridHourLine = styled.span`
@@ -265,100 +243,27 @@ export const GridHourLine = styled.span`
     right: 0;
     left: 0;
     height: 1px;
-    background: ${theme.primaryDeep};
-    opacity: 0.64;
-`;
-
-export const GridEvent = styled(Link).attrs<{
-    $trackColor: string;
-    $top: number;
-    $height: number;
-    $left: number;
-    $width: number;
-}>(({ $top, $height, $left, $width }) => ({
-    style: {
-        top: $top,
-        height: $height,
-        left: $left,
-        width: $width,
-    },
-}))`
-    position: absolute;
-    overflow: auto;
-    padding: 4px 8px;
-    background: ${theme.surfaceRaised}EE;
-    color: ${theme.text};
-    text-decoration: none;
-    ${transition({ properties: ["background-color", "border-color"], duration: "fast" })}
-
-    &:hover,
-    &:focus-visible {
-        border-color: ${theme.primaryAccent};
-        background: ${theme.primary};
-    }
-
-    &::after {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        width: 8px;
-        height: 8px;
-        border-top: ${borderWidth.thin} solid ${({ $trackColor }) => $trackColor};
-        border-right: ${borderWidth.thin} solid ${({ $trackColor }) => $trackColor};
-        content: "";
-    }
-
-    ${({ $height }) =>
-        $height < gridHalfCellHeight &&
-        css`
-            ${GridEventTime} {
-                display: none;
-            }
-
-            ${GridEventTitle} {
-                font-size: ${fontSize.m};
-            }
-
-            ${GridEventMeta} {
-                margin-top: 4px;
-            }
-        `}
-`;
-
-export const GridEventTime = styled.span`
-    display: block;
-    margin-bottom: 4px;
-    color: ${theme.primaryAction};
-    ${textStyle({ size: "s", spacing: "s" })}
-`;
-
-export const GridEventTitle = styled.strong`
-    display: block;
-    ${textStyle({ size: "base", lineHeight: "tight" })}
-    word-wrap: break-word;
-`;
-
-export const GridEventMeta = styled.span`
-    display: block;
-    margin-top: 8px;
-    color: ${theme.textAccent};
-    ${textStyle({ size: "s", lineHeight: "tight" })}
-    word-wrap: break-word;
+    background: ${theme.surfaceRaised};
 `;
 
 export const GridEmpty = styled.p`
-    height: 100%;
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
     margin: 0;
-    padding: 32px 24px;
+    padding: 24px;
     color: ${theme.textMuted};
+    text-align: center;
+    pointer-events: none;
 `;
 
 export const GridTimeHeaderTimeline = styled.div`
     grid-column: 2;
     position: relative;
     height: 64px;
-    border-top: ${borderWidth.base} solid ${theme.primaryDeep};
-    border-bottom: ${borderWidth.base} solid ${theme.primaryDeep};
+    border-top: ${borderWidth.base} solid ${theme.primary};
+    border-bottom: ${borderWidth.base} solid ${theme.primary};
 `;
 
 export const GridTimeHeaderLabel = styled.span<{ $left: number }>`
@@ -368,6 +273,7 @@ export const GridTimeHeaderLabel = styled.span<{ $left: number }>`
     color: ${theme.textSubtle};
     font-size: ${fontSize.m};
     transform: translate(-50%, -50%);
+    ${highlightableLabel}
 `;
 
 export const GridTimeLine = styled.span<{ $left: number }>`
@@ -376,6 +282,6 @@ export const GridTimeLine = styled.span<{ $left: number }>`
     bottom: 0;
     left: ${({ $left }) => `${$left}px`};
     width: 1px;
-    background: ${theme.primaryDeep};
+    background: ${theme.primary};
     opacity: 0.64;
 `;

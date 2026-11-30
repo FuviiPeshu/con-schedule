@@ -2,12 +2,12 @@ import { Fragment, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import type { EventSlot } from "../../api";
-import { fullDayPageSize } from "../../configuration";
+import { fullDayPageSize, scheduleQueryKeys } from "../../configuration";
 import { usePaginatedSchedule } from "../../hooks/usePaginatedSchedule";
 import { ListDisplayMode } from "../../schedule.types";
 import type { CompactEventRowData, PageSize } from "../../schedule.types";
 import { getCompactEventRows } from "../../utils/scheduleEvents.utils";
-import { formatDayKey, getDayKeyTitle, getEventDayKey } from "../../utils/scheduleFilters.utils";
+import { formatDayKey, getDayKeyTitle } from "../../utils/scheduleFilters.utils";
 import { CompactEventComponent } from "../CompactEvent";
 import { EventCardComponent } from "../EventCard";
 import { PaginationComponent } from "../Pagination";
@@ -34,8 +34,7 @@ interface ListViewProps {
 
 type PaginationItem = EventSlot | CompactEventRowData;
 
-const getPaginationGroupKey = (item: PaginationItem): string =>
-    "id" in item ? getEventDayKey(item) : item.dayKey;
+const getPaginationGroupKey = (item: PaginationItem): string => item.dayKey;
 
 export const ListViewComponent = ({
     events,
@@ -45,14 +44,13 @@ export const ListViewComponent = ({
     displayMode,
 }: ListViewProps) => {
     const [searchParams] = useSearchParams();
-    const fullDayFromDate = searchParams.has("date");
+    const fullDayFromDate = searchParams.has(scheduleQueryKeys.date);
 
     const compactRows = useMemo(() => getCompactEventRows(filteredEvents), [filteredEvents]);
     const eventsPerDay = useMemo(() => {
         const counts = new Map<string, number>();
 
-        events.forEach((event) => {
-            const dayKey = getEventDayKey(event);
+        events.forEach(({ dayKey }) => {
             counts.set(dayKey, (counts.get(dayKey) ?? 0) + 1);
         });
 
@@ -77,7 +75,7 @@ export const ListViewComponent = ({
         const dayKey = paginationGroupKeys[page - 1];
 
         if (dayKey) {
-            params.set("date", dayKey);
+            params.set(scheduleQueryKeys.date, dayKey);
         }
     };
 
@@ -97,7 +95,9 @@ export const ListViewComponent = ({
         getGroupKey: getPaginationGroupKey,
         updatePageParams: updateFullDayPageParams,
         pageSizeOverride: fullDayFromDate ? fullDayPageSize : undefined,
-        selectedGroupKey: fullDayFromDate ? (searchParams.get("date") ?? undefined) : undefined,
+        selectedGroupKey: fullDayFromDate
+            ? (searchParams.get(scheduleQueryKeys.date) ?? undefined)
+            : undefined,
         searchParams,
         updateSearchParams,
         scheduleContentRef,
@@ -144,15 +144,11 @@ export const ListViewComponent = ({
 
     const displayEvents = useMemo(
         () =>
-            eventsOnPage.map((event, index) => {
-                const dayKey = getEventDayKey(event);
-
-                return {
-                    event,
-                    dayKey,
-                    showDayLabel: index === 0 || dayKey !== getEventDayKey(eventsOnPage[index - 1]),
-                };
-            }),
+            eventsOnPage.map((event, index) => ({
+                event,
+                dayKey: event.dayKey,
+                showDayLabel: index === 0 || event.dayKey !== eventsOnPage[index - 1].dayKey,
+            })),
         [eventsOnPage]
     );
 

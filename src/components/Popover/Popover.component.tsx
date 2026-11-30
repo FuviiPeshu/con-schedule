@@ -11,8 +11,8 @@ const anchorGap = 4;
 const viewportMargin = 8;
 const minPanelWidth = { center: 200, stretch: 240, end: 0 } as const;
 const floatingPlacement = {
-    below: { center: "bottom", stretch: "bottom-start", end: "bottom-end" },
-    above: { center: "top", stretch: "top-start", end: "top-end" },
+    top: { center: "top", stretch: "top-start", end: "top-end" },
+    bottom: { center: "bottom", stretch: "bottom-start", end: "bottom-end" },
 } as const;
 
 export interface PopoverProps {
@@ -58,7 +58,7 @@ export const PopoverComponent = ({
     trigger,
     children,
     id,
-    placement = "below",
+    placement = "bottom",
     align = "center",
     panelWidth,
 }: PopoverProps) => {
@@ -87,7 +87,7 @@ export const PopoverComponent = ({
                 const availableWidth = Math.max(0, window.innerWidth - viewportMargin * 2);
                 const preferredMinWidth = Math.max(
                     minPanelWidth[align],
-                    align === "center" ? 0 : reference.getBoundingClientRect().width
+                    reference.getBoundingClientRect().width
                 );
                 floating.style.minWidth = `${Math.min(availableWidth, preferredMinWidth)}px`;
                 update();

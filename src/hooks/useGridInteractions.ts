@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent, PointerEvent, RefObject } from "react";
 
-import { conId } from "../configuration";
-import type { GridOrientation } from "../schedule.types";
-import { readStoredValue } from "../utils/storage.utils";
-import { useThrottledStorageWrite } from "./useThrottledStorageWrite";
+import { horizontalScrollSaveDelayMs } from "../configuration";
+import { GridOrientation } from "../schedule.types";
+import { readStoredValue, storageKeys } from "../utils/storage.utils";
+import { useDeferredStorageWrite } from "./useDeferredStorageWrite";
 
-const horizontalScrollStorageKey = `con-schedule:${conId}:grid:scroll-x`;
 const panStartThresholdPx = 4; // pointer travel below this distance is treated as a click, not a drag
 
 type PanGesture = {
@@ -28,8 +27,10 @@ interface UseGridInteractionsParams {
     scheduleContentRef: RefObject<HTMLDivElement | null>;
     activeDay: string;
     orientation: GridOrientation;
-    /** Number of events in the grid; the viewport only exists while this is above zero */
+    /** Number of events in the grid; scroll tracking re-measures when it changes */
     eventCount: number;
+    /** Whether event text follows the scroll; the tracking it needs is skipped while off */
+    followText: boolean;
 }
 
 /** Measures the grid viewport and owns its scrolling: synced scrollbars, drag-to-pan, persisted offset */
@@ -38,6 +39,7 @@ export const useGridInteractions = ({
     activeDay,
     orientation,
     eventCount,
+    followText,
 }: UseGridInteractionsParams) => {
     const [availableWidth, setAvailableWidth] = useState(0);
     const [availableHeight, setAvailableHeight] = useState(0);
@@ -47,14 +49,28 @@ export const useGridInteractions = ({
     const viewportRef = useRef<HTMLDivElement>(null);
     const horizontalScrollRef = useRef<HTMLDivElement>(null);
     const gridCanvasRef = useRef<HTMLDivElement>(null);
+    const gridLaneRef = useRef<HTMLDivElement>(null);
     const roomHeaderViewportRef = useRef<HTMLDivElement>(null);
     const panRef = useRef<PanGesture | null>(null);
     const suppressClickRef = useRef(false);
-    const writeHorizontalScroll = useThrottledStorageWrite<number>(horizontalScrollStorageKey);
-    const hasGrid = eventCount > 0;
+    const lastScrollLeftRef = useRef<number | null>(null);
+    const visibleLeftFrameRef = useRef(0);
+    const writeHorizontalScroll = useDeferredStorageWrite<number>(
+        storageKeys.gridScrollX,
+        horizontalScrollSaveDelayMs
+    );
 
     const syncHorizontalScroll = useCallback(
         (scrollLeft: number) => {
+            // Writing one scroller fires its scroll event, which reports the position just synced; sub-pixel
+            // offsets may round differently per element, and re-syncing them would fight a fling
+            if (
+                lastScrollLeftRef.current !== null &&
+                Math.abs(scrollLeft - lastScrollLeftRef.current) < 1
+            ) {
+                return;
+            }
+
             const viewport = viewportRef.current;
             const maxScrollLeft = viewport
                 ? Math.max(0, viewport.scrollWidth - viewport.clientWidth)
@@ -65,6 +81,7 @@ export const useGridInteractions = ({
                   );
             const boundedScrollLeft = Math.min(Math.max(0, scrollLeft), maxScrollLeft);
 
+            lastScrollLeftRef.current = boundedScrollLeft;
             writeHorizontalScroll(boundedScrollLeft);
 
             if (viewport && viewport.scrollLeft !== boundedScrollLeft) {
@@ -85,18 +102,40 @@ export const useGridInteractions = ({
             ) {
                 roomHeaderViewportRef.current.scrollLeft = boundedScrollLeft;
             }
+
+            // Changing the variable restyles every card; doing it here would make the scroll writes above
+            // wait for that, so it is applied once per frame instead
+            if (
+                followText &&
+                orientation === GridOrientation.Times &&
+                !visibleLeftFrameRef.current
+            ) {
+                visibleLeftFrameRef.current = requestAnimationFrame(() => {
+                    visibleLeftFrameRef.current = 0;
+                    gridLaneRef.current?.style.setProperty(
+                        "--grid-visible-left",
+                        `${lastScrollLeftRef.current ?? 0}px`
+                    );
+                });
+            }
         },
-        [writeHorizontalScroll]
+        [followText, orientation, writeHorizontalScroll]
     );
 
     const startGridPan = (event: PointerEvent<HTMLDivElement>) => {
         suppressClickRef.current = false;
+        const target = event.target as HTMLElement;
+        // offsetX past the content box lands on the vertical scrollbar of a scrolling card
+        const onScrollbar =
+            target.offsetWidth - target.clientWidth - 2 * target.clientLeft > 0 &&
+            event.nativeEvent.offsetX >= target.clientWidth;
 
         // Touch and pen scroll natively, which keeps momentum and both axes working
         if (
             event.pointerType !== "mouse" ||
             event.button !== 0 ||
-            (event.target as HTMLElement).closest("button")
+            onScrollbar ||
+            target.closest("button")
         ) {
             return;
         }
@@ -183,8 +222,12 @@ export const useGridInteractions = ({
     };
 
     useEffect(() => {
-        syncHorizontalScroll(readStoredValue(horizontalScrollStorageKey, 0));
+        // A new day, width or orientation changes the content, so the same offset is applied afresh
+        lastScrollLeftRef.current = null;
+        syncHorizontalScroll(readStoredValue(storageKeys.gridScrollX, 0));
     }, [activeDay, availableWidth, orientation, syncHorizontalScroll]);
+
+    useEffect(() => () => cancelAnimationFrame(visibleLeftFrameRef.current), []);
 
     useEffect(() => {
         const viewport = viewportRef.current;
@@ -208,7 +251,7 @@ export const useGridInteractions = ({
         observer.observe(viewport);
 
         return () => observer.disconnect();
-    }, [hasGrid]);
+    }, []);
 
     useEffect(() => {
         const viewport = viewportRef.current;
@@ -237,6 +280,55 @@ export const useGridInteractions = ({
         return () => observer.disconnect();
     }, [activeDay, availableHeight, availableWidth, eventCount, orientation]);
 
+    // One CSS variable lets tall cards keep their text in view without per-card scroll handlers
+    useEffect(() => {
+        const canvas = gridCanvasRef.current;
+        const header = roomHeaderViewportRef.current;
+
+        if (!followText || !canvas || !header) {
+            return;
+        }
+
+        let frame = 0;
+
+        const update = () => {
+            frame = 0;
+            const hiddenHeight =
+                header.getBoundingClientRect().bottom - canvas.getBoundingClientRect().top;
+            canvas.style.setProperty(
+                "--grid-visible-top",
+                `${Math.max(0, Math.round(hiddenHeight))}px`
+            );
+        };
+
+        const scheduleUpdate = (event?: Event) => {
+            // Horizontal pans scroll these elements and never move the canvas vertically
+            if (
+                event &&
+                (event.target === viewportRef.current ||
+                    event.target === horizontalScrollRef.current ||
+                    event.target === header)
+            ) {
+                return;
+            }
+
+            if (!frame) {
+                frame = requestAnimationFrame(update);
+            }
+        };
+
+        update();
+        // Scroll does not bubble, but capturing sees the schedule container and the page alike
+        document.addEventListener("scroll", scheduleUpdate, { capture: true, passive: true });
+        window.addEventListener("resize", scheduleUpdate);
+
+        return () => {
+            cancelAnimationFrame(frame);
+            document.removeEventListener("scroll", scheduleUpdate, { capture: true });
+            window.removeEventListener("resize", scheduleUpdate);
+        };
+    }, [activeDay, eventCount, followText, orientation]);
+
     return {
         availableWidth,
         availableHeight,
@@ -245,6 +337,7 @@ export const useGridInteractions = ({
         viewportRef,
         horizontalScrollRef,
         gridCanvasRef,
+        gridLaneRef,
         roomHeaderViewportRef,
         startGridPan,
         moveGridPan,

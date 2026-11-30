@@ -84,6 +84,11 @@ export const GridDayEdge = styled.span<{ $side: "start" | "end" }>`
               `}
 `;
 
+export const GridDayFiller = styled.span`
+    background: ${theme.primary};
+    clip-path: var(--day-tile-clip);
+`;
+
 export const GridDayButton = styled.button<GridDayButtonProps>`
     position: relative;
     isolation: isolate;

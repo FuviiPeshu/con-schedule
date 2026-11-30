@@ -17,6 +17,9 @@ const pageElements = {
     get compactViewCheckboxIfPresent() {
         return screen.queryByRole("checkbox", { name: "Compact" });
     },
+    get gridSettingsButton() {
+        return screen.getByRole("button", { name: "Grid settings" });
+    },
 };
 
 const setup = (
@@ -26,6 +29,12 @@ const setup = (
 ) => {
     const onViewChange = vi.fn();
     const onListDisplayModeChange = vi.fn();
+    const gridSettings = {
+        onSwapOrientation: vi.fn(),
+        followScroll: true,
+        onFollowScrollChange: vi.fn(),
+        onManageRooms: vi.fn(),
+    };
 
     render(
         <ScheduleViewControlsComponent
@@ -33,15 +42,16 @@ const setup = (
             onViewChange={onViewChange}
             listDisplayMode={listDisplayMode}
             onListDisplayModeChange={onListDisplayModeChange}
+            gridSettings={gridSettings}
             collapsed={collapsed}
         />
     );
 
-    return { onViewChange, onListDisplayModeChange };
+    return { onViewChange, onListDisplayModeChange, gridSettings };
 };
 
 describe("Components / ScheduleViewControls", () => {
-    it("should mark active view and request the other one", () => {
+    it("should mark active view and handle the other one on view change button click", () => {
         const { onViewChange } = setup(ScheduleView.List);
 
         expect(pageElements.listViewButton).toHaveAttribute("aria-pressed", "true");
@@ -70,13 +80,25 @@ describe("Components / ScheduleViewControls", () => {
         expect(onListDisplayModeChange).toHaveBeenCalledWith(ListDisplayMode.Full);
     });
 
-    it("should disable compact option in the grid view", () => {
-        setup(ScheduleView.Grid);
+    it("should swap compact option for grid settings in grid view", () => {
+        const { gridSettings } = setup(ScheduleView.Grid);
 
-        expect(pageElements.compactViewCheckbox).toBeDisabled();
+        expect(pageElements.compactViewCheckboxIfPresent).not.toBeInTheDocument();
+        expect(pageElements.gridSettingsButton).toHaveTextContent("Settings");
+
+        fireEvent.click(pageElements.gridSettingsButton);
+        fireEvent.click(screen.getByRole("button", { name: "Manage visible rooms" }));
+
+        expect(gridSettings.onManageRooms).toHaveBeenCalledOnce();
     });
 
-    it("should show compact vertical controls when the panel is collapsed", () => {
+    it("should not show grid settings in list view", () => {
+        setup(ScheduleView.List);
+
+        expect(screen.queryByRole("button", { name: "Grid settings" })).not.toBeInTheDocument();
+    });
+
+    it("should show compact vertical controls when the panel is collapsed in list view", () => {
         const { onViewChange, onListDisplayModeChange } = setup(
             ScheduleView.List,
             ListDisplayMode.Compact,
@@ -96,10 +118,11 @@ describe("Components / ScheduleViewControls", () => {
         expect(onListDisplayModeChange).toHaveBeenCalledWith(ListDisplayMode.Full);
     });
 
-    it("should disable compact control when a collapsed panel shows grid view", () => {
+    it("should show grid settings without label when panel is collapsed in grid view", () => {
         setup(ScheduleView.Grid, ListDisplayMode.Full, true);
 
-        expect(pageElements.compactViewCheckbox).toBeDisabled();
+        expect(pageElements.compactViewCheckboxIfPresent).not.toBeInTheDocument();
+        expect(pageElements.gridSettingsButton).not.toHaveTextContent("Settings");
         expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "true");
     });
 });

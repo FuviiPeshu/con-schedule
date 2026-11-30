@@ -10,12 +10,10 @@ import {
     eventMatchesFilters,
     formatDayKey,
     getDayKeyTitle,
-    getEventDayKey,
     getEventSearchText,
     getFilterOptions,
     uniqueOptions,
     uniqueValues,
-    UNSCHEDULED_FILTER,
 } from "./scheduleFilters.utils";
 
 const openingEvent = EXAMPLE_EVENT_MOCK_DATA;
@@ -33,25 +31,27 @@ const withFilters = (filters: Partial<ScheduleFilters>): ScheduleFilters => ({
 
 describe("Utils / Schedule Filters", () => {
     it("should return only unique, sorted values and options", () => {
-        expect(uniqueValues(["Room B", "", "Room A", "Room B"])).toEqual(["Room A", "Room B"]);
+        expect(uniqueValues(["Mock Room 2", "", "Mock Room 1", "Mock Room 2"])).toEqual([
+            "Mock Room 1",
+            "Mock Room 2",
+        ]);
         expect(
             uniqueOptions([
-                { value: "b", label: "Zulu" },
-                { value: "", label: "Empty" },
-                { value: "a", label: "Alpha" },
-                { value: "b", label: "Beta" },
+                { value: "mockValue2", label: "Mock Label 3" },
+                { value: "", label: "Mock Label 0" },
+                { value: "mockValue1", label: "Mock Label 1" },
+                { value: "mockValue2", label: "Mock Label 2" },
             ])
         ).toEqual([
-            { value: "a", label: "Alpha" },
-            { value: "b", label: "Beta" },
+            { value: "mockValue1", label: "Mock Label 1" },
+            { value: "mockValue2", label: "Mock Label 2" },
         ]);
     });
 
     it("should build filter options from event fields and handles missing dates", () => {
-        const eventWithoutDate = { ...loungeEvent, start: null };
+        const eventWithoutDate = { ...loungeEvent, start: null, dayKey: "Unscheduled" };
         const options = getFilterOptions([openingEvent, loungeEvent, eventWithoutDate]);
 
-        expect(getEventDayKey(eventWithoutDate)).toBe(UNSCHEDULED_FILTER.value);
         expect(options.room).toEqual([
             { value: "Auditorium", label: "Auditorium" },
             { value: "Fursuit Lounge", label: "Fursuit Lounge" },
@@ -67,7 +67,7 @@ describe("Utils / Schedule Filters", () => {
                 label: "Friday (21st\u00A0August)",
                 title: "Friday (2026-08-21)",
             },
-            { value: UNSCHEDULED_FILTER.value, label: UNSCHEDULED_FILTER.label },
+            { value: "Unscheduled", label: "Unscheduled" },
         ]);
         expect(options.tag).toEqual([
             { value: "EF-Services", label: "EF-Services" },
@@ -113,14 +113,12 @@ describe("Utils / Schedule Filters", () => {
     });
 
     it("should filter unscheduled events by the unscheduled date option", () => {
-        const eventWithoutDate = { ...loungeEvent, start: null };
+        const eventWithoutDate = { ...loungeEvent, start: null, dayKey: "Unscheduled" };
 
-        expect(
-            eventMatchesFilters(eventWithoutDate, withFilters({ date: UNSCHEDULED_FILTER.value }))
-        ).toBe(true);
-        expect(
-            eventMatchesFilters(loungeEvent, withFilters({ date: UNSCHEDULED_FILTER.value }))
-        ).toBe(false);
+        expect(eventMatchesFilters(eventWithoutDate, withFilters({ date: "Unscheduled" }))).toBe(
+            true
+        );
+        expect(eventMatchesFilters(loungeEvent, withFilters({ date: "Unscheduled" }))).toBe(false);
     });
 
     it("should filter by tag", () => {
@@ -214,34 +212,26 @@ describe("Utils / Schedule Filters", () => {
         ).toBe(false);
     });
 
-    it("should assign after-midnight events to the schedule day they belong to", () => {
-        const afterMidnightEvent = {
-            ...openingEvent,
-            start: "2026-08-21T02:00:00+02:00",
-            end: "2026-08-21T03:00:00+02:00",
-        };
-
-        expect(getEventDayKey(afterMidnightEvent)).toBe("2026-08-20");
-        expect(eventMatchesFilters(afterMidnightEvent, withFilters({ date: "2026-08-20" }))).toBe(
-            true
-        );
-        expect(eventMatchesFilters(afterMidnightEvent, withFilters({ date: "2026-08-21" }))).toBe(
-            false
-        );
-        expect(getFilterOptions([afterMidnightEvent]).date).toEqual([
-            {
-                value: "2026-08-20",
-                label: "Thursday (20th\u00A0August)",
-                title: "Thursday (2026-08-20)",
-            },
-        ]);
-    });
-
     it("should format schedule days and the unscheduled values", () => {
         expect(formatDayKey("2026-08-20")).toBe("Thursday (20th\u00A0August)");
-        expect(formatDayKey(UNSCHEDULED_FILTER.value)).toBe(UNSCHEDULED_FILTER.label);
+        expect(formatDayKey("Unscheduled")).toBe("Unscheduled");
         expect(getDayKeyTitle("2026-08-20")).toBe("Thursday (2026-08-20)");
-        expect(getDayKeyTitle(UNSCHEDULED_FILTER.value)).toBeUndefined();
+        expect(getDayKeyTitle("Unscheduled")).toBeUndefined();
+    });
+
+    it("should show named day by its name without date tooltip", () => {
+        expect(formatDayKey("Day one")).toBe("Day one");
+        expect(getDayKeyTitle("Day one")).toBeUndefined();
+    });
+
+    it("should filter by named day even when the event has start time", () => {
+        const named = { ...openingEvent, dayKey: "Day one" };
+
+        expect(eventMatchesFilters(named, withFilters({ date: "Day one" }))).toBe(true);
+        expect(eventMatchesFilters(openingEvent, withFilters({ date: "Day one" }))).toBe(false);
+        expect(
+            getFilterOptions([named, openingEvent]).date.map((option) => option.label)
+        ).toContain("Day one");
     });
 
     it("should treat regular expression characters in the search as plain text", () => {

@@ -61,7 +61,11 @@ export const CollapsedFilterControls = ({
             ? []
             : activeFilter === "date"
               ? [
-                    { value: "", label: activeFilterConfig?.emptyLabel ?? "All dates", disabled: disableAllDates },
+                    {
+                        value: "",
+                        label: activeFilterConfig?.emptyLabel ?? "All dates",
+                        disabled: disableAllDates,
+                    },
                     ...filterOptions.date,
                 ]
               : filterOptions[activeFilter];

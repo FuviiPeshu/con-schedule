@@ -2,7 +2,7 @@ import type { KeyboardEvent, PointerEvent } from "react";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { conId } from "../configuration";
+import { storageKeys } from "../utils/storage.utils";
 import {
     roomWidthMax,
     roomWidthMin,
@@ -10,8 +10,8 @@ import {
     useGridRoomPreferences,
 } from "./useGridRoomPreferences";
 
-const hiddenRoomsKey = `con-schedule:${conId}:grid:hidden-rooms`;
-const roomWidthsKey = `con-schedule:${conId}:grid:room-widths`;
+const hiddenRoomsKey = storageKeys.gridHiddenRooms;
+const roomWidthsKey = storageKeys.gridRoomWidths;
 
 const readStored = (key: string) => JSON.parse(window.localStorage.getItem(key) ?? "null");
 
@@ -57,6 +57,38 @@ describe("Hooks / useGridRoomPreferences", () => {
         expect(readStored(hiddenRoomsKey)).toEqual([]);
     });
 
+    it("should hide the rooms that are not listed as visible and persist the choice", () => {
+        const { result } = renderHook(() => useGridRoomPreferences());
+
+        act(() =>
+            result.current.setVisibleRooms(
+                ["Mock Room 1", "Mock Room 2", "Mock Room 3"],
+                ["Mock Room 2"]
+            )
+        );
+
+        expect(result.current.hiddenRooms).toEqual(["Mock Room 1", "Mock Room 3"]);
+        expect(readStored(hiddenRoomsKey)).toEqual(["Mock Room 1", "Mock Room 3"]);
+
+        act(() =>
+            result.current.setVisibleRooms(
+                ["Mock Room 1", "Mock Room 2", "Mock Room 3"],
+                ["Mock Room 1", "Mock Room 2", "Mock Room 3"]
+            )
+        );
+
+        expect(result.current.hiddenRooms).toEqual([]);
+    });
+
+    it("should leave the state of rooms outside the given scope alone", () => {
+        window.localStorage.setItem(hiddenRoomsKey, JSON.stringify(["Mock Room outside scope"]));
+        const { result } = renderHook(() => useGridRoomPreferences());
+
+        act(() => result.current.setVisibleRooms(["Mock Room 1", "Mock Room 2"], ["Mock Room 1"]));
+
+        expect(result.current.hiddenRooms).toEqual(["Mock Room outside scope", "Mock Room 2"]);
+    });
+
     it("should restore stored hidden rooms and drop non-string entries", () => {
         window.localStorage.setItem(hiddenRoomsKey, JSON.stringify(["Auditorium", 7, null]));
 
@@ -66,7 +98,7 @@ describe("Hooks / useGridRoomPreferences", () => {
     });
 
     it("should ignore stored hidden rooms that are not a list", () => {
-        window.localStorage.setItem(hiddenRoomsKey, '{"a":1}');
+        window.localStorage.setItem(hiddenRoomsKey, '{"mockRoom1":1}');
 
         const { result } = renderHook(() => useGridRoomPreferences());
 

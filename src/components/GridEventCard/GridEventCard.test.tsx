@@ -1,0 +1,337 @@
+import { MemoryRouter } from "react-router-dom";
+import { render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { EXAMPLE_EVENT_MOCK_DATA } from "../../__mocks__/schedule.mocks";
+import { GridOrientation } from "../../schedule.types";
+import { flushLayoutJobs } from "../../utils/layoutBatch.utils";
+import { GridEventCardComponent } from "./GridEventCard.component";
+
+const renderCard = (
+    width: number,
+    height: number,
+    overlapping = false,
+    orientation: GridOrientation = GridOrientation.Rooms,
+    followScroll = true
+) => {
+    const view = render(
+        <MemoryRouter initialEntries={["/?date=2026-08-20&room=Auditorium"]}>
+            <GridEventCardComponent
+                event={EXAMPLE_EVENT_MOCK_DATA}
+                layout={{ top: 4, left: 8, width, height }}
+                orientation={orientation}
+                followScroll={followScroll}
+                overlapping={overlapping}
+                active={false}
+            />
+        </MemoryRouter>
+    );
+
+    // Measuring is queued for the end of the task (synchronous test never reaches it)
+    flushLayoutJobs();
+
+    return view;
+};
+
+const mockLineMetrics = (lineHeight: string, rowHeight: number, scrollHeight = 0) => {
+    vi.spyOn(window, "getComputedStyle").mockReturnValue({
+        lineHeight,
+    } as CSSStyleDeclaration);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+        height: rowHeight,
+    } as DOMRect);
+    vi.spyOn(Element.prototype, "scrollHeight", "get").mockReturnValue(scrollHeight);
+};
+
+describe("Components / GridEventCard", () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it("should let text of tall card slide through its free space while scrolling", () => {
+        vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(416);
+        vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(120);
+
+        renderCard(240, 420);
+
+        const content = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.title).parentElement!;
+        expect(content.style.getPropertyValue("--content-slack")).toBe("296px");
+        expect(content.style.getPropertyValue("--card-top")).toBe("4px");
+    });
+
+    it("should keep text of tall card in place when text scroll is off", () => {
+        vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(416);
+        vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(120);
+
+        renderCard(240, 420, false, GridOrientation.Rooms, false);
+
+        const content = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.title).parentElement!;
+        expect(content.style.getPropertyValue("--content-slack")).toBe("0px");
+    });
+
+    it("should not slide rows of wide timeline card when text scroll is off", () => {
+        vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (
+            this: Element
+        ) {
+            return this.tagName === "A" ? 640 : 0;
+        });
+        vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(130);
+
+        renderCard(640, 112, false, GridOrientation.Times, false);
+
+        const title = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.title);
+        expect(title.style.getPropertyValue("--content-slack-x")).toBe("");
+    });
+
+    it("should keep text of short card in place", () => {
+        vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(120);
+        vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(40);
+
+        renderCard(240, 124);
+
+        const content = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.title).parentElement!;
+        expect(content.style.getPropertyValue("--content-slack")).toBe("0px");
+    });
+
+    it("should measure time, title and abstract of wide timeline card separately", () => {
+        const rowWidths = new Map([
+            ["16:50 - 17:20 (30m)", 130],
+            [EXAMPLE_EVENT_MOCK_DATA.title, 300],
+            [EXAMPLE_EVENT_MOCK_DATA.raw_abstract, 500],
+        ]);
+        vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (
+            this: Element
+        ) {
+            return this.tagName === "A" ? 640 : 0;
+        });
+        vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (
+            this: HTMLElement
+        ) {
+            return rowWidths.get(this.textContent ?? "") ?? 0;
+        });
+
+        renderCard(640, 112, false, GridOrientation.Times);
+
+        const time = screen.getByText("16:50 - 17:20 (30m)");
+        const title = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.title);
+        const abstract = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.raw_abstract);
+
+        // card's left edge only (padding travels with each row's footprint)
+        expect(title.parentElement!.style.getPropertyValue("--card-left")).toBe("8px");
+        expect(time.style.getPropertyValue("--content-width")).toBe("146px");
+        expect(time.style.getPropertyValue("--content-slack-x")).toBe("494px");
+        expect(title.style.getPropertyValue("--content-width")).toBe("316px");
+        expect(title.style.getPropertyValue("--content-slack-x")).toBe("324px");
+        expect(abstract.style.getPropertyValue("--content-width")).toBe("516px");
+        expect(abstract.style.getPropertyValue("--content-slack-x")).toBe("124px");
+    });
+
+    it.each([
+        {
+            case: "exactly three lines",
+            lineHeight: "14px",
+            rowHeight: 42,
+            scrollHeight: 42,
+            cardHeight: 104,
+            contentHeight: 104,
+            expectedLines: "3",
+        },
+        {
+            case: "one pixel short of three lines",
+            lineHeight: "14px",
+            rowHeight: 41,
+            scrollHeight: 42,
+            cardHeight: 104,
+            contentHeight: 104,
+            expectedLines: "2",
+        },
+        {
+            case: "browser rounding leaves line short",
+            lineHeight: "14.336px",
+            rowHeight: 229.25,
+            scrollHeight: 229,
+            cardHeight: 300,
+            contentHeight: 300,
+            expectedLines: "16",
+        },
+    ])(
+        "should count only complete lines when $case",
+        ({ lineHeight, rowHeight, scrollHeight, cardHeight, contentHeight, expectedLines }) => {
+            mockLineMetrics(lineHeight, rowHeight, scrollHeight);
+            vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(cardHeight);
+            vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (
+                this: HTMLElement
+            ) {
+                return this.tagName === "DIV" ? contentHeight : 20;
+            });
+
+            renderCard(288, cardHeight, false, GridOrientation.Times);
+
+            const abstract = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.raw_abstract);
+            expect(abstract.parentElement!.style.getPropertyValue("--abstract-lines")).toBe(
+                expectedLines
+            );
+            expect(abstract).not.toHaveAttribute("hidden");
+        }
+    );
+
+    it("should hide description and space content evenly when only title fits", () => {
+        mockLineMetrics("14px", 8, 28);
+        vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(90);
+
+        renderCard(100, 90);
+
+        const abstract = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.raw_abstract);
+        expect(abstract).toHaveAttribute("hidden");
+        expect(abstract.parentElement).toHaveAttribute("data-fit", "cut");
+    });
+
+    it("should scroll content when even title does not fit", () => {
+        mockLineMetrics("14px", 8, 150);
+        vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(90);
+
+        renderCard(100, 90);
+
+        const abstract = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.raw_abstract);
+        expect(abstract).toHaveAttribute("hidden");
+        expect(abstract.parentElement).toHaveAttribute("data-fit", "overflow");
+        expect(abstract.parentElement!.style.getPropertyValue("--content-slack")).toBe("0px");
+    });
+
+    it("should scroll content of card without description when title does not fit", () => {
+        mockLineMetrics("15px", 60, 150);
+        vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(104);
+
+        renderCard(68, 108, false, GridOrientation.Times);
+
+        const title = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.title);
+        expect(title.parentElement).toHaveAttribute("data-fit", "overflow");
+    });
+
+    it("should space content evenly when narrow card drops its description", () => {
+        mockLineMetrics("15px", 46, 67);
+        vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(88);
+
+        renderCard(72, 92);
+
+        const title = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.title);
+        expect(screen.queryByText(EXAMPLE_EVENT_MOCK_DATA.raw_abstract)).not.toBeInTheDocument();
+        expect(title.parentElement).toHaveAttribute("data-fit", "cut");
+    });
+
+    it("should let text of tall narrow card slide instead of spacing it out", () => {
+        vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(296);
+        vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(70);
+
+        renderCard(72, 300);
+
+        const content = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.title).parentElement!;
+        expect(content).not.toHaveAttribute("data-fit");
+        expect(content.style.getPropertyValue("--content-slack")).toBe("226px");
+    });
+
+    it("should show whole abstract and let text slide when everything fits", () => {
+        mockLineMetrics("14px", 70, 70);
+        vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(200);
+        vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (
+            this: HTMLElement
+        ) {
+            return this.tagName === "DIV" ? 100 : 20;
+        });
+
+        renderCard(288, 200, false, GridOrientation.Rooms);
+
+        const content = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.title).parentElement!;
+        expect(content.style.getPropertyValue("--abstract-lines")).toBe("5");
+        expect(content.style.getPropertyValue("--content-slack")).toBe("100px");
+        expect(content).not.toHaveAttribute("data-fit");
+    });
+
+    it("should clamp abstract to whole lines and space content evenly when it is cut", () => {
+        mockLineMetrics("14px", 28);
+        vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(100);
+        vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(function (
+            this: Element
+        ) {
+            return this.textContent === EXAMPLE_EVENT_MOCK_DATA.raw_abstract ? 70 : 28;
+        });
+        vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (
+            this: HTMLElement
+        ) {
+            return this.tagName === "DIV" ? 100 : 20;
+        });
+
+        renderCard(288, 100, false, GridOrientation.Rooms);
+
+        const content = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.title).parentElement!;
+        expect(content.style.getPropertyValue("--abstract-lines")).toBe("2");
+        expect(content.style.getPropertyValue("--content-slack")).toBe("0px");
+        expect(content).toHaveAttribute("data-fit", "cut");
+    });
+
+    it("should leave line counts unset while the card has no layout", () => {
+        renderCard(240, 140);
+
+        const abstract = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.raw_abstract);
+        expect(abstract.parentElement!.style.getPropertyValue("--abstract-lines")).toBe("");
+        expect(abstract).not.toHaveAttribute("hidden");
+    });
+
+    it("should not slide text of timeline card too narrow to hide any content", () => {
+        vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(200);
+        vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(120);
+
+        renderCard(204, 112, false, GridOrientation.Times);
+
+        const title = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.title);
+        expect(title.style.getPropertyValue("--content-slack-x")).toBe("");
+    });
+
+    it("should not slide text sideways when not in timeline mode", () => {
+        vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(640);
+        vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
+
+        renderCard(644, 112, false, GridOrientation.Rooms);
+
+        const title = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.title);
+        expect(title.style.getPropertyValue("--content-slack-x")).toBe("");
+    });
+
+    it("should show full time, title and available abstract without unrelated metadata", () => {
+        renderCard(240, 140);
+
+        const timeRange = "16:50 - 17:20 (30m)";
+        const link = screen.getByRole("link", {
+            name: `${timeRange} ${EXAMPLE_EVENT_MOCK_DATA.title}`,
+        });
+        const abstract = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.raw_abstract);
+
+        expect(link).toHaveAttribute("href", "/event/621?date=2026-08-20&room=Auditorium");
+        expect(link).toHaveAttribute("title", EXAMPLE_EVENT_MOCK_DATA.title);
+        expect(screen.getByText(timeRange)).not.toHaveAttribute("title");
+        expect(screen.getByText(EXAMPLE_EVENT_MOCK_DATA.title)).not.toHaveAttribute("title");
+        expect(abstract).not.toHaveAttribute("title");
+        expect(screen.queryByText(EXAMPLE_EVENT_MOCK_DATA.room.name)).not.toBeInTheDocument();
+        expect(screen.queryByText(EXAMPLE_EVENT_MOCK_DATA.submission_type)).not.toBeInTheDocument();
+    });
+
+    it("should keep short card time range on one line when it fits", () => {
+        renderCard(252, 46);
+
+        expect(screen.getByText("16:50 - 17:20 (30m)")).toBeInTheDocument();
+        expect(screen.queryByText(EXAMPLE_EVENT_MOCK_DATA.raw_abstract)).not.toBeInTheDocument();
+    });
+
+    it("should show time and title of card too small for abstract", () => {
+        renderCard(72, 46, true);
+
+        expect(screen.getByText("16:50 - 17:20 (30m)")).toBeInTheDocument();
+        expect(
+            screen.getByRole("link", {
+                name: "16:50 - 17:20 (30m) Opening Ceremony",
+            })
+        ).toHaveAttribute("title", EXAMPLE_EVENT_MOCK_DATA.title);
+        expect(screen.getByText(EXAMPLE_EVENT_MOCK_DATA.title)).not.toHaveAttribute("title");
+        expect(screen.queryByText(EXAMPLE_EVENT_MOCK_DATA.raw_abstract)).not.toBeInTheDocument();
+    });
+});

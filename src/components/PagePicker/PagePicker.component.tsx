@@ -111,7 +111,7 @@ export const PagePickerComponent = ({
             open={open}
             onClose={handleClose}
             label={`Select page (${position})`}
-            placement={position === "bottom" ? "above" : "below"}
+            placement={position === "bottom" ? "top" : "bottom"}
             trigger={
                 <PagePickerTrigger
                     type="button"

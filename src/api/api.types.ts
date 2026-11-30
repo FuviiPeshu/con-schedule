@@ -22,7 +22,7 @@ export type TagRef = {
     tag: string;
 };
 
-export type EventSlot = {
+export type ApiEventSlot = {
     id: number;
     guid: string;
     code: string;
@@ -48,7 +48,7 @@ export type EventSlot = {
 export type ScheduleDay = {
     date: string;
     label: string;
-    slots: EventSlot[];
+    slots: ApiEventSlot[];
 };
 
 export type ScheduleResponse = {
@@ -62,3 +62,6 @@ export type ScheduleResponse = {
     imprint_url: string;
     privacy_url: string;
 };
+
+/** Day key for event slot (yyyy-MM-dd or if it doesnt have it then just label from the day) */
+export type EventSlot = ApiEventSlot & { dayKey: string };

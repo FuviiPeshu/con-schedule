@@ -4,7 +4,11 @@ import { formatInTimeZone } from "date-fns-tz";
 
 import { conEnd, conId, conName, conStart, conTheme, conTimeZone } from "../../configuration";
 import { FeedState } from "../../schedule.types";
-import { formatCountdown, getFeedState, parseConventionDate } from "../../utils/dateTime.utils";
+import {
+    formatCountdown,
+    getConventionDateBoundary,
+    getFeedState,
+} from "../../utils/dateTime.utils";
 import {
     Brand,
     BrandLogo,
@@ -63,7 +67,10 @@ export const LayoutComponent: FC<PropsWithChildren> = ({ children }) => {
                                     {feedState === FeedState.Countdown ? "Starts in" : "Status"}
                                 </HeaderColumnLabel>
                                 {feedState === FeedState.Countdown
-                                    ? formatCountdown(parseConventionDate(conStart), currentTime)
+                                    ? formatCountdown(
+                                          getConventionDateBoundary(conStart),
+                                          currentTime
+                                      )
                                     : feedState}
                             </HeaderColumn>
                         </HeaderStatus>

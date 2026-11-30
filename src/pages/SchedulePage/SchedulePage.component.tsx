@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 
 import type { EventSlot } from "../../api";
+import type { GridSettingsActions } from "../../components/GridSettingsMenu";
 import { GridViewComponent } from "../../components/GridView";
 import { ListViewComponent } from "../../components/ListView";
 import { ScheduleFiltersPanel } from "../../components/ScheduleFiltersPanel";
-import { inputDebounceMs, storagePrefix } from "../../configuration";
+import { inputDebounceMs, scheduleQueryKeys } from "../../configuration";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { usePersistedState } from "../../hooks/usePersistedState";
 import { useSchedule } from "../../hooks/useSchedule";
@@ -24,12 +25,8 @@ import {
     eventMatchesFilters,
     getFilterOptions,
 } from "../../utils/scheduleFilters.utils";
-import {
-    readStoredScheduleView,
-    resolveScheduleView,
-    scheduleViewStorageKey,
-} from "../../utils/scheduleView.utils";
-import { booleanOr, oneOf, writeStoredValue } from "../../utils/storage.utils";
+import { readStoredScheduleView, resolveScheduleView } from "../../utils/scheduleView.utils";
+import { booleanOr, oneOf, storageKeys, writeStoredValue } from "../../utils/storage.utils";
 import {
     ErrorBanner,
     ScheduleBody,
@@ -38,14 +35,6 @@ import {
     StatusText,
 } from "./SchedulePage.styled";
 
-const storageKeys = {
-    filtersOpen: `${storagePrefix}:filters-open`,
-    listScrollY: `${storagePrefix}:scroll-y:list`,
-    gridScrollY: `${storagePrefix}:scroll-y:grid`,
-    listDisplayMode: `${storagePrefix}:list-display-mode`,
-    gridOrientation: `${storagePrefix}:grid-orientation`,
-} as const;
-
 const parseListDisplayMode = oneOf(Object.values(ListDisplayMode), ListDisplayMode.Full);
 const parseGridOrientation = oneOf(Object.values(GridOrientation), GridOrientation.Rooms);
 
@@ -53,6 +42,7 @@ const noEvents: EventSlot[] = []; // stable reference so memos keyed on the even
 
 export const SchedulePage = () => {
     const [verticalScrollbarWidth, setVerticalScrollbarWidth] = useState(0);
+    const [roomsDialogOpen, setRoomsDialogOpen] = useState(false);
     const [scheduleView, setScheduleView] = useState<ScheduleView>(readStoredScheduleView);
     const [filtersOpen, setFiltersOpen] = usePersistedState(
         storageKeys.filtersOpen,
@@ -66,6 +56,10 @@ export const SchedulePage = () => {
         storageKeys.gridOrientation,
         parseGridOrientation
     );
+    const [gridFollowScroll, setGridFollowScroll] = usePersistedState(
+        storageKeys.gridFollowScroll,
+        booleanOr(true)
+    );
 
     const location = useLocation();
     const { data, isLoading, isError } = useSchedule();
@@ -75,18 +69,15 @@ export const SchedulePage = () => {
 
     const filters = useMemo<ScheduleFilters>(
         () => ({
-            room: searchParams.get("room")?.split(",").filter(Boolean) ?? [],
-            date: searchParams.get("date") ?? "",
-            tag: searchParams.get("tag")?.split(",").filter(Boolean) ?? [],
-            speaker: searchParams.get("speaker")?.split(",").filter(Boolean) ?? [],
-            search: searchParams.get("search") ?? "",
+            room: searchParams.get(scheduleQueryKeys.room)?.split(",").filter(Boolean) ?? [],
+            date: searchParams.get(scheduleQueryKeys.date) ?? "",
+            tag: searchParams.get(scheduleQueryKeys.tag)?.split(",").filter(Boolean) ?? [],
+            speaker: searchParams.get(scheduleQueryKeys.speaker)?.split(",").filter(Boolean) ?? [],
+            search: searchParams.get(scheduleQueryKeys.search) ?? "",
         }),
         [searchParams]
     );
     const filterOptions = useMemo(() => getFilterOptions(events), [events]);
-    const hasActiveFilters = Object.values(filters).some((value) =>
-        Array.isArray(value) ? value.length > 0 : Boolean(value)
-    );
     const debouncedSearch = useDebouncedValue(filters.search, inputDebounceMs);
     const searchForFiltering = filters.search ? debouncedSearch : "";
     const resetSchedule = isScheduleReset(location.state);
@@ -100,6 +91,23 @@ export const SchedulePage = () => {
         activeScheduleView === ScheduleView.Grid
             ? storageKeys.gridScrollY
             : storageKeys.listScrollY;
+    const isGridView = activeScheduleView === ScheduleView.Grid;
+    const hasActiveFilters = Object.entries(filters).some(
+        ([filter, value]) =>
+            !(isGridView && filter === "date") && // grid always has a day selected
+            (Array.isArray(value) ? value.length > 0 : Boolean(value))
+    );
+    const gridSettings: GridSettingsActions = {
+        onSwapOrientation: () =>
+            setGridOrientation((orientation) =>
+                orientation === GridOrientation.Rooms
+                    ? GridOrientation.Times
+                    : GridOrientation.Rooms
+            ),
+        followScroll: gridFollowScroll,
+        onFollowScrollChange: setGridFollowScroll,
+        onManageRooms: () => setRoomsDialogOpen(true),
+    };
 
     const appliedFilters = useMemo<ScheduleFilters>(
         () => ({
@@ -142,7 +150,7 @@ export const SchedulePage = () => {
     }, [activeScheduleView, appliedFilters, events.length, filteredEvents.length]);
 
     useEffect(() => {
-        writeStoredValue(scheduleViewStorageKey, activeScheduleView);
+        writeStoredValue(storageKeys.view, activeScheduleView);
     }, [activeScheduleView]);
 
     useEffect(() => {
@@ -186,9 +194,9 @@ export const SchedulePage = () => {
 
     const resetPagePosition = (params: URLSearchParams) => {
         if (activeScheduleView === ScheduleView.List) {
-            params.set("page", "1");
+            params.set(scheduleQueryKeys.page, "1");
         } else {
-            params.delete("page");
+            params.delete(scheduleQueryKeys.page);
         }
     };
 
@@ -217,9 +225,11 @@ export const SchedulePage = () => {
 
     const clearFilters = () => {
         updateSearchParams((nextParams) => {
-            (Object.keys(emptyFilters) as Array<keyof ScheduleFilters>).forEach((filter) =>
-                nextParams.delete(filter)
-            );
+            (Object.keys(emptyFilters) as Array<keyof ScheduleFilters>).forEach((filter) => {
+                if (!(isGridView && filter === "date")) {
+                    nextParams.delete(filter);
+                }
+            });
 
             resetPagePosition(nextParams);
         });
@@ -232,16 +242,18 @@ export const SchedulePage = () => {
         setScheduleView(view);
 
         updateSearchParams((nextParams) => {
+            nextParams.delete(scheduleQueryKeys.overlap);
+
             if (view === ScheduleView.List) {
-                nextParams.set("page", "1");
-                nextParams.delete("date");
+                nextParams.set(scheduleQueryKeys.page, "1");
+                nextParams.delete(scheduleQueryKeys.date);
                 return;
             }
 
-            nextParams.delete("page");
+            nextParams.delete(scheduleQueryKeys.page);
 
             if (firstMatchingDay) {
-                nextParams.set("date", firstMatchingDay);
+                nextParams.set(scheduleQueryKeys.date, firstMatchingDay);
             }
         });
 
@@ -265,6 +277,7 @@ export const SchedulePage = () => {
                 onViewChange={changeScheduleView}
                 listDisplayMode={listDisplayMode}
                 onListDisplayModeChange={setListDisplayMode}
+                gridSettings={gridSettings}
                 onToggle={() => setFiltersOpen((isOpen) => !isOpen)}
                 onFilterChange={setFilterValue}
                 onClear={clearFilters}
@@ -285,7 +298,10 @@ export const SchedulePage = () => {
                             scheduleContentRef={scheduleContentRef}
                             updateSearchParams={updateSearchParams}
                             orientation={gridOrientation}
-                            onOrientationChange={setGridOrientation}
+                            followScroll={gridFollowScroll}
+                            gridSettings={gridSettings}
+                            roomsDialogOpen={roomsDialogOpen}
+                            onRoomsDialogClose={() => setRoomsDialogOpen(false)}
                         />
                     ) : (
                         <ListViewComponent

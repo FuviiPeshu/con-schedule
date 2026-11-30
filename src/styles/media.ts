@@ -15,6 +15,7 @@ export const mediaQuery = {
     tablet: `(max-width: ${breakpoint.tablet}px)`,
     shortScreen: `(max-height: ${height.short}px)`,
     desktopLowHeight: `(min-width: ${breakpoint.mobile + 1}px) and (max-height: ${height.medium}px)`,
+    touch: "(hover: none) and (pointer: coarse)",
 } as const;
 
 export const media = {
@@ -23,4 +24,5 @@ export const media = {
     tablet: `@media ${mediaQuery.tablet}`,
     shortScreen: `@media ${mediaQuery.shortScreen}`,
     desktopLowHeight: `@media ${mediaQuery.desktopLowHeight}`,
+    touch: `@media ${mediaQuery.touch}`,
 } as const;

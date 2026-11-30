@@ -55,7 +55,10 @@ describe("Hooks / useGridSchedule", () => {
         const { result, updateSearchParams } = setup("2030-01-01", { filteredEvents: [lounge] });
 
         expect(result.current.activeDay).toBe("2026-08-21");
-        expect(applyLastUpdate(updateSearchParams).get("date")).toBe("2026-08-21");
+        const params = applyLastUpdate(updateSearchParams, "overlap=stale&tag=Information");
+        expect(params.get("date")).toBe("2026-08-21");
+        expect(params.has("overlap")).toBe(false);
+        expect(params.get("tag")).toBe("Information");
     });
 
     it("should disable days without matching events but keep them listed", () => {
@@ -85,9 +88,13 @@ describe("Hooks / useGridSchedule", () => {
 
         result.current.setSelectedDay("2026-08-21");
 
-        const params = applyLastUpdate(updateSearchParams, "page=3&room=Auditorium");
+        const params = applyLastUpdate(
+            updateSearchParams,
+            "page=3&room=Auditorium&overlap=0-dense"
+        );
         expect(params.get("date")).toBe("2026-08-21");
         expect(params.has("page")).toBe(false);
+        expect(params.has("overlap")).toBe(false);
         expect(params.get("room")).toBe("Auditorium");
     });
 });

@@ -74,7 +74,6 @@ export const ModalComponent = ({
             ref={dialogRef}
             id={id}
             aria-label={label}
-            onClose={onClose}
             onCancel={(event) => {
                 event.preventDefault();
                 onClose();

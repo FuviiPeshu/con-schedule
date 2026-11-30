@@ -1,11 +1,15 @@
 import { useMemo } from "react";
 
-import { defaultPageSize, fullDayPageSize, pageSizeOptions, storagePrefix } from "../configuration";
+import {
+    defaultPageSize,
+    fullDayPageSize,
+    pageSizeOptions,
+    scheduleQueryKeys,
+} from "../configuration";
 import type { PageSize } from "../schedule.types";
-import { oneOf } from "../utils/storage.utils";
+import { oneOf, storageKeys } from "../utils/storage.utils";
 import { usePersistedState } from "./usePersistedState";
 
-const pageSizeStorageKey = `${storagePrefix}:page-size`;
 const parsePageSize = oneOf<PageSize>(pageSizeOptions, defaultPageSize);
 
 const parsePage = (value: string | number | null): number => {
@@ -34,9 +38,9 @@ export const usePaginatedSchedule = <T>({
     updateSearchParams,
     scheduleContentRef,
 }: UsePaginatedScheduleParams<T>) => {
-    const [pageSize, setPageSize] = usePersistedState(pageSizeStorageKey, parsePageSize);
+    const [pageSize, setPageSize] = usePersistedState(storageKeys.pageSize, parsePageSize);
 
-    const currentPageFromParams = parsePage(searchParams.get("page"));
+    const currentPageFromParams = parsePage(searchParams.get(scheduleQueryKeys.page));
     const groupKeys = useMemo(() => {
         if (!getGroupKey) {
             return [];
@@ -69,8 +73,8 @@ export const usePaginatedSchedule = <T>({
 
     const goToPage = (page: number, pageSizeForParams: PageSize = effectivePageSize) => {
         updateSearchParams((nextParams) => {
-            nextParams.set("page", String(page));
-            nextParams.delete("date");
+            nextParams.set(scheduleQueryKeys.page, String(page));
+            nextParams.delete(scheduleQueryKeys.date);
             updatePageParams?.(nextParams, page, pageSizeForParams);
         });
 

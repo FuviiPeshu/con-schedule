@@ -12,6 +12,12 @@ export const ellipsis = css`
     white-space: nowrap;
 `;
 
+export const textSoftShadow = (color: string = theme.surfaceDark) => css`
+    text-shadow:
+        0 0 8px ${color},
+        1px 1px 2px ${color};
+`;
+
 export const lineClamp = (lines: number | string) => css`
     display: -webkit-box;
     overflow: hidden;

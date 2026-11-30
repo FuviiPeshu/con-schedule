@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { EXAMPLE_EVENT_MOCK_DATA } from "../../__mocks__/schedule.mocks";
 import { buildScheduleData } from "../../api";
 import { useSchedule } from "../../hooks/useSchedule";
+import { storageKeys } from "../../utils/storage.utils";
 import { EventDetailsPage } from "./EventDetailsPage.component";
 
 vi.mock("../../hooks/useSchedule", () => ({
@@ -206,8 +207,8 @@ describe("Pages / EventDetailsPage", () => {
             );
         });
 
-        it("should keep the stored view when the details URL names none", () => {
-            window.localStorage.setItem("con-schedule:EF30:view", JSON.stringify("grid"));
+        it("should keep stored view when details URL names none", () => {
+            window.localStorage.setItem(storageKeys.view, JSON.stringify("grid"));
             renderEvent();
 
             expect(screen.getByRole("link", { name: "Auditorium" })).toHaveAttribute(

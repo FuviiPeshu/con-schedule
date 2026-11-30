@@ -21,13 +21,13 @@ describe("Components / BackToScheduleLink", () => {
     it("should return to the exact schedule position when opened from the schedule", () => {
         renderLink({
             pathname: "/event/621",
-            search: "?room=Auditorium&date=2026-08-20",
+            search: "?room=Auditorium&date=2026-08-20&overlap=0-dense",
             state: { fromSchedule: true },
         });
 
         expect(pageElements.backToScheduleLink).toHaveAttribute(
             "href",
-            "/?room=Auditorium&date=2026-08-20"
+            "/?room=Auditorium&date=2026-08-20&overlap=0-dense"
         );
     });
 

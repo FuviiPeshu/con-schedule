@@ -14,7 +14,6 @@ import {
     getEventState,
 } from "../../utils/dateTime.utils";
 import { getScheduleFilterLinkProps, getScheduleLinkProps } from "../../utils/navigation.utils";
-import { getEventDayKey } from "../../utils/scheduleFilters.utils";
 import { readStoredScheduleView, resolveScheduleView } from "../../utils/scheduleView.utils";
 import { renderEventHtml } from "../../utils/text.utils";
 import {
@@ -83,7 +82,7 @@ export const EventDetailsPage = () => {
             view: scheduleView,
             filter,
             value,
-            dayKey: event ? getEventDayKey(event) : "",
+            dayKey: event?.dayKey ?? "",
         });
 
     const handleImageLoad = (loadEvent: React.SyntheticEvent<HTMLImageElement, Event>) => {

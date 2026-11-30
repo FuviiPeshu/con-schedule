@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import { EXAMPLE_EVENT_MOCK_DATA } from "../__mocks__/schedule.mocks";
 import { GridOrientation } from "../schedule.types";
 import {
+    findGridCluster,
+    getGridClusterRects,
+    getGridDisplayItems,
     getGridEventLayout,
     getGridHourMarks,
     getGridLayout,
@@ -16,6 +19,9 @@ const positionedEventOf = (startMinute: number, endMinute: number) => ({
     startMinute,
     endMinute,
     roomIndex: 0,
+    laneIndex: 0,
+    laneCount: 1,
+    overlapGroupId: `0-${startMinute}`,
 });
 
 describe("Utils / Grid layout", () => {
@@ -56,10 +62,75 @@ describe("Utils / Grid layout", () => {
             )
         ).toEqual({
             top: (80 / 60) * 100 + 2,
-            height: 48,
+            height: 46,
             left: 2,
-            width: 318,
+            width: 316,
         });
+    });
+
+    it("should split overlapping events across room-column lanes", () => {
+        const layout = getGridLayout({
+            orientation: GridOrientation.Rooms,
+            gridRooms: rooms,
+            rooms,
+            positionedEvents: [
+                positionedEvent,
+                {
+                    ...positionedEvent,
+                    laneIndex: 1,
+                    laneCount: 2,
+                    overlapGroupId: "0-overlap",
+                },
+            ],
+            availableWidth: 500,
+            availableHeight: 400,
+            roomWidthOverrides: { Auditorium: 320 },
+            timelineHalfHours: timeline.timelineHalfHours,
+        });
+        const overlappingLayout = getGridEventLayout(
+            {
+                ...positionedEvent,
+                laneIndex: 1,
+                laneCount: 2,
+                overlapGroupId: "0-overlap",
+            },
+            GridOrientation.Rooms,
+            timeline.timelineStartMinute,
+            layout
+        );
+
+        expect(overlappingLayout).toMatchObject({
+            left: 162,
+            width: 156,
+        });
+    });
+
+    it("should expand time-oriented rows for readable overlap lanes", () => {
+        const events = [0, 1, 2].map((laneIndex) => ({
+            ...positionedEvent,
+            laneIndex,
+            laneCount: 3,
+            overlapGroupId: "0-overlap",
+        }));
+        const layout = getGridLayout({
+            orientation: GridOrientation.Times,
+            gridRooms: rooms,
+            rooms,
+            positionedEvents: events,
+            availableWidth: 500,
+            availableHeight: 400,
+            roomWidthOverrides: {},
+            timelineHalfHours: timeline.timelineHalfHours,
+        });
+        const lastLaneLayout = getGridEventLayout(
+            events[2],
+            GridOrientation.Times,
+            timeline.timelineStartMinute,
+            layout
+        );
+
+        expect(layout.gridRowHeights[0]).toBe(168);
+        expect(lastLaneLayout).toMatchObject({ top: 114, height: 52 });
     });
 
     it("should fit final placeholder row and position time-oriented events", () => {
@@ -146,6 +217,157 @@ describe("Utils / Grid layout", () => {
         expect(layout.roomColumnWidths[0]).toBe(256);
         expect(layout.gridWidth).toBeGreaterThan(200);
     });
+
+    it("should stretch short timeline across the viewport when columns are times", () => {
+        const layout = getGridLayout({
+            orientation: GridOrientation.Times,
+            gridRooms: [],
+            rooms: [],
+            availableWidth: 1000,
+            availableHeight: 400,
+            roomWidthOverrides: {},
+            timelineHalfHours: 1,
+        });
+
+        expect(layout.timelineWidth).toBe(1000 - 176);
+        expect(layout.gridBodyWidth).toBe(1000);
+    });
+});
+
+describe("Utils / getGridDisplayItems", () => {
+    it("should keep readable lanes and collapse dense overlap groups", () => {
+        const readable = positionedEventOf(10, 40);
+        const dense = [0, 1, 2, 3].map((laneIndex) => ({
+            ...positionedEventOf(50, 80),
+            laneIndex,
+            laneCount: 4,
+            overlapGroupId: "0-dense",
+        }));
+
+        const items = getGridDisplayItems([readable, ...dense]);
+
+        expect(items).toHaveLength(2);
+        expect(items[0]).toEqual({ kind: "event", value: readable });
+        expect(items[1].kind).toBe("cluster");
+
+        if (items[1].kind === "cluster") {
+            expect(items[1].value.events).toHaveLength(4);
+            expect(items[1].value.startMinute).toBe(50);
+            expect(items[1].value.endMinute).toBe(80);
+        }
+    });
+
+    it("should identify cluster by its anchor event, independent of visible rooms", () => {
+        const earlierRoomEvent = {
+            ...EXAMPLE_EVENT_MOCK_DATA,
+            id: 700,
+            room: { id: 2, name: "A Room" },
+            start: "2026-08-20T09:00:00+02:00",
+            end: "2026-08-20T09:30:00+02:00",
+        };
+        const denseRoomEvents = Array.from({ length: 4 }, (_, index) => ({
+            ...EXAMPLE_EVENT_MOCK_DATA,
+            id: 710 + index,
+            room: { id: 3, name: "Z Room" },
+            start: "2026-08-20T16:50:00+02:00",
+            end: "2026-08-20T17:20:00+02:00",
+        }));
+        const allEvents = [earlierRoomEvent, ...denseRoomEvents];
+        const allRooms = getGridRooms(allEvents, "2026-08-20");
+        const allRoomItems = getGridDisplayItems(getGridEvents(allEvents, "2026-08-20", allRooms));
+        const visibleRoomItems = getGridDisplayItems(
+            getGridEvents(allEvents, "2026-08-20", [{ value: "Z Room", label: "Z Room" }])
+        );
+        const allRoomCluster = allRoomItems.find((item) => item.kind === "cluster");
+        const visibleRoomCluster = visibleRoomItems.find((item) => item.kind === "cluster");
+
+        expect(allRoomCluster?.kind).toBe("cluster");
+        expect(visibleRoomCluster?.kind).toBe("cluster");
+
+        if (allRoomCluster?.kind === "cluster" && visibleRoomCluster?.kind === "cluster") {
+            expect(allRoomCluster.value.id).toBe(710);
+            expect(visibleRoomCluster.value.id).toBe(allRoomCluster.value.id);
+        }
+    });
+});
+
+describe("Utils / findGridCluster", () => {
+    const denseMember = (eventId: number, laneIndex: number) => ({
+        ...positionedEventOf(50, 80),
+        event: { ...EXAMPLE_EVENT_MOCK_DATA, id: eventId },
+        laneIndex,
+        laneCount: 4,
+        overlapGroupId: "0-dense",
+    });
+    const items = getGridDisplayItems([
+        positionedEventOf(10, 40),
+        ...[500, 501, 502, 503].map((id, index) => denseMember(id, index)),
+    ]);
+
+    it("should find cluster through any of its events", () => {
+        expect(findGridCluster(items, "500")?.events).toHaveLength(4);
+        expect(findGridCluster(items, "503")?.id).toBe(500);
+    });
+
+    it("should return nothing without an anchor or for an unknown one", () => {
+        expect(findGridCluster(items, null)).toBeNull();
+        expect(findGridCluster(items, "999")).toBeNull();
+    });
+
+    it("should never treat lone event as a cluster", () => {
+        expect(findGridCluster(items, String(EXAMPLE_EVENT_MOCK_DATA.id))).toBeNull();
+    });
+});
+
+describe("Utils / getGridClusterRects", () => {
+    const member = (
+        eventId: number,
+        laneIndex: number,
+        startMinute: number,
+        endMinute: number
+    ) => ({
+        ...positionedEventOf(startMinute, endMinute),
+        event: {
+            ...EXAMPLE_EVENT_MOCK_DATA,
+            id: eventId,
+            track: { ...EXAMPLE_EVENT_MOCK_DATA.track, color: `#00000${eventId - 800}` },
+        },
+        laneIndex,
+        laneCount: 2,
+    });
+    const cluster = {
+        id: 801,
+        events: [member(801, 0, 100, 160), member(802, 1, 120, 140), member(803, 0, 160, 200)],
+        roomIndex: 0,
+        startMinute: 100,
+        endMinute: 200,
+    };
+
+    it("should lay out each event as a rect in its lane when time runs downwards", () => {
+        expect(getGridClusterRects(cluster, GridOrientation.Rooms)).toEqual([
+            { id: 801, color: "#000001", x: 0, y: 0, width: 50, height: 60 },
+            { id: 802, color: "#000002", x: 50, y: 20, width: 50, height: 20 },
+            { id: 803, color: "#000003", x: 0, y: 60, width: 50, height: 40 },
+        ]);
+    });
+
+    it("should turn rects sideways when time runs along the row", () => {
+        expect(getGridClusterRects(cluster, GridOrientation.Times)).toEqual([
+            { id: 801, color: "#000001", x: 0, y: 0, width: 60, height: 50 },
+            { id: 802, color: "#000002", x: 20, y: 50, width: 20, height: 50 },
+            { id: 803, color: "#000003", x: 60, y: 0, width: 40, height: 50 },
+        ]);
+    });
+
+    it("should not divide by zero for cluster without any duration", () => {
+        const zeroDurationCluster = { ...cluster, startMinute: 100, endMinute: 100 };
+
+        expect(
+            getGridClusterRects(zeroDurationCluster, GridOrientation.Rooms).every((bar) =>
+                Number.isFinite(bar.y)
+            )
+        ).toBe(true);
+    });
 });
 
 describe("Utils / getGridRoomsWithPlaceholders", () => {
@@ -165,11 +387,11 @@ describe("Utils / getGridRoomsWithPlaceholders", () => {
 });
 
 describe("Utils / getGridTimelineLayout", () => {
-    it("should provide full-day fallback window when there are no events", () => {
+    it("should provide stub window when there are no events", () => {
         expect(getGridTimelineLayout([])).toEqual({
-            timelineStartMinute: -30,
-            timelineEndMinute: 1440,
-            timelineHalfHours: 49,
+            timelineStartMinute: 0,
+            timelineEndMinute: 30,
+            timelineHalfHours: 1,
         });
     });
 

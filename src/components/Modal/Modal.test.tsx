@@ -41,7 +41,7 @@ describe("Components / Modal", () => {
         expect(screen.queryByRole("button", { name: "Close preview" })).not.toBeInTheDocument();
     });
 
-    it("should request close from the close button, Escape and the backdrop", () => {
+    it("should handle close from the close button, Escape and the backdrop", () => {
         const { onClose } = setup();
 
         fireEvent.click(pageElements.closeButton);
@@ -51,7 +51,7 @@ describe("Components / Modal", () => {
         expect(onClose).toHaveBeenCalledTimes(3);
     });
 
-    it("should keep open when the content is clicked", () => {
+    it("should keep open when content is clicked", () => {
         const { onClose } = setup();
 
         fireEvent.click(screen.getByText("Modal content"));
@@ -59,7 +59,15 @@ describe("Components / Modal", () => {
         expect(onClose).not.toHaveBeenCalled();
     });
 
-    it("should close the dialog and restore focus to the opener", () => {
+    it("should ignore the dialog native close event (its controlled by open prop)", () => {
+        const { onClose } = setup();
+
+        fireEvent(pageElements.dialog, new Event("close"));
+
+        expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("should close dialog and restore focus to the element which opened it", () => {
         const Harness = () => {
             const [open, setOpen] = useState(false);
 

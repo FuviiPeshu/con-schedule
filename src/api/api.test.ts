@@ -98,6 +98,100 @@ describe("API / buildScheduleData", () => {
         expect(ids).toEqual([911, 910, 912, 913]);
     });
 
+    it("should set proper day keys for events (named day by its label, or its date without one)", () => {
+        const slot = (id: number) => ({ ...EXAMPLE_EVENT_MOCK_DATA, id });
+        const schedule: ScheduleResponse = {
+            ...SCHEDULE_MOCK_DATA,
+            days: [
+                { date: "2026-08-20", label: "Thursday, August 20", slots: [slot(920)] },
+                { date: "day-1", label: "Day one", slots: [slot(921)] },
+                { date: "unscheduled", label: "Unscheduled", slots: [slot(922)] },
+                { date: "Wednesday", label: "", slots: [slot(923)] },
+            ],
+        };
+
+        const events = buildScheduleData(schedule).events;
+
+        expect(events.map((event) => [event.id, event.dayKey])).toEqual([
+            [920, "2026-08-20"],
+            [921, "Day one"],
+            [922, "Unscheduled"],
+            [923, "Wednesday"],
+        ]);
+    });
+
+    it("should set event day key from its day even without start", () => {
+        const schedule: ScheduleResponse = {
+            ...SCHEDULE_MOCK_DATA,
+            days: [
+                {
+                    date: "2026-08-20",
+                    label: "Thursday, August 20",
+                    slots: [
+                        { ...EXAMPLE_EVENT_MOCK_DATA, id: 931, start: null, end: null },
+                        { ...EXAMPLE_EVENT_MOCK_DATA, id: 930 },
+                    ],
+                },
+            ],
+        };
+
+        expect(buildScheduleData(schedule).events.map((event) => [event.id, event.dayKey])).toEqual(
+            [
+                [930, "2026-08-20"],
+                [931, "2026-08-20"],
+            ]
+        );
+    });
+
+    it("should keep after midnight event in previous day if it starts before configured new day start", () => {
+        const afterMidnight = {
+            ...EXAMPLE_EVENT_MOCK_DATA,
+            id: 935,
+            start: "2026-08-21T02:00:00+02:00",
+            end: "2026-08-21T03:00:00+02:00",
+        };
+        const schedule: ScheduleResponse = {
+            ...SCHEDULE_MOCK_DATA,
+            days: [{ ...SCHEDULE_MOCK_DATA.days[0], slots: [afterMidnight] }],
+        };
+
+        expect(buildScheduleData(schedule).events[0].dayKey).toBe("2026-08-20");
+    });
+
+    it("should keep each day together (days by date then named days)", () => {
+        const at = (id: number, start: string | null, dayStart = start) => ({
+            ...EXAMPLE_EVENT_MOCK_DATA,
+            id,
+            start: dayStart,
+            end: null,
+        });
+        const schedule: ScheduleResponse = {
+            ...SCHEDULE_MOCK_DATA,
+            days: [
+                {
+                    date: "Overlap test",
+                    label: "Overlap Test",
+                    slots: [at(940, "2026-08-20T08:00:00+02:00")],
+                },
+                {
+                    date: "2026-08-20",
+                    label: "Thursday, August 20",
+                    slots: [at(941, null), at(942, "2026-08-20T18:00:00+02:00")],
+                },
+                { date: "unscheduled", label: "Unscheduled", slots: [at(943, null)] },
+                {
+                    date: "2026-08-21",
+                    label: "Friday, August 21",
+                    slots: [at(944, "2026-08-21T10:00:00+02:00")],
+                },
+            ],
+        };
+
+        expect(buildScheduleData(schedule).events.map((event) => event.id)).toEqual([
+            942, 941, 944, 940, 943,
+        ]);
+    });
+
     it("should return empty event list for schedule without days", () => {
         expect(buildScheduleData({ ...SCHEDULE_MOCK_DATA, days: [] })).toEqual({ events: [] });
     });

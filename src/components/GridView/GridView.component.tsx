@@ -1,15 +1,18 @@
 import { useMemo } from "react";
-import type { FC } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
-import { TfiClose, TfiExchangeVertical } from "react-icons/tfi";
+import type { CSSProperties, FC } from "react";
+import { useSearchParams } from "react-router-dom";
+import { TfiClose } from "react-icons/tfi";
 
 import type { EventSlot } from "../../api";
+import { scheduleQueryKeys } from "../../configuration";
+import { useGridActiveItem } from "../../hooks/useGridActiveItem";
 import { useGridInteractions } from "../../hooks/useGridInteractions";
+import { useGridOverlapCluster } from "../../hooks/useGridOverlapCluster";
 import { useGridRoomPreferences } from "../../hooks/useGridRoomPreferences";
 import { useGridSchedule } from "../../hooks/useGridSchedule";
 import { GridOrientation } from "../../schedule.types";
-import { formatEventDuration, formatEventTime } from "../../utils/dateTime.utils";
 import {
+    getGridDisplayItems,
     getGridEventLayout,
     getGridHourMarks,
     getGridLayout,
@@ -20,26 +23,33 @@ import {
     gridRoomLabelWidth,
     timeColumnWidth,
 } from "../../utils/gridLayout.utils";
-import type { GridEventLayout } from "../../utils/gridLayout.utils";
-import { getEventLinkProps } from "../../utils/navigation.utils";
-import { getGridEvents, getGridRooms, getGridTimeLabel } from "../../utils/scheduleEvents.utils";
+import {
+    getAllGridRooms,
+    getGridEvents,
+    getGridRooms,
+    getGridTimeLabel,
+} from "../../utils/scheduleEvents.utils";
 import { GridDayPickerComponent } from "../GridDayPicker";
-import { GridHiddenRoomsComponent } from "./GridHiddenRooms.component";
+import { GridEventCardComponent } from "../GridEventCard";
+import { GridEventClusterComponent } from "../GridEventCluster";
+import {
+    GridEventClusterDialogComponent,
+    gridEventClusterDialogId,
+} from "../GridEventClusterDialog";
+import { GridRoomsDialogComponent } from "../GridRoomsDialog";
+import { GridSettingsMenuComponent } from "../GridSettingsMenu";
+import type { GridSettingsActions } from "../GridSettingsMenu";
 import {
     GridCanvas,
     GridEmpty,
-    GridEvent,
-    GridEventMeta,
-    GridEventTime,
-    GridEventTitle,
+    GridHeaderCorner,
     GridHorizontalScroll,
     GridHorizontalScrollContent,
     GridHourLabel,
     GridHourLine,
     GridHours,
+    GridItems,
     GridLane,
-    GridOrientationArrowIcon,
-    GridOrientationButton,
     GridRoomDivider,
     GridRoomHeader,
     GridRoomHeaderViewport,
@@ -56,29 +66,12 @@ import {
     GridViewWrapper,
 } from "./GridView.styled";
 
-interface GridEventLinkProps {
-    event: EventSlot;
-    layout: GridEventLayout;
-    search: string;
+interface GridItemBounds {
+    id: string;
+    roomIndex: number;
+    startMinute: number;
+    endMinute: number;
 }
-
-const GridEventLink = ({ event, layout, search }: GridEventLinkProps) => (
-    <GridEvent
-        {...getEventLinkProps(event.id, search)}
-        aria-label={`${event.start ? formatEventTime(event.start) : "TBD"} ${event.title} ${event.room.name} / ${formatEventDuration(event.duration)}`}
-        $trackColor={event.track.color}
-        $top={layout.top}
-        $height={layout.height}
-        $left={layout.left}
-        $width={layout.width}
-    >
-        <GridEventTime>{event.start ? formatEventTime(event.start) : "TBD"}</GridEventTime>
-        <GridEventTitle>{event.title}</GridEventTitle>
-        <GridEventMeta>
-            {event.room.name} / {formatEventDuration(event.duration)}
-        </GridEventMeta>
-    </GridEvent>
-);
 
 interface GridViewProps {
     events: EventSlot[];
@@ -86,7 +79,10 @@ interface GridViewProps {
     scheduleContentRef: React.RefObject<HTMLDivElement | null>;
     updateSearchParams: (update: (params: URLSearchParams) => void) => void;
     orientation: GridOrientation;
-    onOrientationChange: (orientation: GridOrientation) => void;
+    followScroll: boolean;
+    gridSettings: GridSettingsActions;
+    roomsDialogOpen: boolean;
+    onRoomsDialogClose: () => void;
 }
 
 export const GridViewComponent: FC<GridViewProps> = ({
@@ -95,15 +91,17 @@ export const GridViewComponent: FC<GridViewProps> = ({
     scheduleContentRef,
     updateSearchParams,
     orientation,
-    onOrientationChange,
+    followScroll,
+    gridSettings,
+    roomsDialogOpen,
+    onRoomsDialogClose,
 }) => {
-    const location = useLocation();
     const [searchParams] = useSearchParams();
 
     const { gridDays, disabledGridDays, activeDay, setSelectedDay } = useGridSchedule({
         events,
         filteredEvents,
-        selectedDay: searchParams.get("date") ?? "",
+        selectedDay: searchParams.get(scheduleQueryKeys.date) ?? "",
         updateSearchParams,
     });
 
@@ -111,6 +109,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
         hiddenRoomSet,
         roomWidthOverrides,
         toggleRoom,
+        setVisibleRooms,
         startRoomResize,
         moveRoomResize,
         finishRoomResize,
@@ -125,14 +124,20 @@ export const GridViewComponent: FC<GridViewProps> = ({
         () => allRooms.filter((room) => !hiddenRoomSet.has(room.value)),
         [allRooms, hiddenRoomSet]
     );
-    const hiddenRoomDetails = useMemo(
-        () => allRooms.filter((room) => hiddenRoomSet.has(room.value)),
-        [allRooms, hiddenRoomSet]
+    const scheduleRooms = useMemo(() => getAllGridRooms(events), [events]);
+    const dayRoomValues = useMemo(() => allRooms.map((room) => room.value), [allRooms]);
+    const visibleScheduleRoomValues = useMemo(
+        () =>
+            scheduleRooms
+                .filter((room) => !hiddenRoomSet.has(room.value))
+                .map((room) => room.value),
+        [hiddenRoomSet, scheduleRooms]
     );
     const positionedEvents = useMemo(
         () => getGridEvents(filteredEvents, activeDay, rooms),
         [activeDay, filteredEvents, rooms]
     );
+    const isEmpty = positionedEvents.length === 0;
 
     const {
         availableWidth,
@@ -142,6 +147,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
         viewportRef,
         horizontalScrollRef,
         gridCanvasRef,
+        gridLaneRef,
         roomHeaderViewportRef,
         startGridPan,
         moveGridPan,
@@ -153,6 +159,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
         activeDay,
         orientation,
         eventCount: positionedEvents.length,
+        followText: followScroll,
     });
 
     const gridRooms = useMemo(
@@ -169,8 +176,9 @@ export const GridViewComponent: FC<GridViewProps> = ({
                 orientation,
                 gridRooms,
                 rooms,
+                positionedEvents,
                 availableWidth,
-                availableHeight,
+                availableHeight: isEmpty ? 0 : availableHeight,
                 roomWidthOverrides,
                 timelineHalfHours,
             }),
@@ -178,7 +186,9 @@ export const GridViewComponent: FC<GridViewProps> = ({
             availableHeight,
             availableWidth,
             gridRooms,
+            isEmpty,
             orientation,
+            positionedEvents,
             roomWidthOverrides,
             rooms,
             timelineHalfHours,
@@ -198,29 +208,74 @@ export const GridViewComponent: FC<GridViewProps> = ({
         gridLaneOffsetWidth,
         gridLaneWidth,
     } = gridLayout;
-    const positionedEventLayouts = useMemo(
+    const gridDisplayItems = useMemo(
+        () => getGridDisplayItems(positionedEvents),
+        [positionedEvents]
+    );
+    const positionedItemLayouts = useMemo(
         () =>
-            positionedEvents.map((positionedEvent) => ({
-                positionedEvent,
-                layout: getGridEventLayout(
-                    positionedEvent,
-                    orientation,
-                    timelineStartMinute,
-                    gridLayout
-                ),
-            })),
-        [gridLayout, orientation, positionedEvents, timelineStartMinute]
-    );
-    const hourMarks = useMemo(
-        () => getGridHourMarks(timelineStartMinute, timelineHalfHours),
-        [timelineHalfHours, timelineStartMinute]
-    );
+            gridDisplayItems.map((item) => {
+                const positionedEvent =
+                    item.kind === "event"
+                        ? item.value
+                        : {
+                              ...item.value.events[0],
+                              startMinute: item.value.startMinute,
+                              endMinute: item.value.endMinute,
+                              laneIndex: 0,
+                              laneCount: 1,
+                          };
+                const bounds: GridItemBounds = {
+                    id:
+                        item.kind === "event"
+                            ? `event-${item.value.event.id}`
+                            : `cluster-${item.value.id}`,
+                    roomIndex: positionedEvent.roomIndex,
+                    startMinute: positionedEvent.startMinute,
+                    endMinute: positionedEvent.endMinute,
+                };
 
-    const toggleOrientation = () => {
-        onOrientationChange(
-            orientation === GridOrientation.Rooms ? GridOrientation.Times : GridOrientation.Rooms
-        );
-    };
+                return {
+                    item,
+                    layout: getGridEventLayout(
+                        positionedEvent,
+                        orientation,
+                        timelineStartMinute,
+                        gridLayout
+                    ),
+                    bounds,
+                };
+            }),
+        [gridDisplayItems, gridLayout, orientation, timelineStartMinute]
+    );
+    const overlap = useGridOverlapCluster({
+        eventId: searchParams.get(scheduleQueryKeys.overlap),
+        events,
+        activeDay,
+        displayItems: gridDisplayItems,
+        updateSearchParams,
+    });
+    const showHourMarks = positionedEvents.some(({ event }) => event.start);
+    const hourMarks = useMemo(
+        () => (showHourMarks ? getGridHourMarks(timelineStartMinute, timelineHalfHours) : []),
+        [showHourMarks, timelineHalfHours, timelineStartMinute]
+    );
+    const laneStyle =
+        followScroll && orientation === GridOrientation.Times
+            ? ({
+                  "--grid-visible-width": `${Math.max(0, availableWidth - gridLaneOffsetWidth)}px`,
+              } as CSSProperties)
+            : undefined;
+    const { activeId, getItemProps } = useGridActiveItem(`${activeDay}:${orientation}`);
+    const activeBounds =
+        positionedItemLayouts.find(({ bounds }) => bounds.id === activeId)?.bounds ?? null;
+
+    const isRoomActive = (roomIndex: number) => roomIndex === activeBounds?.roomIndex;
+
+    const isTimeLabelActive = (minute: number) =>
+        activeBounds !== null &&
+        minute >= Math.floor(activeBounds.startMinute / 60) * 60 &&
+        minute <= Math.ceil(activeBounds.endMinute / 60) * 60;
 
     return (
         <GridViewWrapper>
@@ -230,215 +285,240 @@ export const GridViewComponent: FC<GridViewProps> = ({
                 disabledDays={disabledGridDays}
                 onSelectDay={setSelectedDay}
             />
-            <GridHiddenRoomsComponent
-                rooms={hiddenRoomDetails}
-                orientation={orientation}
-                onShowRoom={toggleRoom}
-            />
-            {positionedEvents.length === 0 ? (
-                <GridEmpty>
-                    {allRooms.length > 0 && rooms.length === 0
-                        ? "All room columns are hidden. Remove at least one room from the hidden list above."
-                        : "No events match current filters."}
-                </GridEmpty>
-            ) : (
-                <GridViewport>
-                    <GridRoomHeaderViewport ref={roomHeaderViewportRef}>
-                        <GridRoomHeader
-                            style={{
-                                gridTemplateColumns:
-                                    orientation === GridOrientation.Rooms
-                                        ? resolvedRoomColumns
-                                        : `${gridRoomLabelWidth}px ${timelineWidth}px`,
-                            }}
-                        >
-                            <GridOrientationButton
-                                variant="icon"
-                                type="button"
-                                aria-label="Swap columns and rows"
-                                title="Swap columns and rows"
-                                onClick={toggleOrientation}
-                            >
-                                <GridOrientationArrowIcon aria-hidden="true">
-                                    <TfiExchangeVertical aria-hidden="true" focusable="false" />
-                                </GridOrientationArrowIcon>
-                            </GridOrientationButton>
-                            {orientation === GridOrientation.Rooms ? (
-                                gridRooms.map((room, roomIndex) => (
-                                    <GridRoomLabel
-                                        key={room.value}
-                                        title={room.label}
-                                        $hidden={
-                                            Boolean(room.placeholder) ||
-                                            hiddenRoomSet.has(room.value)
+            <GridViewport>
+                <GridRoomHeaderViewport ref={roomHeaderViewportRef}>
+                    <GridRoomHeader
+                        style={{
+                            gridTemplateColumns:
+                                orientation === GridOrientation.Rooms
+                                    ? resolvedRoomColumns
+                                    : `${gridRoomLabelWidth}px ${timelineWidth}px`,
+                        }}
+                    >
+                        <GridHeaderCorner>
+                            <GridSettingsMenuComponent {...gridSettings} corner />
+                        </GridHeaderCorner>
+                        {orientation === GridOrientation.Rooms ? (
+                            gridRooms.map((room, roomIndex) => (
+                                <GridRoomLabel
+                                    key={room.value}
+                                    title={room.label}
+                                    data-highlighted={isRoomActive(roomIndex) || undefined}
+                                >
+                                    {!room.placeholder && <span>{room.label}</span>}
+                                    {!room.placeholder && (
+                                        <GridRoomHide
+                                            variant="secondary"
+                                            aria-label={`Hide ${room.label}`}
+                                            title={`Hide ${room.label}`}
+                                            onClick={() => toggleRoom(room.value)}
+                                        >
+                                            <TfiClose aria-hidden="true" focusable="false" />
+                                        </GridRoomHide>
+                                    )}
+                                    {!room.placeholder && (
+                                        <GridRoomResizeHandle
+                                            type="button"
+                                            aria-label={`Resize ${room.label} column`}
+                                            title={`Resize ${room.label} column`}
+                                            onPointerDown={(event) =>
+                                                startRoomResize(
+                                                    event,
+                                                    room.value,
+                                                    roomColumnWidths[roomIndex]
+                                                )
+                                            }
+                                            onPointerMove={moveRoomResize}
+                                            onPointerUp={finishRoomResize}
+                                            onPointerCancel={finishRoomResize}
+                                            onKeyDown={(event) =>
+                                                resizeRoomWithKeyboard(
+                                                    event,
+                                                    room.value,
+                                                    roomColumnWidths[roomIndex]
+                                                )
+                                            }
+                                        />
+                                    )}
+                                </GridRoomLabel>
+                            ))
+                        ) : (
+                            <GridTimeHeaderTimeline style={{ width: timelineWidth }}>
+                                {hourMarks.map((mark) => (
+                                    <GridTimeHeaderLabel
+                                        key={mark.halfHour}
+                                        data-highlighted={
+                                            isTimeLabelActive(mark.offsetMinutes) || undefined
                                         }
-                                        $placeholder={Boolean(room.placeholder)}
+                                        $left={mark.halfHour * gridHalfHourWidth}
                                     >
-                                        {!room.placeholder && <span>{room.label}</span>}
+                                        {getGridTimeLabel(mark.offsetMinutes)}
+                                    </GridTimeHeaderLabel>
+                                ))}
+                            </GridTimeHeaderTimeline>
+                        )}
+                    </GridRoomHeader>
+                </GridRoomHeaderViewport>
+                <GridScrollViewport
+                    ref={viewportRef}
+                    data-testid="grid-grid-viewport"
+                    onPointerDown={startGridPan}
+                    onPointerMove={moveGridPan}
+                    onPointerUp={finishGridPan}
+                    onPointerCancel={finishGridPan}
+                    onLostPointerCapture={finishGridPan}
+                    onClickCapture={suppressDraggedLinkClick}
+                    onScroll={() => syncHorizontalScroll(viewportRef.current?.scrollLeft ?? 0)}
+                    $panning={isPanning}
+                    $empty={isEmpty}
+                >
+                    <GridCanvas
+                        ref={gridCanvasRef}
+                        data-empty={isEmpty || undefined}
+                        style={{
+                            width: gridBodyWidth,
+                            height: isEmpty ? undefined : gridBodyHeight,
+                        }}
+                    >
+                        {orientation === GridOrientation.Rooms ? (
+                            <GridHours $width={timeColumnWidth} $height={gridBodyHeight}>
+                                {hourMarks.map((mark) => (
+                                    <GridHourLabel
+                                        key={mark.halfHour}
+                                        data-highlighted={
+                                            isTimeLabelActive(mark.offsetMinutes) || undefined
+                                        }
+                                        style={{ top: mark.halfHour * gridHalfCellHeight }}
+                                    >
+                                        {getGridTimeLabel(mark.offsetMinutes)}
+                                    </GridHourLabel>
+                                ))}
+                            </GridHours>
+                        ) : (
+                            <GridTimelineRoomLabels $height={gridBodyHeight}>
+                                {gridRows.map((room, roomIndex) => (
+                                    <GridTimelineRoomLabel
+                                        key={room.value}
+                                        data-highlighted={isRoomActive(roomIndex) || undefined}
+                                        $height={gridRowHeights[roomIndex]}
+                                    >
+                                        <span>{room.label}</span>
                                         {!room.placeholder && (
                                             <GridRoomHide
                                                 variant="secondary"
-                                                aria-label={`${hiddenRoomSet.has(room.value) ? "Show" : "Hide"} ${room.label}`}
-                                                title={`${hiddenRoomSet.has(room.value) ? "Show" : "Hide"} ${room.label}`}
+                                                aria-label={`Hide ${room.label}`}
+                                                title={`Hide ${room.label}`}
                                                 onClick={() => toggleRoom(room.value)}
                                             >
                                                 <TfiClose aria-hidden="true" focusable="false" />
                                             </GridRoomHide>
                                         )}
-                                        {!room.placeholder && (
-                                            <GridRoomResizeHandle
-                                                type="button"
-                                                aria-label={`Resize ${room.label} column`}
-                                                title={`Resize ${room.label} column`}
-                                                onPointerDown={(event) =>
-                                                    startRoomResize(
-                                                        event,
-                                                        room.value,
-                                                        roomColumnWidths[roomIndex]
-                                                    )
-                                                }
-                                                onPointerMove={moveRoomResize}
-                                                onPointerUp={finishRoomResize}
-                                                onPointerCancel={finishRoomResize}
-                                                onKeyDown={(event) =>
-                                                    resizeRoomWithKeyboard(
-                                                        event,
-                                                        room.value,
-                                                        roomColumnWidths[roomIndex]
-                                                    )
-                                                }
-                                            />
-                                        )}
-                                    </GridRoomLabel>
-                                ))
-                            ) : (
-                                <GridTimeHeaderTimeline style={{ width: timelineWidth }}>
-                                    {hourMarks.map((mark) => (
-                                        <GridTimeHeaderLabel
-                                            key={mark.halfHour}
-                                            $left={mark.halfHour * gridHalfHourWidth}
-                                        >
-                                            {getGridTimeLabel(mark.offsetMinutes)}
-                                        </GridTimeHeaderLabel>
-                                    ))}
-                                </GridTimeHeaderTimeline>
-                            )}
-                        </GridRoomHeader>
-                    </GridRoomHeaderViewport>
-                    <GridScrollViewport
-                        ref={viewportRef}
-                        data-testid="grid-grid-viewport"
-                        onPointerDown={startGridPan}
-                        onPointerMove={moveGridPan}
-                        onPointerUp={finishGridPan}
-                        onPointerCancel={finishGridPan}
-                        onLostPointerCapture={finishGridPan}
-                        onClickCapture={suppressDraggedLinkClick}
-                        onScroll={() => syncHorizontalScroll(viewportRef.current?.scrollLeft ?? 0)}
-                        $panning={isPanning}
-                    >
-                        <GridCanvas
-                            ref={gridCanvasRef}
-                            style={{
-                                width: gridBodyWidth,
-                                height: gridBodyHeight,
-                            }}
+                                    </GridTimelineRoomLabel>
+                                ))}
+                            </GridTimelineRoomLabels>
+                        )}
+                        <GridLane
+                            ref={gridLaneRef}
+                            style={laneStyle}
+                            $left={gridLaneOffsetWidth}
+                            $width={gridLaneWidth}
+                            $height={gridBodyHeight}
                         >
                             {orientation === GridOrientation.Rooms ? (
-                                <GridHours $width={timeColumnWidth} $height={gridBodyHeight}>
+                                <>
+                                    {gridRooms.slice(1).map((room, roomIndex) => (
+                                        <GridRoomDivider
+                                            key={room.value}
+                                            style={{
+                                                left: `${roomColumnOffsets[roomIndex + 1]}px`,
+                                            }}
+                                        />
+                                    ))}
                                     {hourMarks.map((mark) => (
-                                        <GridHourLabel
+                                        <GridHourLine
                                             key={mark.halfHour}
                                             style={{ top: mark.halfHour * gridHalfCellHeight }}
-                                        >
-                                            {getGridTimeLabel(mark.offsetMinutes)}
-                                        </GridHourLabel>
+                                        />
                                     ))}
-                                </GridHours>
+                                </>
                             ) : (
-                                <GridTimelineRoomLabels $height={gridBodyHeight}>
-                                    {gridRows.map((room, roomIndex) => (
-                                        <GridTimelineRoomLabel
-                                            key={room.value}
-                                            $height={gridRowHeights[roomIndex]}
-                                        >
-                                            <span>{room.label}</span>
-                                            {!room.placeholder && (
-                                                <GridRoomHide
-                                                    variant="secondary"
-                                                    aria-label={`Hide ${room.label}`}
-                                                    title={`Hide ${room.label}`}
-                                                    onClick={() => toggleRoom(room.value)}
-                                                >
-                                                    x
-                                                </GridRoomHide>
-                                            )}
-                                        </GridTimelineRoomLabel>
+                                <>
+                                    {hourMarks.map((mark) => (
+                                        <GridTimeLine
+                                            key={mark.halfHour}
+                                            $left={mark.halfHour * gridHalfHourWidth}
+                                        />
                                     ))}
-                                </GridTimelineRoomLabels>
+                                    {gridRows.map((room, roomIndex) => (
+                                        <GridHourLine
+                                            key={room.value}
+                                            style={{ top: gridRowOffsets[roomIndex] }}
+                                        />
+                                    ))}
+                                </>
                             )}
-                            <GridLane
-                                $left={gridLaneOffsetWidth}
-                                $width={gridLaneWidth}
-                                $height={gridBodyHeight}
-                            >
-                                {orientation === GridOrientation.Rooms ? (
-                                    <>
-                                        {gridRooms.slice(1).map((room, roomIndex) => (
-                                            <GridRoomDivider
-                                                key={room.value}
-                                                style={{
-                                                    left: `${roomColumnOffsets[roomIndex + 1]}px`,
-                                                }}
-                                            />
-                                        ))}
-                                        {hourMarks.map((mark) => (
-                                            <GridHourLine
-                                                key={mark.halfHour}
-                                                style={{ top: mark.halfHour * gridHalfCellHeight }}
-                                            />
-                                        ))}
-                                    </>
-                                ) : (
-                                    <>
-                                        {hourMarks.map((mark) => (
-                                            <GridTimeLine
-                                                key={mark.halfHour}
-                                                $left={mark.halfHour * gridHalfHourWidth}
-                                            />
-                                        ))}
-                                        {gridRows.map((room, roomIndex) => (
-                                            <GridHourLine
-                                                key={room.value}
-                                                style={{ top: gridRowOffsets[roomIndex] }}
-                                            />
-                                        ))}
-                                    </>
+                            <GridItems data-has-active={activeBounds !== null || undefined}>
+                                {positionedItemLayouts.map(({ item, layout, bounds }) =>
+                                    item.kind === "event" ? (
+                                        <GridEventCardComponent
+                                            key={item.value.event.id}
+                                            event={item.value.event}
+                                            layout={layout}
+                                            orientation={orientation}
+                                            followScroll={followScroll}
+                                            overlapping={item.value.laneCount > 1}
+                                            {...getItemProps(bounds.id)}
+                                        />
+                                    ) : (
+                                        <GridEventClusterComponent
+                                            key={item.value.id}
+                                            cluster={item.value}
+                                            layout={layout}
+                                            orientation={orientation}
+                                            expanded={overlap.isOpen(item.value)}
+                                            controlsId={gridEventClusterDialogId}
+                                            onOpen={overlap.open}
+                                            {...getItemProps(bounds.id)}
+                                        />
+                                    )
                                 )}
-                                {positionedEventLayouts.map(({ positionedEvent, layout }) => (
-                                    <GridEventLink
-                                        event={positionedEvent.event}
-                                        layout={layout}
-                                        key={positionedEvent.event.id}
-                                        search={location.search}
-                                    />
-                                ))}
-                            </GridLane>
-                        </GridCanvas>
-                    </GridScrollViewport>
-                    {hasHorizontalOverflow && (
-                        <GridHorizontalScroll
-                            ref={horizontalScrollRef}
-                            aria-label={`Scroll grid ${orientation === GridOrientation.Rooms ? "rooms" : "times"} horizontally`}
-                            onScroll={() =>
-                                syncHorizontalScroll(horizontalScrollRef.current?.scrollLeft ?? 0)
-                            }
-                        >
-                            <GridHorizontalScrollContent style={{ width: horizontalGridWidth }} />
-                        </GridHorizontalScroll>
-                    )}
-                </GridViewport>
-            )}
+                            </GridItems>
+                        </GridLane>
+                        {isEmpty && (
+                            <GridEmpty>
+                                {allRooms.length > 0 && rooms.length === 0
+                                    ? "All rooms are hidden. Open Grid settings to show some of them."
+                                    : "No events match current filters."}
+                            </GridEmpty>
+                        )}
+                    </GridCanvas>
+                </GridScrollViewport>
+                {hasHorizontalOverflow && (
+                    <GridHorizontalScroll
+                        ref={horizontalScrollRef}
+                        aria-label={`Scroll grid ${orientation === GridOrientation.Rooms ? "rooms" : "times"} horizontally`}
+                        onScroll={() =>
+                            syncHorizontalScroll(horizontalScrollRef.current?.scrollLeft ?? 0)
+                        }
+                    >
+                        <GridHorizontalScrollContent style={{ width: horizontalGridWidth }} />
+                    </GridHorizontalScroll>
+                )}
+            </GridViewport>
+            <GridEventClusterDialogComponent cluster={overlap.cluster} onClose={overlap.close} />
+            <GridRoomsDialogComponent
+                open={roomsDialogOpen}
+                onClose={onRoomsDialogClose}
+                rooms={scheduleRooms}
+                visibleRooms={visibleScheduleRoomValues}
+                dayRooms={dayRoomValues}
+                onVisibleRoomsChange={(visible) =>
+                    setVisibleRooms(
+                        scheduleRooms.map((room) => room.value),
+                        visible
+                    )
+                }
+            />
         </GridViewWrapper>
     );
 };

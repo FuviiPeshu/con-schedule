@@ -2,6 +2,8 @@ import { TfiLayers, TfiLayoutGrid3, TfiViewListAlt } from "react-icons/tfi";
 
 import { ListDisplayMode, ScheduleView } from "../../schedule.types";
 import { CheckboxComponent } from "../Checkbox";
+import { GridSettingsMenuComponent } from "../GridSettingsMenu";
+import type { GridSettingsActions } from "../GridSettingsMenu";
 import { SegmentedButtonGroupComponent } from "../SegmentedButtonGroup";
 import { ViewControls } from "./ScheduleViewControls.styled";
 
@@ -15,6 +17,7 @@ interface ScheduleViewControlsProps {
     onViewChange: (view: ScheduleView) => void;
     listDisplayMode: ListDisplayMode;
     onListDisplayModeChange: (mode: ListDisplayMode) => void;
+    gridSettings: GridSettingsActions;
     collapsed?: boolean;
 }
 
@@ -23,6 +26,7 @@ export const ScheduleViewControlsComponent = ({
     onViewChange,
     listDisplayMode,
     onListDisplayModeChange,
+    gridSettings,
     collapsed = false,
 }: ScheduleViewControlsProps) => (
     <ViewControls $collapsed={collapsed}>
@@ -33,16 +37,21 @@ export const ScheduleViewControlsComponent = ({
             value={view}
             onChange={onViewChange}
         />
-        <CheckboxComponent
-            label="Compact"
-            compact={collapsed}
-            checked={listDisplayMode === ListDisplayMode.Compact}
-            disabled={view === ScheduleView.Grid}
-            onChange={(checked) =>
-                onListDisplayModeChange(checked ? ListDisplayMode.Compact : ListDisplayMode.Full)
-            }
-            icon={<TfiLayers aria-hidden="true" focusable="false" />}
-            bold
-        />
+        {view === ScheduleView.Grid ? (
+            <GridSettingsMenuComponent {...gridSettings} compact={collapsed} />
+        ) : (
+            <CheckboxComponent
+                label="Compact"
+                compact={collapsed}
+                checked={listDisplayMode === ListDisplayMode.Compact}
+                onChange={(checked) =>
+                    onListDisplayModeChange(
+                        checked ? ListDisplayMode.Compact : ListDisplayMode.Full
+                    )
+                }
+                icon={<TfiLayers aria-hidden="true" focusable="false" />}
+                bold
+            />
+        )}
     </ViewControls>
 );

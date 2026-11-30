@@ -22,6 +22,7 @@ const makeEvent = (
     end: start?.replace(":00+02:00", ":30+02:00") ?? null,
     duration: 30,
     room: { id: 1, name: room },
+    dayKey: start?.slice(0, 10) ?? "Unscheduled",
 });
 
 const onDay = (day: number, hour = 10) =>

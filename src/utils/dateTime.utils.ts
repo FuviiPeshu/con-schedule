@@ -17,7 +17,6 @@ const localDateTimeCache = new Map<string, LocalDateTime>(); // timezone formatt
 /** Parses each ISO timestamp once in the convention timezone, then reuses its local parts */
 const getLocalDateTime = (dateTimeIso: string): LocalDateTime => {
     const cached = localDateTimeCache.get(dateTimeIso);
-
     if (cached) {
         return cached;
     }
@@ -34,8 +33,15 @@ const getLocalDateTime = (dateTimeIso: string): LocalDateTime => {
     return localDateTime;
 };
 
-/** Formats ISO timestamp as convention-local HH:mm */
+/** Formats ISO timestamp as convention's local time (HH:mm) */
 export const formatEventTime = (dateTimeIso: string): string => getLocalDateTime(dateTimeIso).time;
+
+/** Shown instead of time when event has no start */
+export const TIME_TBD = "TBD";
+
+/** Formats optional start as convention's local time (HH:mm) or just TBD placeholder */
+export const formatEventStart = (dateTimeIso: string | null): string =>
+    dateTimeIso ? formatEventTime(dateTimeIso) : TIME_TBD;
 
 const getDateParts = (date: Date) => {
     const [weekday, day, month] = formatInTimeZone(date, conTimeZone, "EEEE do MMMM").split(" ");
@@ -47,7 +53,7 @@ const getDateParts = (date: Date) => {
 const formatDateParts = ({ weekday, day, month }: ReturnType<typeof getDateParts>): string =>
     `${weekday} (${day}\u00A0${month})`;
 
-/** Formats ISO timestamp as its convention-local date */
+/** Formats ISO timestamp as its convention's local date */
 export const formatEventDate = (dateTimeIso: string): string =>
     formatDateParts(getDateParts(new Date(dateTimeIso)));
 
@@ -58,6 +64,9 @@ export const formatEventDateTooltip = (dateTimeIso: string): string =>
 /** Splits convention-day key (yyyy-MM-dd) into display parts */
 export const getScheduleDayParts = (dayKey: string) =>
     getDateParts(fromZonedTime(`${dayKey}T12:00:00`, conTimeZone));
+
+/** Checks if provided string is in convention-day key format (yyyy-MM-dd) */
+export const isDateDayKey = (dayKey: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(dayKey);
 
 /** Formats convention-day key the same way as an event date */
 export const formatScheduleDay = (dayKey: string): string =>
@@ -77,8 +86,8 @@ const localDateAsUtcNoon = (dateKey: string): Date => new Date(`${dateKey}T12:00
 /** Formats UTC Date as local date key (yyyy-MM-dd) */
 const formatUtcDateKey = (date: Date): string => date.toISOString().slice(0, 10);
 
-/** Converts a convention-local date into an instant, keeping date-only config values timezone-safe */
-export const parseConventionDate = (date: string, endOfDay = false): Date =>
+/** Gets start or end time of provided date in convention's local timezone */
+export const getConventionDateBoundary = (date: string, endOfDay = false): Date =>
     fromZonedTime(`${date}T${endOfDay ? "23:59:59.999" : "00:00:00"}`, conTimeZone);
 
 /** Returns Countdown before start, Archive after end, and Live otherwise; missing bounds are open */
@@ -87,8 +96,8 @@ export const getFeedState = (
     startDate: string | null,
     endDate: string | null
 ): FeedState => {
-    const start = startDate ? parseConventionDate(startDate) : null;
-    const end = endDate ? parseConventionDate(endDate, true) : null;
+    const start = startDate ? getConventionDateBoundary(startDate) : null;
+    const end = endDate ? getConventionDateBoundary(endDate, true) : null;
 
     if (start && now < start) {
         return FeedState.Countdown;
@@ -110,7 +119,7 @@ export const formatCountdown = (target: Date, now: Date): string => {
     return `T-${days}d ${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
 };
 
-/** Maps instant to its convention day, using the configured day start (06:00 by default) */
+/** Gets convention-day key for provided datetime (times before newDayEventStartTime belong to the previous day) */
 export const getScheduleDayKey = (
     dateTimeIso: string,
     newDayEventStartTime: string = conNewDayEventStartTime
@@ -127,7 +136,7 @@ export const getScheduleDayKey = (
     return formatUtcDateKey(previousDate);
 };
 
-/** Returns minutes from the configured start of the given convention day */
+/** Returns minutes from the configured start of given convention day */
 export const getScheduleMinuteOffset = (
     dateTimeIso: string,
     scheduleDayKey: string,
@@ -154,7 +163,7 @@ export const formatEventDuration = (durationMinutes: number): string => {
     return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`;
 };
 
-/** Returns true when now is within the complete event interval, including both endpoints */
+/** Returns true when now is within the complete event interval (including both endpoints) */
 export const isEventLive = (
     startIso: string | null,
     endIso: string | null,
@@ -166,7 +175,7 @@ export const isEventLive = (
     return isWithinInterval(now, { start: new Date(startIso), end: new Date(endIso) });
 };
 
-/** Classifies event as Upcoming, Live, Finished, or Unknown from its timestamps */
+/** Classifies event as Upcoming, Live, Finished or Unknown based on its timestamps */
 export const getEventState = (start: string | null, end: string | null): EventState => {
     if (isEventLive(start, end)) {
         return EventState.Live;

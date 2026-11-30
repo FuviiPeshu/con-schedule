@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { ScheduleView } from "../schedule.types";
-import {
-    readStoredScheduleView,
-    resolveScheduleView,
-    scheduleViewStorageKey,
-} from "./scheduleView.utils";
+import { readStoredScheduleView, resolveScheduleView } from "./scheduleView.utils";
+import { storageKeys } from "./storage.utils";
 
 const resolve = (query: string, options: { reset?: boolean; storedView?: ScheduleView } = {}) =>
     resolveScheduleView({
@@ -16,7 +13,7 @@ const resolve = (query: string, options: { reset?: boolean; storedView?: Schedul
 
 describe("Utils / resolveScheduleView", () => {
     it("should default to list view (e.g. for an unsupported stored view)", () => {
-        window.localStorage.setItem(scheduleViewStorageKey, JSON.stringify("unsupported"));
+        window.localStorage.setItem(storageKeys.view, JSON.stringify("unsupported"));
 
         expect(readStoredScheduleView()).toBe(ScheduleView.List);
     });

@@ -3,7 +3,6 @@ import { TfiAngleLeft, TfiAngleRight } from "react-icons/tfi";
 import { fullDayPageSize } from "../../configuration";
 import type { PageSize } from "../../schedule.types";
 import { padNumber } from "../../utils/text.utils";
-import { ButtonComponent } from "../Button";
 import { PagePickerComponent } from "../PagePicker";
 import { SelectComponent } from "../Select";
 import {
@@ -12,6 +11,7 @@ import {
     PaginationBar,
     PaginationControls,
     PaginationRange,
+    PaginationStepButton,
 } from "./Pagination.styled";
 
 interface PaginationProps {
@@ -59,7 +59,7 @@ export const PaginationComponent = ({
     onPageChange,
     onPageSizeChange,
 }: PaginationProps) => (
-    <PaginationBar aria-label={`Schedule pagination (${position})`}>
+    <PaginationBar aria-label={`Schedule pagination (${position})`} $position={position}>
         <PaginationRange>
             {rangeText ?? (
                 <>
@@ -70,14 +70,14 @@ export const PaginationComponent = ({
         </PaginationRange>
         {totalItems > 0 && (
             <PaginationControls>
-                <ButtonComponent
+                <PaginationStepButton
                     variant="secondary"
                     aria-label={`Previous page (${position})`}
                     disabled={currentPage === 1}
                     onClick={() => onPageChange(Math.max(1, currentPage - 1))}
                 >
                     <TfiAngleLeft aria-hidden="true" focusable="false" />
-                </ButtonComponent>
+                </PaginationStepButton>
                 <PagePickerComponent
                     currentPage={currentPage}
                     totalPages={totalPages}
@@ -91,14 +91,14 @@ export const PaginationComponent = ({
                     position={position}
                     onPageChange={onPageChange}
                 />
-                <ButtonComponent
+                <PaginationStepButton
                     variant="secondary"
                     aria-label={`Next page (${position})`}
                     disabled={currentPage === totalPages}
                     onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
                 >
                     <TfiAngleRight aria-hidden="true" focusable="false" />
-                </ButtonComponent>
+                </PaginationStepButton>
             </PaginationControls>
         )}
         <PageSizeControl>
@@ -106,7 +106,7 @@ export const PaginationComponent = ({
             <SelectComponent
                 size="s"
                 aria-label={`Page size (${position})`}
-                placement={position === "bottom" ? "above" : "below"}
+                placement={position === "bottom" ? "top" : "bottom"}
                 value={String(pageSize)}
                 options={pageSizeOptions.map((option) => ({
                     value: String(option),

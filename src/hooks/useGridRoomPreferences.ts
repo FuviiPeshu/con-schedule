@@ -1,11 +1,8 @@
 import { useMemo, useRef } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 
-import { conId } from "../configuration";
+import { storageKeys } from "../utils/storage.utils";
 import { usePersistedState } from "./usePersistedState";
-
-const hiddenRoomsStorageKey = `con-schedule:${conId}:grid:hidden-rooms`;
-const roomWidthsStorageKey = `con-schedule:${conId}:grid:room-widths`;
 
 export const roomWidthMin = 160;
 export const roomWidthMax = 560;
@@ -56,11 +53,11 @@ type RoomResizeGesture = {
 /** Persisted per-room grid preferences: which rooms are hidden and how wide each column is */
 export const useGridRoomPreferences = () => {
     const [hiddenRooms, setHiddenRooms] = usePersistedState(
-        hiddenRoomsStorageKey,
+        storageKeys.gridHiddenRooms,
         parseHiddenRooms
     );
     const [roomWidthOverrides, setRoomWidthOverrides] = usePersistedState(
-        roomWidthsStorageKey,
+        storageKeys.gridRoomWidths,
         parseRoomWidths
     );
     const hiddenRoomSet = useMemo(() => new Set(hiddenRooms), [hiddenRooms]);
@@ -72,6 +69,14 @@ export const useGridRoomPreferences = () => {
                 ? currentHiddenRooms.filter((currentRoom) => currentRoom !== roomName)
                 : [...currentHiddenRooms, roomName]
         );
+    };
+
+    const setVisibleRooms = (scopeRooms: readonly string[], visibleRooms: readonly string[]) => {
+        setHiddenRooms((currentHiddenRooms) => [
+            // Rooms outside the scope, such as those of other days, keep their state
+            ...currentHiddenRooms.filter((room) => !scopeRooms.includes(room)),
+            ...scopeRooms.filter((room) => !visibleRooms.includes(room)),
+        ]);
     };
 
     const updateRoomWidth = (roomName: string, width: number) => {
@@ -131,6 +136,7 @@ export const useGridRoomPreferences = () => {
         hiddenRoomSet,
         roomWidthOverrides,
         toggleRoom,
+        setVisibleRooms,
         startRoomResize,
         moveRoomResize,
         finishRoomResize,

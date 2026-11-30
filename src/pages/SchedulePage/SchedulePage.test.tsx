@@ -1,11 +1,12 @@
 import { BrowserRouter, MemoryRouter } from "react-router-dom";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SCHEDULE_MOCK_DATA } from "../../__mocks__/schedule.mocks";
 import { buildScheduleData } from "../../api";
 import { useSchedule } from "../../hooks/useSchedule";
+import { storageKeys } from "../../utils/storage.utils";
 import { SchedulePage } from "./SchedulePage.component";
 
 vi.mock("../../hooks/useSchedule", () => ({
@@ -154,6 +155,61 @@ describe("Pages / SchedulePage", () => {
         expect(screen.queryByRole("link", { name: /Opening Ceremony/ })).not.toBeInTheDocument();
     });
 
+    it("should keep grid day when clearing filters and not count it as a filter", async () => {
+        const user = userEvent.setup();
+        window.history.replaceState({}, "", "/?date=2026-08-20");
+
+        renderPage();
+
+        await waitFor(() =>
+            expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "true")
+        );
+        expect(pageElements.clearFiltersButton).toBeDisabled();
+        expect(screen.queryByTitle(/^DATE:/)).not.toBeInTheDocument();
+
+        await user.click(pageElements.roomFilter);
+        await user.click(pageElements.fursuitLoungeCheckbox);
+        await user.click(pageElements.clearFiltersButton);
+
+        const params = new URLSearchParams(window.location.search);
+        expect(params.get("date")).toBe("2026-08-20");
+        expect(params.has("room")).toBe(false);
+    });
+
+    it("should keep grid settings reachable even after every room is hidden", async () => {
+        const user = userEvent.setup();
+
+        renderPage();
+
+        await user.click(pageElements.gridViewButton);
+        await user.click(screen.getAllByRole("button", { name: "Grid settings" })[0]);
+        await user.click(screen.getByRole("button", { name: "Manage visible rooms" }));
+        const dialog = screen.getByRole("dialog", { name: "Visible rooms" });
+        await user.click(within(dialog).getByRole("button", { name: "Clear" }));
+
+        expect(screen.getByText(/All rooms are hidden/)).toBeInTheDocument();
+        expect(screen.getAllByRole("button", { name: "Grid settings" })).toHaveLength(2);
+
+        await user.click(within(dialog).getByRole("button", { name: "Select all" }));
+
+        expect(screen.queryByText(/All rooms are hidden/)).not.toBeInTheDocument();
+        expect(pageElements.openingCeremonyLink).toBeInTheDocument();
+    });
+
+    it("should clear open overlap popup when switching to list view", async () => {
+        const user = userEvent.setup();
+        window.history.replaceState({}, "", "/?date=2026-08-20&tag=Information&overlap=0-dense");
+
+        renderPage();
+
+        await user.click(screen.getByRole("button", { name: "List view" }));
+
+        const params = new URLSearchParams(window.location.search);
+        expect(params.has("date")).toBe(false);
+        expect(params.has("overlap")).toBe(false);
+        expect(params.get("tag")).toBe("Information");
+    });
+
     it("should select date-filtered day when entering the day grid", async () => {
         const user = userEvent.setup();
 
@@ -169,7 +225,8 @@ describe("Pages / SchedulePage", () => {
 
         await user.click(pageElements.fridayDayButton);
 
-        expect(pageElements.dateFilter).toHaveTextContent(/Friday\s+\(21st\s+August\)/);
+        expect(new URLSearchParams(window.location.search).get("date")).toBe("2026-08-21");
+        expect(screen.getByRole("button", { name: "Filter by date" })).toBeEnabled();
         expect(pageElements.fridayDayButton).toHaveAttribute("aria-pressed", "true");
         expect(pageElements.fursuitLoungeEventLink).toBeInTheDocument();
     });
@@ -209,7 +266,7 @@ describe("Pages / SchedulePage", () => {
     });
 
     it("should restore grid view and selected day from a direct URL", async () => {
-        window.localStorage.setItem("con-schedule:EF30:view", JSON.stringify("list"));
+        window.localStorage.setItem(storageKeys.view, JSON.stringify("list"));
         window.history.replaceState({}, "", "/?date=2026-08-21");
 
         renderPage();
@@ -221,8 +278,8 @@ describe("Pages / SchedulePage", () => {
     });
 
     it("should keep the URL-selected view while resetting only its scroll position", async () => {
-        window.localStorage.setItem("con-schedule:EF30:view", JSON.stringify("list"));
-        window.localStorage.setItem("con-schedule:EF30:scroll-y:grid", "240");
+        window.localStorage.setItem(storageKeys.view, JSON.stringify("list"));
+        window.localStorage.setItem(storageKeys.gridScrollY, "240");
 
         render(
             <MemoryRouter
@@ -241,7 +298,7 @@ describe("Pages / SchedulePage", () => {
         await waitFor(() => {
             expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "true");
             expect(pageElements.thursdayDayButton).toHaveAttribute("aria-pressed", "true");
-            expect(window.localStorage.getItem("con-schedule:EF30:scroll-y:grid")).toBe("0");
+            expect(window.localStorage.getItem(storageKeys.gridScrollY)).toBe("0");
         });
     });
 

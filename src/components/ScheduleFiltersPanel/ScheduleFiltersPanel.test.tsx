@@ -59,6 +59,12 @@ const setup = (props: Partial<Parameters<typeof ScheduleFiltersPanel>[0]> = {}) 
             hasActiveFilters={false}
             view={ScheduleView.List}
             listDisplayMode={ListDisplayMode.Full}
+            gridSettings={{
+                onSwapOrientation: vi.fn(),
+                followScroll: true,
+                onFollowScrollChange: vi.fn(),
+                onManageRooms: vi.fn(),
+            }}
             {...handlers}
             {...props}
         />
@@ -145,6 +151,67 @@ describe("Components / ScheduleFiltersPanel", () => {
         fireEvent.click(pageElements.expandFiltersButton);
 
         expect(onToggle).toHaveBeenCalledOnce();
+    });
+
+    it("should show grid settings in place of the compact option in the open panel", () => {
+        setup({ view: ScheduleView.Grid });
+
+        expect(screen.getByRole("button", { name: "Grid settings" })).toHaveTextContent("Settings");
+        expect(screen.queryByRole("checkbox", { name: "Compact" })).not.toBeInTheDocument();
+    });
+
+    it("should list the date as an applied filter only in the list view", () => {
+        const filters = { ...emptyFilters, date: "2026-08-20" };
+
+        setup({ filters, hasActiveFilters: true });
+
+        expect(screen.getByTitle("DATE: 2026-08-20")).toBeInTheDocument();
+    });
+
+    it("should ignore date in applied filters for grid view", () => {
+        setup({
+            view: ScheduleView.Grid,
+            filters: { ...emptyFilters, date: "2026-08-20", room: ["Auditorium"] },
+            hasActiveFilters: true,
+        });
+
+        expect(screen.queryByTitle("DATE: 2026-08-20")).not.toBeInTheDocument();
+        expect(screen.getByTitle("ROOM: Auditorium")).toBeInTheDocument();
+    });
+
+    it("should ignore date in active filters section in the collapsed panel", () => {
+        setup({
+            view: ScheduleView.Grid,
+            filtersOpen: false,
+            filters: { ...emptyFilters, date: "2026-08-20" },
+        });
+
+        expect(pageElements.collapsedFiltersButton).toHaveAttribute("title", "Filters");
+        expect(screen.queryByRole("group", { name: "Applied filters" })).not.toBeInTheDocument();
+    });
+
+    it("should disable only 'All dates' option for grid view", () => {
+        const { onFilterChange } = setup({
+            view: ScheduleView.Grid,
+            filters: { ...emptyFilters, date: "2026-08-20" },
+        });
+
+        fireEvent.click(screen.getByRole("button", { name: "Filter by date" }));
+
+        expect(screen.getByRole("option", { name: "All dates" })).toBeDisabled();
+        expect(screen.getByRole("option", { name: "2026-08-20" })).toBeEnabled();
+
+        fireEvent.click(screen.getByRole("option", { name: "All dates" }));
+
+        expect(onFilterChange).not.toHaveBeenCalled();
+    });
+
+    it("should keep 'All dates' option enabled for list view", () => {
+        setup();
+
+        fireEvent.click(screen.getByRole("button", { name: "Filter by date" }));
+
+        expect(screen.getByRole("option", { name: "All dates" })).toBeEnabled();
     });
 
     it("should show Search tab first and search events from the collapsed panel", () => {

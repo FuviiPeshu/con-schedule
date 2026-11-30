@@ -1,12 +1,13 @@
 import { useRef } from "react";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { conId } from "../configuration";
+import { horizontalScrollSaveDelayMs } from "../configuration";
 import { GridOrientation } from "../schedule.types";
+import { storageKeys } from "../utils/storage.utils";
 import { useGridInteractions } from "./useGridInteractions";
 
-const scrollKey = `con-schedule:${conId}:grid:scroll-x`;
+const scrollKey = storageKeys.gridScrollX;
 
 type Metrics = {
     clientWidth: number;
@@ -39,33 +40,45 @@ class PointerEventPolyfill extends MouseEvent {
     }
 }
 
-const Harness = ({ eventCount = 1 }: { eventCount?: number }) => {
+const Harness = ({
+    eventCount = 1,
+    orientation = GridOrientation.Rooms,
+    followText = true,
+}: {
+    eventCount?: number;
+    orientation?: GridOrientation;
+    followText?: boolean;
+}) => {
     const contentRef = useRef<HTMLDivElement>(null);
     const grid = useGridInteractions({
         scheduleContentRef: contentRef,
         activeDay: "2026-08-20",
-        orientation: GridOrientation.Rooms,
+        orientation,
         eventCount,
+        followText,
     });
 
     return (
         <div ref={contentRef} data-testid="content">
             <div ref={grid.roomHeaderViewportRef} data-testid="header" />
-            {eventCount > 0 && (
-                <div
-                    ref={grid.viewportRef}
-                    data-testid="viewport"
-                    onPointerDown={grid.startGridPan}
-                    onPointerMove={grid.moveGridPan}
-                    onPointerUp={grid.finishGridPan}
-                    onClickCapture={grid.suppressDraggedLinkClick}
-                    onScroll={() => grid.syncHorizontalScroll(0)}
-                >
-                    <div ref={grid.gridCanvasRef} />
-                    <button type="button">Hide</button>
-                    <a href="#event">Event</a>
+            <div
+                ref={grid.viewportRef}
+                data-testid="viewport"
+                onPointerDown={grid.startGridPan}
+                onPointerMove={grid.moveGridPan}
+                onPointerUp={grid.finishGridPan}
+                onClickCapture={grid.suppressDraggedLinkClick}
+                onScroll={() => grid.syncHorizontalScroll(0)}
+            >
+                <div ref={grid.gridCanvasRef}>
+                    <div ref={grid.gridLaneRef} data-testid="grid-lane" />
                 </div>
-            )}
+                <button type="button" onClick={() => grid.syncHorizontalScroll(240)}>
+                    Set horizontal scroll
+                </button>
+                <button type="button">Hide</button>
+                <a href="#event">Event</a>
+            </div>
             <output data-testid="state">
                 {JSON.stringify({
                     width: grid.availableWidth,
@@ -143,13 +156,31 @@ describe("Hooks / useGridGridInteractions", () => {
         });
     });
 
-    it("should measure viewport once the grid appears", () => {
-        const { rerender } = render(<Harness eventCount={0} />);
-        expect(readState()).toMatchObject({ width: 0, height: 0 });
+    it("should expose the horizontal scroll offset to timeline cards", async () => {
+        render(<Harness orientation={GridOrientation.Times} />);
 
-        rerender(<Harness eventCount={3} />);
+        fireEvent.click(screen.getByRole("button", { name: "Set horizontal scroll" }));
 
-        expect(readState()).toMatchObject({ width: 800, height: 600 });
+        await waitFor(() =>
+            expect(
+                screen.getByTestId("grid-lane").style.getPropertyValue("--grid-visible-left")
+            ).toBe("240px")
+        );
+    });
+
+    it("should not track the scroll offset while event text does not follow it", () => {
+        render(<Harness orientation={GridOrientation.Times} followText={false} />);
+
+        fireEvent.click(screen.getByRole("button", { name: "Set horizontal scroll" }));
+
+        expect(screen.getByTestId("grid-lane").style.getPropertyValue("--grid-visible-left")).toBe(
+            ""
+        );
+        expect(
+            (
+                screen.getByTestId("viewport").firstElementChild as HTMLElement
+            ).style.getPropertyValue("--grid-visible-top")
+        ).toBe("");
     });
 
     it("should follow viewport resizes", () => {
@@ -201,6 +232,33 @@ describe("Hooks / useGridGridInteractions", () => {
         drag(viewport, [300, 100], [100, 100], { pointerType: "pen" });
 
         expect(viewport.scrollLeft).toBe(0);
+        expect(screen.getByTestId("content").scrollTop).toBe(0);
+        expect(setPointerCapture).not.toHaveBeenCalled();
+        expect(readState().panning).toBe(false);
+    });
+
+    it("should leave scrollbar dragging to the browser", () => {
+        // 20px wider than its 800px content box leaves room for a vertical scrollbar
+        vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(820);
+        render(<Harness />);
+        const viewport = screen.getByTestId("viewport");
+        const pressOnScrollbar = createEvent.pointerDown(viewport, {
+            pointerId: 1,
+            pointerType: "mouse",
+            clientX: 300,
+            clientY: 200,
+            button: 0,
+        });
+        Object.defineProperty(pressOnScrollbar, "offsetX", { value: 805 });
+
+        fireEvent(viewport, pressOnScrollbar);
+        fireEvent.pointerMove(viewport, {
+            pointerId: 1,
+            pointerType: "mouse",
+            clientX: 300,
+            clientY: 100,
+        });
+
         expect(screen.getByTestId("content").scrollTop).toBe(0);
         expect(setPointerCapture).not.toHaveBeenCalled();
         expect(readState().panning).toBe(false);
@@ -329,6 +387,22 @@ describe("Hooks / useGridGridInteractions", () => {
         expect(readState().panning).toBe(false);
     });
 
+    it("should publish how much of the grid is scrolled above the room header", async () => {
+        render(<Harness />);
+        const header = screen.getByTestId("header");
+        const canvas = screen.getByTestId("viewport").firstElementChild as HTMLElement;
+
+        expect(canvas.style.getPropertyValue("--grid-visible-top")).toBe("0px");
+
+        vi.spyOn(header, "getBoundingClientRect").mockReturnValue({ bottom: 64 } as DOMRect);
+        vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({ top: -236 } as DOMRect);
+        fireEvent.scroll(screen.getByTestId("content"));
+
+        await waitFor(() =>
+            expect(canvas.style.getPropertyValue("--grid-visible-top")).toBe("300px")
+        );
+    });
+
     it("should restore stored horizontal position and persist later changes", async () => {
         window.localStorage.setItem(scrollKey, "150");
         render(<Harness />);
@@ -337,6 +411,10 @@ describe("Hooks / useGridGridInteractions", () => {
         expect(viewport.scrollLeft).toBe(150);
 
         drag(viewport, [300, 0], [250, 0]);
-        await waitFor(() => expect(window.localStorage.getItem(scrollKey)).toBe("200"));
+
+        // Saved once scrolling pauses, however long that delay is set to
+        await waitFor(() => expect(window.localStorage.getItem(scrollKey)).toBe("200"), {
+            timeout: horizontalScrollSaveDelayMs + 1000,
+        });
     });
 });

@@ -1,10 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { defaultPageSize, fullDayPageSize, storagePrefix } from "../configuration";
+import { defaultPageSize, fullDayPageSize } from "../configuration";
+import { storageKeys } from "../utils/storage.utils";
 import { usePaginatedSchedule } from "./usePaginatedSchedule";
 
-const pageSizeKey = `${storagePrefix}:page-size`;
+const pageSizeKey = storageKeys.pageSize;
 
 type Item = { id: number; day: string };
 

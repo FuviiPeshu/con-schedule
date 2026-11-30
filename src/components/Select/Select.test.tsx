@@ -5,18 +5,18 @@ import { describe, expect, it, vi } from "vitest";
 import { SelectComponent } from "./Select.component";
 
 const options = [
-    { value: "a", label: "Alpha" },
-    { value: "b", label: "Beta" },
+    { value: "mockValue1", label: "Mock Item 1" },
+    { value: "mockValue2", label: "Mock Item 2" },
 ];
 
 const manyOptions = Array.from({ length: 10 }, (_, index) => ({
-    value: `v${index}`,
-    label: `Item ${index}`,
+    value: `mockValue${index + 1}`,
+    label: `Mock Item ${index + 1}`,
 }));
 
 const pageElements = {
     get trigger() {
-        return screen.getByRole("button", { name: "Letter" });
+        return screen.getByRole("button", { name: "Mock Item" });
     },
 };
 
@@ -24,18 +24,23 @@ describe("Components / Select", () => {
     it("should show selected label and list options when opened", async () => {
         const user = userEvent.setup();
         render(
-            <SelectComponent aria-label="Letter" options={options} value="b" onChange={vi.fn()} />
+            <SelectComponent
+                aria-label="Mock Item"
+                options={options}
+                value="mockValue2"
+                onChange={vi.fn()}
+            />
         );
 
-        expect(pageElements.trigger).toHaveTextContent("Beta");
+        expect(pageElements.trigger).toHaveTextContent("Mock Item 2");
 
         await user.click(pageElements.trigger);
 
-        expect(screen.getByRole("option", { name: "Alpha" })).toHaveAttribute(
+        expect(screen.getByRole("option", { name: "Mock Item 1" })).toHaveAttribute(
             "aria-selected",
             "false"
         );
-        expect(screen.getByRole("option", { name: "Beta" })).toHaveAttribute(
+        expect(screen.getByRole("option", { name: "Mock Item 2" })).toHaveAttribute(
             "aria-selected",
             "true"
         );
@@ -45,59 +50,69 @@ describe("Components / Select", () => {
         const user = userEvent.setup();
         render(
             <SelectComponent
-                aria-label="Letter"
+                aria-label="Mock Item"
                 options={options}
                 value=""
-                emptyLabel="All letters"
+                emptyLabel="All mock items"
                 onChange={vi.fn()}
             />
         );
 
-        expect(pageElements.trigger).toHaveTextContent("All letters");
+        expect(pageElements.trigger).toHaveTextContent("All mock items");
 
         await user.click(pageElements.trigger);
 
-        expect(screen.getByRole("option", { name: "All letters" })).toBeInTheDocument();
+        expect(screen.getByRole("option", { name: "All mock items" })).toBeInTheDocument();
     });
 
     it("should report chosen value and close", async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
         render(
-            <SelectComponent aria-label="Letter" options={options} value="a" onChange={onChange} />
+            <SelectComponent
+                aria-label="Mock Item"
+                options={options}
+                value="mockValue1"
+                onChange={onChange}
+            />
         );
 
         await user.click(pageElements.trigger);
-        await user.click(screen.getByRole("option", { name: "Beta" }));
+        await user.click(screen.getByRole("option", { name: "Mock Item 2" }));
 
-        expect(onChange).toHaveBeenCalledWith("b");
+        expect(onChange).toHaveBeenCalledWith("mockValue2");
         expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     });
 
-    it("should open with arrow keys and pick an option with the keyboard", async () => {
+    it("should handle opening with arrow keys and picking option with keyboard", async () => {
         const user = userEvent.setup();
         const onChange = vi.fn();
         render(
-            <SelectComponent aria-label="Letter" options={options} value="a" onChange={onChange} />
+            <SelectComponent
+                aria-label="Mock Item"
+                options={options}
+                value="mockValue1"
+                onChange={onChange}
+            />
         );
 
         pageElements.trigger.focus();
         await user.keyboard("{ArrowDown}");
 
-        expect(screen.getByRole("option", { name: "Alpha" })).toHaveFocus();
+        expect(screen.getByRole("option", { name: "Mock Item 1" })).toHaveFocus();
 
         await user.keyboard("{ArrowDown}{Enter}");
 
-        expect(onChange).toHaveBeenCalledWith("b");
+        expect(onChange).toHaveBeenCalledWith("mockValue2");
     });
 
-    it("should not offer search by default, even for long lists", async () => {
+    it("should not offer search by default", async () => {
         const user = userEvent.setup();
         render(
             <SelectComponent
-                aria-label="Letter"
+                aria-label="Mock Item"
                 options={manyOptions}
-                value="v0"
+                value="mockValue1"
                 onChange={vi.fn()}
             />
         );
@@ -106,22 +121,22 @@ describe("Components / Select", () => {
         expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
     });
 
-    it("should search short list when requested", async () => {
+    it("should search short list when configured", async () => {
         const user = userEvent.setup();
         render(
             <SelectComponent
-                aria-label="Letter"
+                aria-label="Mock Item"
                 options={options}
-                value="a"
+                value="mockValue1"
                 searchable
                 onChange={vi.fn()}
             />
         );
 
         await user.click(pageElements.trigger);
-        await user.type(screen.getByRole("searchbox", { name: "Search letter" }), "be");
+        await user.type(screen.getByRole("searchbox", { name: "Search mock item" }), "item 2");
 
-        expect(screen.getByRole("option", { name: "Beta" })).toBeInTheDocument();
-        expect(screen.queryByRole("option", { name: "Alpha" })).not.toBeInTheDocument();
+        expect(screen.getByRole("option", { name: "Mock Item 2" })).toBeInTheDocument();
+        expect(screen.queryByRole("option", { name: "Mock Item 1" })).not.toBeInTheDocument();
     });
 });
