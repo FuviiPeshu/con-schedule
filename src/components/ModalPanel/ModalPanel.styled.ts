@@ -1,4 +1,4 @@
-import { keyframes, styled } from "styled-components";
+import { css, keyframes, styled } from "styled-components";
 
 import { media } from "../../styles/media";
 import { slashPrefix } from "../../styles/mixins";
@@ -13,7 +13,12 @@ const modalPanelEnter = keyframes`
     }
 `;
 
-export const ModalPanel = styled.section<{ $maxWidth?: number }>`
+interface ModalPanelProps {
+    $maxWidth?: number;
+    $fillOnMobile?: boolean;
+}
+
+export const ModalPanel = styled.section<ModalPanelProps>`
     display: flex;
     flex-direction: column;
     width: min(${({ $maxWidth = 880 }) => $maxWidth}px, calc(100% - 128px));
@@ -27,9 +32,16 @@ export const ModalPanel = styled.section<{ $maxWidth?: number }>`
     }
 
     ${media.mobile} {
-        width: 100%;
-        height: 100dvh;
-        max-height: 100dvh;
+        ${({ $fillOnMobile }) =>
+            $fillOnMobile
+                ? css`
+                      width: 100%;
+                      height: 100dvh;
+                      max-height: 100dvh;
+                  `
+                : css`
+                      width: calc(100% - 32px);
+                  `}
         padding: 0;
         margin: 0;
     }

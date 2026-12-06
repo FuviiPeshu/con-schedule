@@ -9,6 +9,7 @@ import {
 import type { EventSlot } from "../../api";
 import { GridOrientation } from "../../schedule.types";
 import { storageKeys } from "../../utils/storage.utils";
+import { FloatingActionsContext } from "../ScrollToTopCorner";
 import { GridViewComponent } from "./GridView.component";
 
 const opening = EXAMPLE_EVENT_MOCK_DATA; // Auditorium, 2026-08-20
@@ -62,11 +63,14 @@ const readUpdateParams = (updateSearchParams: ReturnType<typeof vi.fn>, query = 
 describe("Components / GridView", () => {
     const updateSearchParams = vi.fn();
     const onRoomsDialogClose = vi.fn();
+    const onResetView = vi.fn();
+    let corner: HTMLDivElement;
     const gridSettings = {
         onSwapOrientation: vi.fn(),
         followScroll: true,
         onFollowScrollChange: vi.fn(),
         onManageRooms: vi.fn(),
+        onResetView,
     };
 
     const renderGrid = ({
@@ -74,6 +78,8 @@ describe("Components / GridView", () => {
         filteredEvents = events,
         orientation = GridOrientation.Rooms,
         followScroll = true,
+        defaultFollowScroll = true,
+        resetVersion = 0,
         roomsDialogOpen = false,
         entry = "/?date=2026-08-20",
     }: {
@@ -81,34 +87,71 @@ describe("Components / GridView", () => {
         filteredEvents?: EventSlot[];
         orientation?: GridOrientation;
         followScroll?: boolean;
+        defaultFollowScroll?: boolean;
+        resetVersion?: number;
         roomsDialogOpen?: boolean;
         entry?: string;
     } = {}) =>
         render(
-            <MemoryRouter initialEntries={[entry]}>
-                <GridViewComponent
-                    events={events}
-                    filteredEvents={filteredEvents}
-                    scheduleContentRef={{ current: null }}
-                    updateSearchParams={updateSearchParams}
-                    orientation={orientation}
-                    followScroll={followScroll}
-                    gridSettings={gridSettings}
-                    roomsDialogOpen={roomsDialogOpen}
-                    onRoomsDialogClose={onRoomsDialogClose}
-                />
-            </MemoryRouter>
+            <FloatingActionsContext
+                value={{
+                    scrollPanel: null,
+                    setScrollPanel: vi.fn(),
+                    plain: true,
+                    setPlain: vi.fn(),
+                    controlsRow: corner,
+                    setControlsRow: vi.fn(),
+                }}
+            >
+                <MemoryRouter initialEntries={[entry]}>
+                    <GridViewComponent
+                        events={events}
+                        filteredEvents={filteredEvents}
+                        scheduleContentRef={{ current: null }}
+                        updateSearchParams={updateSearchParams}
+                        orientation={orientation}
+                        followScroll={followScroll}
+                        defaultFollowScroll={defaultFollowScroll}
+                        resetVersion={resetVersion}
+                        gridSettings={{ ...gridSettings, followScroll }}
+                        roomsDialogOpen={roomsDialogOpen}
+                        onRoomsDialogClose={onRoomsDialogClose}
+                    />
+                </MemoryRouter>
+            </FloatingActionsContext>
         );
 
+    const mockViewportOverflow = (overflowing: boolean) => {
+        vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (
+            this: Element
+        ) {
+            return this.getAttribute("data-testid") === "grid-grid-viewport" ? 800 : 0;
+        });
+        vi.spyOn(Element.prototype, "scrollWidth", "get").mockImplementation(function (
+            this: Element
+        ) {
+            return this.getAttribute("data-testid") === "grid-grid-viewport"
+                ? overflowing
+                    ? 1800
+                    : 800
+                : 0;
+        });
+    };
+
     beforeEach(() => {
+        corner = document.createElement("div");
+        document.body.append(corner);
         window.localStorage.clear();
         updateSearchParams.mockClear();
         onRoomsDialogClose.mockClear();
+        onResetView.mockClear();
         gridSettings.onSwapOrientation.mockClear();
+        gridSettings.onFollowScrollChange.mockClear();
         gridSettings.onManageRooms.mockClear();
     });
 
     afterEach(() => {
+        corner.remove();
         vi.restoreAllMocks();
     });
 
@@ -393,13 +436,62 @@ describe("Components / GridView", () => {
         expect(roomLabel).not.toHaveAttribute("data-highlighted");
     });
 
-    it("should keep settings in the top left corner", () => {
-        renderGrid({ filteredEvents: [] });
+    it("should show reset disabled in the corner at defaults", () => {
+        renderGrid();
 
-        fireEvent.click(screen.getByRole("button", { name: "Grid settings" }));
-        fireEvent.click(screen.getByRole("button", { name: "Swap columns and rows" }));
+        const resetButton = screen.getByRole("button", { name: "Reset view" });
+        expect(resetButton).toBeDisabled();
+        expect(resetButton.parentElement).toHaveStyle({ position: "sticky", left: "0px" });
+        expect(resetButton).toHaveTextContent("Reset");
+        expect(screen.queryByRole("button", { name: "Grid settings" })).not.toBeInTheDocument();
+    });
 
-        expect(gridSettings.onSwapOrientation).toHaveBeenCalledOnce();
+    it("should enable reset when room sizing is customized", () => {
+        window.localStorage.setItem(
+            storageKeys.gridRoomWidths,
+            JSON.stringify({ Auditorium: 320 })
+        );
+        renderGrid();
+
+        const resetButton = screen.getByRole("button", { name: "Reset view" });
+        expect(resetButton).toBeEnabled();
+        expect(resetButton.parentElement).toHaveStyle({ position: "sticky", left: "0px" });
+
+        fireEvent.click(resetButton);
+
+        expect(onResetView).toHaveBeenCalledOnce();
+    });
+
+    it("should enable reset for timeline orientation and pin it in the corner", () => {
+        renderGrid({ orientation: GridOrientation.Times });
+
+        const resetButton = screen.getByRole("button", { name: "Reset view" });
+        expect(resetButton).toBeEnabled();
+        expect(resetButton.parentElement).toHaveStyle({ position: "sticky", left: "0px" });
+    });
+
+    it("should smoothly scroll grid back to the left", () => {
+        mockViewportOverflow(true);
+        renderGrid();
+
+        const scrollTo = vi.fn();
+        Object.defineProperty(pageElements.gridViewport, "scrollTo", {
+            configurable: true,
+            value: scrollTo,
+        });
+
+        fireEvent.click(screen.getByRole("button", { name: "Scroll grid to left" }));
+
+        expect(scrollTo).toHaveBeenCalledWith({ left: 0, behavior: "smooth" });
+    });
+
+    it("should not show left scroll button when the grid fits horizontally", () => {
+        mockViewportOverflow(false);
+        renderGrid();
+
+        expect(
+            screen.queryByRole("button", { name: "Scroll grid to left" })
+        ).not.toBeInTheDocument();
     });
 
     it("should show events of named day without times and without time marks", () => {

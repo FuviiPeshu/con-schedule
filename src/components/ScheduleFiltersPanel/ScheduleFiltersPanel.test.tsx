@@ -64,6 +64,7 @@ const setup = (props: Partial<Parameters<typeof ScheduleFiltersPanel>[0]> = {}) 
                 followScroll: true,
                 onFollowScrollChange: vi.fn(),
                 onManageRooms: vi.fn(),
+                onResetView: vi.fn(),
             }}
             {...handlers}
             {...props}

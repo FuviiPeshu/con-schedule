@@ -1,16 +1,19 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { GridSettingsMenuComponent } from "./GridSettingsMenu.component";
 
-const renderMenu = (followScroll = true) => {
+const renderMenu = (followScroll = true, floating = false) => {
     const handlers = {
         onSwapOrientation: vi.fn(),
         onFollowScrollChange: vi.fn(),
         onManageRooms: vi.fn(),
+        onResetView: vi.fn(),
     };
 
-    render(<GridSettingsMenuComponent followScroll={followScroll} {...handlers} />);
+    render(
+        <GridSettingsMenuComponent followScroll={followScroll} floating={floating} {...handlers} />
+    );
 
     return handlers;
 };
@@ -58,5 +61,30 @@ describe("Components / GridSettingsMenu", () => {
 
         expect(onManageRooms).toHaveBeenCalledOnce();
         expect(screen.queryByRole("dialog", { name: "Grid settings" })).not.toBeInTheDocument();
+    });
+
+    it("should show reset view last and close after selecting it", () => {
+        const { onResetView } = renderMenu();
+
+        fireEvent.click(pageElements.trigger);
+
+        const dialog = screen.getByRole("dialog", { name: "Grid settings" });
+        const items = within(dialog).getAllByRole("button");
+        expect(items.at(-1)).toHaveAccessibleName("Reset view");
+
+        fireEvent.click(items.at(-1)!);
+
+        expect(onResetView).toHaveBeenCalledOnce();
+        expect(dialog).not.toBeInTheDocument();
+    });
+
+    it("should use shared popover layer for the floating settings panel", () => {
+        renderMenu(true, true);
+
+        fireEvent.click(pageElements.trigger);
+
+        expect(screen.getByRole("dialog", { name: "Grid settings" })).toHaveStyle({
+            zIndex: "100",
+        });
     });
 });

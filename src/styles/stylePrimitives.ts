@@ -1,5 +1,11 @@
 export const textBlockMaxWidth = "1500px";
 
+export const zIndex = {
+    floatingAction: 31,
+    popover: 100,
+    modal: 1000,
+} as const;
+
 export const borderWidth = {
     thin: "1px",
     base: "2px",

@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SCHEDULE_MOCK_DATA } from "../../__mocks__/schedule.mocks";
 import { buildScheduleData } from "../../api";
+import { LayoutComponent } from "../../components/Layout";
 import { useSchedule } from "../../hooks/useSchedule";
+import { GridOrientation } from "../../schedule.types";
+import { theme } from "../../styles/theme";
 import { storageKeys } from "../../utils/storage.utils";
 import { SchedulePage } from "./SchedulePage.component";
 
@@ -63,6 +66,15 @@ describe("Pages / SchedulePage", () => {
             </BrowserRouter>
         );
 
+    const renderPageInLayout = () =>
+        render(
+            <BrowserRouter>
+                <LayoutComponent>
+                    <SchedulePage />
+                </LayoutComponent>
+            </BrowserRouter>
+        );
+
     beforeEach(() => {
         window.localStorage.clear();
         window.history.replaceState({}, "", "/");
@@ -75,6 +87,7 @@ describe("Pages / SchedulePage", () => {
 
     afterEach(() => {
         vi.useRealTimers();
+        vi.unstubAllGlobals();
         window.localStorage.clear();
         window.history.replaceState({}, "", "/");
     });
@@ -92,6 +105,23 @@ describe("Pages / SchedulePage", () => {
         await user.click(pageElements.clearFiltersButton);
         expect(screen.getByText("Opening Ceremony")).toBeInTheDocument();
         expect(screen.getByText("Fursuit Lounge - Fri")).toBeInTheDocument();
+    });
+
+    it("should put the grid settings into the app-level corner only in grid view", async () => {
+        window.history.replaceState({}, "", "/?date=2026-08-20");
+        const { unmount } = renderPageInLayout();
+
+        // the sidebar entry and the corner button
+        await waitFor(() =>
+            expect(screen.getAllByRole("button", { name: "Grid settings" })).toHaveLength(2)
+        );
+
+        unmount();
+        window.localStorage.clear(); // the grid view was stored as the preferred one
+        window.history.replaceState({}, "", "/");
+        renderPageInLayout();
+
+        expect(screen.queryByRole("button", { name: "Grid settings" })).not.toBeInTheDocument();
     });
 
     it("should filter by any selected room and use one URL parameter for all selected values", async () => {
@@ -179,9 +209,12 @@ describe("Pages / SchedulePage", () => {
     it("should keep grid settings reachable even after every room is hidden", async () => {
         const user = userEvent.setup();
 
-        renderPage();
+        renderPageInLayout();
 
         await user.click(pageElements.gridViewButton);
+        await waitFor(() =>
+            expect(screen.getAllByRole("button", { name: "Grid settings" })).toHaveLength(2)
+        );
         await user.click(screen.getAllByRole("button", { name: "Grid settings" })[0]);
         await user.click(screen.getByRole("button", { name: "Manage visible rooms" }));
         const dialog = screen.getByRole("dialog", { name: "Visible rooms" });
@@ -194,6 +227,89 @@ describe("Pages / SchedulePage", () => {
 
         expect(screen.queryByText(/All rooms are hidden/)).not.toBeInTheDocument();
         expect(pageElements.openingCeremonyLink).toBeInTheDocument();
+    });
+
+    it("should confirm reset and restore every grid preference to this device's defaults", async () => {
+        const user = userEvent.setup();
+        vi.stubGlobal(
+            "matchMedia",
+            vi.fn((query: string) => ({
+                matches: query === "(hover: none) and (pointer: coarse)",
+                addEventListener: vi.fn(),
+                removeEventListener: vi.fn(),
+            }))
+        );
+        window.history.replaceState({}, "", "/?date=2026-08-20");
+        window.localStorage.setItem(
+            storageKeys.gridOrientation,
+            JSON.stringify(GridOrientation.Times)
+        );
+        window.localStorage.setItem(storageKeys.gridFollowScroll, JSON.stringify(true));
+        window.localStorage.setItem(storageKeys.gridHiddenRooms, JSON.stringify(["Auditorium"]));
+        window.localStorage.setItem(
+            storageKeys.gridRoomWidths,
+            JSON.stringify({ Auditorium: 320 })
+        );
+        window.localStorage.setItem(storageKeys.gridScrollX, JSON.stringify(180));
+        window.localStorage.setItem(storageKeys.gridScrollY, JSON.stringify(240));
+
+        renderPage();
+
+        await user.click(screen.getAllByRole("button", { name: "Grid settings" })[0]);
+        const settingsDialog = screen.getByRole("dialog", { name: "Grid settings" });
+        await user.click(within(settingsDialog).getByRole("button", { name: "Reset view" }));
+
+        const confirmation = await screen.findByRole("dialog", { name: "Reset grid view" });
+        const description = within(confirmation).getByText(
+            "This restores the default orientation, room visibility, column widths, and event text scrolling for this device."
+        );
+        expect(description).toHaveStyle({ textTransform: "none" });
+        expect(
+            within(confirmation).getByRole("button", { name: "Cancel" }).parentElement
+        ).toHaveStyle({ backgroundColor: theme.surfaceBase });
+        expect(window.localStorage.getItem(storageKeys.gridOrientation)).toBe(
+            JSON.stringify(GridOrientation.Times)
+        );
+        expect(window.localStorage.getItem(storageKeys.gridHiddenRooms)).toBe(
+            JSON.stringify(["Auditorium"])
+        );
+
+        await user.click(within(confirmation).getByRole("button", { name: "Reset view" }));
+
+        await waitFor(() => {
+            expect(window.localStorage.getItem(storageKeys.gridOrientation)).toBe(
+                JSON.stringify(GridOrientation.Rooms)
+            );
+            expect(window.localStorage.getItem(storageKeys.gridFollowScroll)).toBe("false");
+            expect(window.localStorage.getItem(storageKeys.gridHiddenRooms)).toBe("[]");
+            expect(window.localStorage.getItem(storageKeys.gridRoomWidths)).toBe("{}");
+            expect(window.localStorage.getItem(storageKeys.gridScrollX)).toBe("0");
+            expect(window.localStorage.getItem(storageKeys.gridScrollY)).toBe("0");
+        });
+    });
+
+    it("should disable event text scroll by default on touch devices", async () => {
+        const user = userEvent.setup();
+        vi.stubGlobal(
+            "matchMedia",
+            vi.fn((query: string) => ({
+                matches: query === "(hover: none) and (pointer: coarse)",
+                addEventListener: vi.fn(),
+                removeEventListener: vi.fn(),
+            }))
+        );
+        window.history.replaceState({}, "", "/?date=2026-08-20");
+
+        renderPage();
+
+        await user.click(screen.getAllByRole("button", { name: "Grid settings" })[0]);
+
+        expect(
+            screen.getByRole("button", { name: "Enable event text scroll" })
+        ).toBeInTheDocument();
+        await waitFor(() =>
+            expect(window.localStorage.getItem(storageKeys.gridFollowScroll)).toBe("false")
+        );
     });
 
     it("should clear open overlap popup when switching to list view", async () => {

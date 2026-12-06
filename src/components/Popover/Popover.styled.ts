@@ -1,7 +1,7 @@
 import { css, styled } from "styled-components";
 
 import { scrollbar } from "../../styles/mixins";
-import { borderWidth } from "../../styles/stylePrimitives";
+import { borderWidth, zIndex } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { textStyle, typography } from "../../styles/typography";
 
@@ -14,7 +14,7 @@ export const PopoverAnchor = styled.div<{ $align: PopoverAlign }>`
 `;
 
 export const PopoverPanel = styled.div`
-    z-index: 30;
+    z-index: ${zIndex.popover};
     min-height: 100px;
     display: grid;
     align-content: start;

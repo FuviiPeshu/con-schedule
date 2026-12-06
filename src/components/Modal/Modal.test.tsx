@@ -30,6 +30,7 @@ describe("Components / Modal", () => {
         setup();
 
         expect(pageElements.dialog).toHaveAttribute("open");
+        expect(pageElements.dialog).toHaveStyle({ zIndex: "1000" });
         expect(pageElements.dialog.parentElement).toBe(document.body);
         expect(screen.getByText("Modal content")).toBeInTheDocument();
     });

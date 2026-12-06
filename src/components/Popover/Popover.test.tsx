@@ -53,6 +53,7 @@ describe("Components / Popover", () => {
         await user.click(pageElements.trigger);
 
         expect(pageElements.panel).toBeInTheDocument();
+        expect(pageElements.panel).toHaveStyle({ zIndex: "100" });
         expect(screen.getByRole("textbox", { name: "Inner search" })).toHaveFocus();
     });
 

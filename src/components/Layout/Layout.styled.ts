@@ -5,6 +5,7 @@ import { media } from "../../styles/media";
 import { duration, easing } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { textStyle, typography } from "../../styles/typography";
+import { scrollTimeline } from "../FloatingActionCorner";
 
 const feedPulse = keyframes`
     0%, 100% {
@@ -25,6 +26,7 @@ export const Shell = styled.div`
     flex-direction: column;
     overflow: hidden;
     background: ${theme.surfaceBase};
+    timeline-scope: ${scrollTimeline.content}, ${scrollTimeline.grid};
 
     ${media.mobile} {
         height: auto;

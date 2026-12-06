@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { css, styled } from "styled-components";
 
 import { ButtonLinkComponent } from "../../components/Button";
+import { scrollTimeline } from "../../components/FloatingActionCorner";
 import { EventState } from "../../schedule.types";
 import { media } from "../../styles/media";
 import { borderWidth, textBlockMaxWidth, transition } from "../../styles/stylePrimitives";
@@ -28,6 +29,7 @@ export const Panel = styled.article<{ $loading?: boolean }>`
     min-width: 0;
     min-height: 100%;
     overflow: auto;
+    scroll-timeline: ${scrollTimeline.content} block;
     padding: ${HEADER_TOP_OFFSET}px 0 0;
 `;
 

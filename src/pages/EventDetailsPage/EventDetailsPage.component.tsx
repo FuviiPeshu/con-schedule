@@ -4,6 +4,7 @@ import { TfiBackLeft } from "react-icons/tfi";
 
 import { BackToScheduleLinkComponent } from "../../components/BackToScheduleLink";
 import { ModalComponent } from "../../components/Modal";
+import { useScrollPanel } from "../../components/ScrollToTopCorner";
 import { useSchedule } from "../../hooks/useSchedule";
 import { EventState } from "../../schedule.types";
 import {
@@ -70,6 +71,7 @@ export const EventDetailsPage = () => {
         [location.search]
     );
     const { data, isLoading } = useSchedule();
+    const registerScrollPanel = useScrollPanel();
 
     const event = data?.events.find((candidate) => String(candidate.id) === eventId);
     const imageUrl = event?.image ?? "";
@@ -99,7 +101,7 @@ export const EventDetailsPage = () => {
     return isLoading ? (
         <Panel $loading>Loading event data...</Panel>
     ) : (
-        <Panel>
+        <Panel ref={registerScrollPanel}>
             {event ? (
                 <DetailsWrapper>
                     <DetailsHeader>

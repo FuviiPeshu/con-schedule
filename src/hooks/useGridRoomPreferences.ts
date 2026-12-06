@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 
 import { storageKeys } from "../utils/storage.utils";
@@ -79,6 +79,11 @@ export const useGridRoomPreferences = () => {
         ]);
     };
 
+    const resetRoomPreferences = useCallback(() => {
+        setHiddenRooms([]);
+        setRoomWidthOverrides({});
+    }, [setHiddenRooms, setRoomWidthOverrides]);
+
     const updateRoomWidth = (roomName: string, width: number) => {
         setRoomWidthOverrides((currentWidths) => ({
             ...currentWidths,
@@ -137,6 +142,7 @@ export const useGridRoomPreferences = () => {
         roomWidthOverrides,
         toggleRoom,
         setVisibleRooms,
+        resetRoomPreferences,
         startRoomResize,
         moveRoomResize,
         finishRoomResize,

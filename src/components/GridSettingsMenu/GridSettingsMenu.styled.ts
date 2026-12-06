@@ -2,7 +2,6 @@ import { css, styled } from "styled-components";
 
 import { theme } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
-import { ButtonComponent } from "../Button";
 import { popoverItem, popoverList } from "../Popover/Popover.styled";
 
 export const GridSettingsTrigger = styled.button<{ $compact: boolean }>`
@@ -44,22 +43,6 @@ export const GridSettingsCaret = styled.span`
         width: 12px;
         height: 12px;
     }
-`;
-
-export const GridSettingsCornerTrigger = styled(ButtonComponent)`
-    border-left: 0;
-
-    &:not(:disabled):hover,
-    &:focus-visible,
-    &[aria-expanded="true"] {
-        background: ${theme.surfaceHover};
-        color: ${theme.primaryAction};
-    }
-`;
-
-export const GridSettingsCornerIcon = styled.div`
-    width: 32px;
-    height: 32px;
 `;
 
 export const GridSettingsList = styled.div`

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
     TfiAngleDown,
+    TfiBackLeft,
     TfiControlShuffle,
     TfiLayoutSidebar2,
     TfiLayoutSlider,
@@ -8,11 +9,10 @@ import {
 } from "react-icons/tfi";
 
 import { CheckboxIcon } from "../Checkbox/Checkbox.styled";
+import { FloatingActionButton } from "../FloatingActionCorner";
 import { PopoverComponent } from "../Popover";
 import {
     GridSettingsCaret,
-    GridSettingsCornerIcon,
-    GridSettingsCornerTrigger,
     GridSettingsItem,
     GridSettingsItemIcon,
     GridSettingsList,
@@ -24,25 +24,26 @@ export interface GridSettingsMenuProps {
     followScroll: boolean;
     onFollowScrollChange: (followScroll: boolean) => void;
     onManageRooms: () => void;
+    onResetView: () => void;
     /** Shows the button without its label */
     compact?: boolean;
-    /** Shows the gear-only button for the grid corner */
-    corner?: boolean;
+    floating?: boolean;
 }
 
-export type GridSettingsActions = Omit<GridSettingsMenuProps, "compact" | "corner">;
+export type GridSettingsActions = Omit<GridSettingsMenuProps, "compact" | "floating">;
 
 export const GridSettingsMenuComponent = ({
     onSwapOrientation,
     followScroll,
     onFollowScrollChange,
     onManageRooms,
+    onResetView,
     compact = false,
-    corner = false,
+    floating = false,
 }: GridSettingsMenuProps) => {
     const [open, setOpen] = useState(false);
 
-    const choose = (action: () => void) => () => {
+    const handleAction = (action: () => void) => () => {
         setOpen(false);
         action();
     };
@@ -54,8 +55,8 @@ export const GridSettingsMenuComponent = ({
             label="Grid settings"
             align="stretch"
             trigger={
-                corner ? (
-                    <GridSettingsCornerTrigger
+                floating ? (
+                    <FloatingActionButton
                         variant="icon"
                         aria-label="Grid settings"
                         title="Grid settings"
@@ -63,10 +64,8 @@ export const GridSettingsMenuComponent = ({
                         aria-expanded={open}
                         onClick={() => setOpen((isOpen) => !isOpen)}
                     >
-                        <GridSettingsCornerIcon aria-hidden="true">
-                            <TfiSettings aria-hidden="true" focusable="false" />
-                        </GridSettingsCornerIcon>
-                    </GridSettingsCornerTrigger>
+                        <TfiSettings aria-hidden="true" focusable="false" />
+                    </FloatingActionButton>
                 ) : (
                     <GridSettingsTrigger
                         type="button"
@@ -92,7 +91,7 @@ export const GridSettingsMenuComponent = ({
                 <GridSettingsItem
                     type="button"
                     data-popover-item
-                    onClick={choose(onSwapOrientation)}
+                    onClick={handleAction(onSwapOrientation)}
                 >
                     <GridSettingsItemIcon aria-hidden="true">
                         <TfiControlShuffle aria-hidden="true" focusable="false" />
@@ -102,18 +101,32 @@ export const GridSettingsMenuComponent = ({
                 <GridSettingsItem
                     type="button"
                     data-popover-item
-                    onClick={choose(() => onFollowScrollChange(!followScroll))}
+                    onClick={handleAction(() => onFollowScrollChange(!followScroll))}
                 >
                     <GridSettingsItemIcon aria-hidden="true">
                         <TfiLayoutSlider aria-hidden="true" focusable="false" />
                     </GridSettingsItemIcon>
                     {followScroll ? "Disable" : "Enable"} event text scroll
                 </GridSettingsItem>
-                <GridSettingsItem type="button" data-popover-item onClick={choose(onManageRooms)}>
+                <GridSettingsItem
+                    type="button"
+                    data-popover-item
+                    onClick={handleAction(onManageRooms)}
+                >
                     <GridSettingsItemIcon aria-hidden="true">
                         <TfiLayoutSidebar2 aria-hidden="true" focusable="false" />
                     </GridSettingsItemIcon>
                     Manage visible rooms
+                </GridSettingsItem>
+                <GridSettingsItem
+                    type="button"
+                    data-popover-item
+                    onClick={handleAction(onResetView)}
+                >
+                    <GridSettingsItemIcon aria-hidden="true">
+                        <TfiBackLeft aria-hidden="true" focusable="false" />
+                    </GridSettingsItemIcon>
+                    Reset view
                 </GridSettingsItem>
             </GridSettingsList>
         </PopoverComponent>

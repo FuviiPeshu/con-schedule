@@ -6,7 +6,7 @@ import {
     SegmentedGroup,
 } from "../SegmentedButtonGroup/SegmentedButtonGroup.styled";
 
-export const ViewControls = styled.div<{ $collapsed?: boolean }>`
+export const ViewControls = styled.div<{ $collapsed?: boolean; $gridView?: boolean }>`
     display: flex;
     flex: 0 0 auto;
     flex-direction: column;
@@ -14,6 +14,14 @@ export const ViewControls = styled.div<{ $collapsed?: boolean }>`
     gap: 8px;
     min-height: 64px;
     margin-bottom: 16px;
+
+    ${({ $collapsed, $gridView }) =>
+        !$collapsed &&
+        css`
+            > :last-child {
+                align-self: ${$gridView ? "flex-end" : "flex-start"};
+            }
+        `}
 
     ${({ $collapsed }) =>
         $collapsed &&

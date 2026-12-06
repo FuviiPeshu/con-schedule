@@ -6,6 +6,7 @@ import { borderWidth } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { fontSize, textStyle } from "../../styles/typography";
 import { ButtonComponent } from "../Button";
+import { FloatingActionSlot, scrollTimeline } from "../FloatingActionCorner";
 
 const stickyFirstColumn = css`
     position: sticky;
@@ -55,6 +56,7 @@ export const GridScrollViewport = styled.div<{ $panning: boolean; $empty: boolea
     width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
+    scroll-timeline: ${scrollTimeline.grid} x;
     cursor: ${({ $panning }) => ($panning ? "grabbing" : "grab")};
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -179,6 +181,37 @@ export const GridHeaderCorner = styled.div`
     ${stickyFirstColumn}
     z-index: 4;
     display: grid;
+    min-height: 64px;
+`;
+
+export const GridResetViewButton = styled(ButtonComponent)`
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 32px;
+    padding: 0 4px;
+    border-left: 0;
+    color: ${theme.textSubtle};
+
+    svg {
+        display: block;
+        width: 16px;
+        height: 16px;
+    }
+
+    &:not(:disabled):hover,
+    &:focus-visible {
+        background: ${theme.surfaceHover};
+        color: ${theme.primaryAction};
+    }
+`;
+
+export const GridScrollToLeftSlot = styled(FloatingActionSlot)`
+    order: -1; // leftmost in the corner
 `;
 
 export const GridRoomLabel = styled.div`

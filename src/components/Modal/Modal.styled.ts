@@ -1,10 +1,12 @@
 import { styled } from "styled-components";
 
+import { zIndex } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { ButtonComponent } from "../Button";
 
 export const ModalDialog = styled.dialog`
     position: fixed;
+    z-index: ${zIndex.modal};
     inset: 0;
     display: grid;
     place-items: center;

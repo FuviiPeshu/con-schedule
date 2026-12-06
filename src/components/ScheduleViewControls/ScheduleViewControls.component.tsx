@@ -29,13 +29,14 @@ export const ScheduleViewControlsComponent = ({
     gridSettings,
     collapsed = false,
 }: ScheduleViewControlsProps) => (
-    <ViewControls $collapsed={collapsed}>
+    <ViewControls $collapsed={collapsed} $gridView={view === ScheduleView.Grid}>
         <SegmentedButtonGroupComponent
             aria-label="Schedule view"
             orientation={collapsed ? "vertical" : "horizontal"}
             options={viewOptions}
             value={view}
             onChange={onViewChange}
+            fill={!collapsed}
         />
         {view === ScheduleView.Grid ? (
             <GridSettingsMenuComponent {...gridSettings} compact={collapsed} />

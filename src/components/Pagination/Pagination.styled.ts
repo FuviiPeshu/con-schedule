@@ -5,6 +5,7 @@ import { ellipsis } from "../../styles/mixins";
 import { theme } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
 import { ButtonComponent } from "../Button";
+import { floatingActionAvoid } from "../FloatingActionCorner";
 import { PagePickerStatus, PagePickerTrigger } from "../PagePicker/PagePicker.styled";
 import { PopoverAnchor } from "../Popover/Popover.styled";
 import { SelectTrigger } from "../Select/Select.styled";
@@ -39,6 +40,8 @@ export const PaginationBar = styled.nav<{ $position: "top" | "bottom" }>`
                       }
                   `}
     }
+
+    ${floatingActionAvoid}
 `;
 
 export const PaginationRange = styled.span`

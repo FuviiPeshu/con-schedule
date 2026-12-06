@@ -31,7 +31,7 @@ export const GridRoomsDialogComponent = ({
         closeLabel="Close visible rooms"
         onClose={onClose}
     >
-        <ModalPanel $maxWidth={560}>
+        <ModalPanel $maxWidth={560} $fillOnMobile>
             <ModalPanelHeader>
                 <h2>Visible rooms</h2>
                 <ModalPanelMeta>

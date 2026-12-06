@@ -32,4 +32,18 @@ export const GlobalStyles = createGlobalStyle`
         background: ${theme.primaryAction};
         color: ${theme.textAction};
     }
+
+    /* registered number can be animated by the scroll, which floatingActionAvoid depends on */
+    @property --floating-action-reveal {
+        syntax: "<number>";
+        inherits: true;
+        initial-value: 1;
+    }
+
+    /* length of floating button's border pieces (half the edge closes the border) */
+    @property --floating-action-edge {
+        syntax: "<length-percentage>";
+        inherits: false;
+        initial-value: 50%;
+    }
 `;

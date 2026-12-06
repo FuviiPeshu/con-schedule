@@ -1,8 +1,15 @@
 import { css, styled } from "styled-components";
 
+import {
+    floatingActionRevealProgress,
+    scrollTimeline,
+} from "../../components/FloatingActionCorner";
 import { media } from "../../styles/media";
 import { scrollbar } from "../../styles/mixins";
 import { theme } from "../../styles/theme";
+import { textStyle } from "../../styles/typography";
+
+const listGutter = 16;
 
 export const SchedulePageShell = styled.div<{ $filtersOpen: boolean }>`
     --schedule-sidebar-width: ${({ $filtersOpen }) => ($filtersOpen ? "360px" : "80px")};
@@ -46,7 +53,8 @@ export const ScheduleContent = styled.div<{
     grid-area: content;
     overflow-x: hidden;
     overflow-y: auto;
-    padding: ${({ $gridMode }) => ($gridMode ? "0" : "0 16px")};
+    scroll-timeline: ${scrollTimeline.content} block;
+    padding: ${({ $gridMode }) => ($gridMode ? "0" : `8px ${listGutter}px`)};
     scrollbar-gutter: ${({ $verticalScrollbarWidth }) =>
         $verticalScrollbarWidth > 0 ? "stable" : "auto"};
     ${scrollbar()}
@@ -77,6 +85,8 @@ export const ScheduleBody = styled.div<{ $gridMode: boolean }>`
     ${media.mobile} {
         padding: ${({ $gridMode }) => ($gridMode ? "0" : "16px 20px")};
     }
+
+    ${({ $gridMode }) => !$gridMode && floatingActionRevealProgress}
 `;
 
 export const StatusText = styled.p`
@@ -87,4 +97,22 @@ export const StatusText = styled.p`
 export const ErrorBanner = styled.p`
     margin: 0 0 16px;
     color: ${theme.statusError};
+`;
+
+export const GridResetDialogActions = styled.div`
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 16px 24px 24px;
+    background: ${theme.surfaceBase};
+
+    ${media.mobile} {
+        padding: 16px;
+    }
+`;
+
+export const GridResetDialogDescription = styled.p`
+    margin: 0;
+    color: ${theme.textAccent};
+    ${textStyle({ size: "m", lineHeight: "relaxed" })}
 `;

@@ -93,6 +93,7 @@ export const SegmentedButton = styled.button<SegmentedButtonProps>`
         $fill &&
         css`
             flex: 1;
+            justify-content: space-between;
         `}
 
     ${({ $orientation }) =>

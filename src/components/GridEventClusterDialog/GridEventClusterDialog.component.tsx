@@ -30,7 +30,7 @@ export const GridEventClusterDialogComponent = ({
             onClose={onClose}
         >
             {cluster && (
-                <ModalPanel>
+                <ModalPanel $fillOnMobile>
                     <ModalPanelHeader>
                         <h2>{countLabel}</h2>
                         <ModalPanelMeta>

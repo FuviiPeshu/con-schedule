@@ -6,6 +6,7 @@ import { ellipsis, lineClamp, slashPrefix } from "../../styles/mixins";
 import { borderWidth, transition } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { fontSize, textStyle } from "../../styles/typography";
+import { floatingActionAvoid } from "../FloatingActionCorner";
 
 export const CardWrapper = styled(Link)<{ $trackColor: string }>`
     position: relative;
@@ -75,6 +76,8 @@ export const CardWrapper = styled(Link)<{ $trackColor: string }>`
         gap: 14px;
         padding: 16px 16px 16px 12px;
     }
+
+    ${floatingActionAvoid}
 `;
 
 export const TimeBlock = styled.div`

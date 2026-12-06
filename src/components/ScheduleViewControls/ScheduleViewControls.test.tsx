@@ -34,6 +34,7 @@ const setup = (
         followScroll: true,
         onFollowScrollChange: vi.fn(),
         onManageRooms: vi.fn(),
+        onResetView: vi.fn(),
     };
 
     render(
@@ -56,6 +57,11 @@ describe("Components / ScheduleViewControls", () => {
 
         expect(pageElements.listViewButton).toHaveAttribute("aria-pressed", "true");
         expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "false");
+        expect(screen.getByRole("group", { name: "Schedule view" })).toHaveStyle({
+            width: "100%",
+        });
+        expect(pageElements.listViewButton).toHaveStyle({ flex: "1" });
+        expect(pageElements.gridViewButton).toHaveStyle({ flex: "1" });
 
         fireEvent.click(pageElements.gridViewButton);
 
@@ -65,6 +71,9 @@ describe("Components / ScheduleViewControls", () => {
     it("should offer compact option in the list and report its change", () => {
         const { onListDisplayModeChange } = setup(ScheduleView.List);
 
+        expect(pageElements.compactViewCheckbox.closest("label")).toHaveStyle({
+            alignSelf: "flex-start",
+        });
         fireEvent.click(pageElements.compactViewCheckbox);
 
         expect(onListDisplayModeChange).toHaveBeenCalledWith(ListDisplayMode.Compact);
@@ -85,6 +94,9 @@ describe("Components / ScheduleViewControls", () => {
 
         expect(pageElements.compactViewCheckboxIfPresent).not.toBeInTheDocument();
         expect(pageElements.gridSettingsButton).toHaveTextContent("Settings");
+        expect(pageElements.gridSettingsButton.parentElement).toHaveStyle({
+            alignSelf: "flex-end",
+        });
 
         fireEvent.click(pageElements.gridSettingsButton);
         fireEvent.click(screen.getByRole("button", { name: "Manage visible rooms" }));
@@ -107,8 +119,14 @@ describe("Components / ScheduleViewControls", () => {
 
         expect(pageElements.listViewButton).toHaveAttribute("aria-pressed", "true");
         expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "false");
+        expect(screen.getByRole("group", { name: "Schedule view" })).toHaveStyle({
+            width: "42px",
+        });
         expect(pageElements.listViewButton.querySelector("svg")).toBeInTheDocument();
         expect(pageElements.compactViewCheckbox).toBeChecked();
+        expect(pageElements.compactViewCheckbox.closest("label")).not.toHaveStyle({
+            alignSelf: "flex-start",
+        });
         expect(screen.queryByText("Compact")).not.toBeInTheDocument();
 
         fireEvent.click(pageElements.gridViewButton);
@@ -123,6 +141,9 @@ describe("Components / ScheduleViewControls", () => {
 
         expect(pageElements.compactViewCheckboxIfPresent).not.toBeInTheDocument();
         expect(pageElements.gridSettingsButton).not.toHaveTextContent("Settings");
+        expect(pageElements.gridSettingsButton.parentElement).not.toHaveStyle({
+            alignSelf: "flex-end",
+        });
         expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "true");
     });
 });

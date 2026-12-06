@@ -1,11 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocation, useSearchParams } from "react-router-dom";
 
 import type { EventSlot } from "../../api";
+import { ButtonComponent } from "../../components/Button";
+import { GridSettingsMenuComponent } from "../../components/GridSettingsMenu";
 import type { GridSettingsActions } from "../../components/GridSettingsMenu";
 import { GridViewComponent } from "../../components/GridView";
 import { ListViewComponent } from "../../components/ListView";
+import { ModalComponent } from "../../components/Modal";
+import { ModalPanel, ModalPanelDivider, ModalPanelHeader } from "../../components/ModalPanel";
 import { ScheduleFiltersPanel } from "../../components/ScheduleFiltersPanel";
+import {
+    useFloatingControlsRow,
+    usePlainFloatingActions,
+    useScrollPanel,
+} from "../../components/ScrollToTopCorner";
 import { inputDebounceMs, scheduleQueryKeys } from "../../configuration";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { usePersistedState } from "../../hooks/usePersistedState";
@@ -29,6 +39,8 @@ import { readStoredScheduleView, resolveScheduleView } from "../../utils/schedul
 import { booleanOr, oneOf, storageKeys, writeStoredValue } from "../../utils/storage.utils";
 import {
     ErrorBanner,
+    GridResetDialogActions,
+    GridResetDialogDescription,
     ScheduleBody,
     ScheduleContent,
     SchedulePageShell,
@@ -43,7 +55,10 @@ const noEvents: EventSlot[] = []; // stable reference so memos keyed on the even
 export const SchedulePage = () => {
     const [verticalScrollbarWidth, setVerticalScrollbarWidth] = useState(0);
     const [roomsDialogOpen, setRoomsDialogOpen] = useState(false);
+    const [resetViewDialogOpen, setResetViewDialogOpen] = useState(false);
+    const [gridResetVersion, setGridResetVersion] = useState(0);
     const [scheduleView, setScheduleView] = useState<ScheduleView>(readStoredScheduleView);
+
     const [filtersOpen, setFiltersOpen] = usePersistedState(
         storageKeys.filtersOpen,
         booleanOr(true)
@@ -56,15 +71,21 @@ export const SchedulePage = () => {
         storageKeys.gridOrientation,
         parseGridOrientation
     );
+    const defaultGridFollowScroll =
+        typeof window === "undefined" ||
+        typeof window.matchMedia !== "function" ||
+        !window.matchMedia(mediaQuery.touch).matches;
     const [gridFollowScroll, setGridFollowScroll] = usePersistedState(
         storageKeys.gridFollowScroll,
-        booleanOr(true)
+        booleanOr(defaultGridFollowScroll)
     );
 
     const location = useLocation();
     const { data, isLoading, isError } = useSchedule();
     const [searchParams, setSearchParams] = useSearchParams();
     const scheduleContentRef = useRef<HTMLDivElement>(null);
+    const registerScrollPanel = useScrollPanel();
+    const floatingControlsRow = useFloatingControlsRow();
     const events = data?.events ?? noEvents;
 
     const filters = useMemo<ScheduleFilters>(
@@ -107,6 +128,7 @@ export const SchedulePage = () => {
         followScroll: gridFollowScroll,
         onFollowScrollChange: setGridFollowScroll,
         onManageRooms: () => setRoomsDialogOpen(true),
+        onResetView: () => setResetViewDialogOpen(true),
     };
 
     const appliedFilters = useMemo<ScheduleFilters>(
@@ -192,6 +214,14 @@ export const SchedulePage = () => {
         [setSearchParams]
     );
 
+    const handleScheduleContentRef = useCallback(
+        (element: HTMLDivElement | null) => {
+            scheduleContentRef.current = element;
+            registerScrollPanel(element);
+        },
+        [registerScrollPanel]
+    );
+
     const resetPagePosition = (params: URLSearchParams) => {
         if (activeScheduleView === ScheduleView.List) {
             params.set(scheduleQueryKeys.page, "1");
@@ -262,6 +292,21 @@ export const SchedulePage = () => {
         }
     };
 
+    const confirmGridReset = () => {
+        setGridOrientation(GridOrientation.Rooms);
+        setGridFollowScroll(defaultGridFollowScroll);
+        setGridResetVersion((version) => version + 1);
+        setResetViewDialogOpen(false);
+        writeStoredValue(storageKeys.gridScrollX, 0);
+        writeStoredValue(storageKeys.gridScrollY, 0);
+
+        if (scheduleContentRef.current) {
+            scheduleContentRef.current.scrollTop = 0;
+        }
+    };
+
+    usePlainFloatingActions(isGridView); // grid has its own controls for floating action buttons
+
     return isLoading ? (
         <StatusText>Loading schedule...</StatusText>
     ) : !data ? (
@@ -283,7 +328,7 @@ export const SchedulePage = () => {
                 onClear={clearFilters}
             />
             <ScheduleContent
-                ref={scheduleContentRef}
+                ref={handleScheduleContentRef}
                 data-testid="schedule-content"
                 onScroll={handleScheduleScroll}
                 $gridMode={activeScheduleView === ScheduleView.Grid}
@@ -299,6 +344,8 @@ export const SchedulePage = () => {
                             updateSearchParams={updateSearchParams}
                             orientation={gridOrientation}
                             followScroll={gridFollowScroll}
+                            defaultFollowScroll={defaultGridFollowScroll}
+                            resetVersion={gridResetVersion}
                             gridSettings={gridSettings}
                             roomsDialogOpen={roomsDialogOpen}
                             onRoomsDialogClose={() => setRoomsDialogOpen(false)}
@@ -314,6 +361,40 @@ export const SchedulePage = () => {
                     )}
                 </ScheduleBody>
             </ScheduleContent>
+            {isGridView &&
+                floatingControlsRow &&
+                createPortal(
+                    <GridSettingsMenuComponent {...gridSettings} floating />,
+                    floatingControlsRow
+                )}
+            <ModalComponent
+                open={resetViewDialogOpen}
+                onClose={() => setResetViewDialogOpen(false)}
+                label="Reset grid view"
+                closeLabel="Close reset view confirmation"
+            >
+                <ModalPanel $maxWidth={560}>
+                    <ModalPanelHeader>
+                        <h2>Reset grid view?</h2>
+                        <GridResetDialogDescription>
+                            This restores the default orientation, room visibility, column widths,
+                            and event text scrolling for this device.
+                        </GridResetDialogDescription>
+                    </ModalPanelHeader>
+                    <ModalPanelDivider />
+                    <GridResetDialogActions>
+                        <ButtonComponent
+                            variant="secondary"
+                            onClick={() => setResetViewDialogOpen(false)}
+                        >
+                            Cancel
+                        </ButtonComponent>
+                        <ButtonComponent variant="primary" onClick={confirmGridReset}>
+                            Reset view
+                        </ButtonComponent>
+                    </GridResetDialogActions>
+                </ModalPanel>
+            </ModalComponent>
         </SchedulePageShell>
     );
 };

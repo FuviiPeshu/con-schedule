@@ -4,6 +4,7 @@ import { borderWidth } from "../../styles/stylePrimitives";
 import { theme } from "../../styles/theme";
 import { textStyle, typography } from "../../styles/typography";
 import { CardWrapper } from "../EventCard/EventCard.styled";
+import { floatingActionAvoid } from "../FloatingActionCorner";
 import { StripedDivider } from "../StripedDivider";
 
 export const ListViewPanel = styled.section`
@@ -19,6 +20,8 @@ export const DayMarker = styled.div`
     &:not(:first-of-type) {
         padding-top: 32px;
     }
+
+    ${floatingActionAvoid}
 `;
 
 export const EventList = styled.div`
@@ -43,6 +46,8 @@ export const CompactEventRow = styled.div`
     align-items: stretch;
     min-width: 0;
     padding: 8px 0;
+
+    ${floatingActionAvoid}
 `;
 
 export const CompactEventTime = styled.time`

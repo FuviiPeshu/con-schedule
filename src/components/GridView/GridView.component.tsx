@@ -1,7 +1,8 @@
-import { useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo } from "react";
 import type { CSSProperties, FC } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
-import { TfiClose } from "react-icons/tfi";
+import { TfiArrowLeft, TfiBackLeft, TfiClose } from "react-icons/tfi";
 
 import type { EventSlot } from "../../api";
 import { scheduleQueryKeys } from "../../configuration";
@@ -29,6 +30,7 @@ import {
     getGridRooms,
     getGridTimeLabel,
 } from "../../utils/scheduleEvents.utils";
+import { FloatingActionButton, scrollTimeline } from "../FloatingActionCorner";
 import { GridDayPickerComponent } from "../GridDayPicker";
 import { GridEventCardComponent } from "../GridEventCard";
 import { GridEventClusterComponent } from "../GridEventCluster";
@@ -37,8 +39,8 @@ import {
     gridEventClusterDialogId,
 } from "../GridEventClusterDialog";
 import { GridRoomsDialogComponent } from "../GridRoomsDialog";
-import { GridSettingsMenuComponent } from "../GridSettingsMenu";
 import type { GridSettingsActions } from "../GridSettingsMenu";
+import { useFloatingControlsRow } from "../ScrollToTopCorner";
 import {
     GridCanvas,
     GridEmpty,
@@ -50,12 +52,14 @@ import {
     GridHours,
     GridItems,
     GridLane,
+    GridResetViewButton,
     GridRoomDivider,
     GridRoomHeader,
     GridRoomHeaderViewport,
     GridRoomHide,
     GridRoomLabel,
     GridRoomResizeHandle,
+    GridScrollToLeftSlot,
     GridScrollViewport,
     GridTimeHeaderLabel,
     GridTimeHeaderTimeline,
@@ -80,6 +84,8 @@ interface GridViewProps {
     updateSearchParams: (update: (params: URLSearchParams) => void) => void;
     orientation: GridOrientation;
     followScroll: boolean;
+    defaultFollowScroll: boolean;
+    resetVersion: number;
     gridSettings: GridSettingsActions;
     roomsDialogOpen: boolean;
     onRoomsDialogClose: () => void;
@@ -92,11 +98,14 @@ export const GridViewComponent: FC<GridViewProps> = ({
     updateSearchParams,
     orientation,
     followScroll,
+    defaultFollowScroll,
+    resetVersion,
     gridSettings,
     roomsDialogOpen,
     onRoomsDialogClose,
 }) => {
     const [searchParams] = useSearchParams();
+    const floatingControlsRow = useFloatingControlsRow();
 
     const { gridDays, disabledGridDays, activeDay, setSelectedDay } = useGridSchedule({
         events,
@@ -110,6 +119,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
         roomWidthOverrides,
         toggleRoom,
         setVisibleRooms,
+        resetRoomPreferences,
         startRoomResize,
         moveRoomResize,
         finishRoomResize,
@@ -124,6 +134,11 @@ export const GridViewComponent: FC<GridViewProps> = ({
         () => allRooms.filter((room) => !hiddenRoomSet.has(room.value)),
         [allRooms, hiddenRoomSet]
     );
+    const hasCustomizations =
+        orientation !== GridOrientation.Rooms ||
+        followScroll !== defaultFollowScroll ||
+        hiddenRoomSet.size > 0 ||
+        Object.keys(roomWidthOverrides).length > 0;
     const scheduleRooms = useMemo(() => getAllGridRooms(events), [events]);
     const dayRoomValues = useMemo(() => allRooms.map((room) => room.value), [allRooms]);
     const visibleScheduleRoomValues = useMemo(
@@ -277,6 +292,31 @@ export const GridViewComponent: FC<GridViewProps> = ({
         minute >= Math.floor(activeBounds.startMinute / 60) * 60 &&
         minute <= Math.ceil(activeBounds.endMinute / 60) * 60;
 
+    const scrollGridToLeft = () => viewportRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+
+    useEffect(() => {
+        if (resetVersion === 0) {
+            return;
+        }
+
+        resetRoomPreferences();
+        syncHorizontalScroll(0);
+    }, [resetVersion, resetRoomPreferences, syncHorizontalScroll]);
+
+    useLayoutEffect(() => {
+        const scrollbar = horizontalScrollRef.current;
+        if (!scrollbar) {
+            return;
+        }
+
+        const root = document.documentElement;
+        root.style.setProperty("--grid-scrollbar-height", `${scrollbar.offsetHeight}px`);
+
+        return () => {
+            root.style.removeProperty("--grid-scrollbar-height");
+        };
+    }, [hasHorizontalOverflow, horizontalScrollRef]);
+
     return (
         <GridViewWrapper>
             <GridDayPickerComponent
@@ -296,7 +336,17 @@ export const GridViewComponent: FC<GridViewProps> = ({
                         }}
                     >
                         <GridHeaderCorner>
-                            <GridSettingsMenuComponent {...gridSettings} corner />
+                            <GridResetViewButton
+                                variant="secondary"
+                                size="s"
+                                aria-label="Reset view"
+                                title="Reset view"
+                                disabled={!hasCustomizations}
+                                onClick={gridSettings.onResetView}
+                            >
+                                Reset
+                                <TfiBackLeft aria-hidden="true" focusable="false" />
+                            </GridResetViewButton>
                         </GridHeaderCorner>
                         {orientation === GridOrientation.Rooms ? (
                             gridRooms.map((room, roomIndex) => (
@@ -505,6 +555,23 @@ export const GridViewComponent: FC<GridViewProps> = ({
                     </GridHorizontalScroll>
                 )}
             </GridViewport>
+            {hasHorizontalOverflow &&
+                floatingControlsRow &&
+                createPortal(
+                    <GridScrollToLeftSlot $timeline={scrollTimeline.grid}>
+                        <FloatingActionButton
+                            variant="icon"
+                            aria-label="Scroll grid to left"
+                            title="Scroll grid to left"
+                            onClick={scrollGridToLeft}
+                            $axis="width"
+                            $timeline={scrollTimeline.grid}
+                        >
+                            <TfiArrowLeft aria-hidden="true" focusable="false" />
+                        </FloatingActionButton>
+                    </GridScrollToLeftSlot>,
+                    floatingControlsRow
+                )}
             <GridEventClusterDialogComponent cluster={overlap.cluster} onClose={overlap.close} />
             <GridRoomsDialogComponent
                 open={roomsDialogOpen}
