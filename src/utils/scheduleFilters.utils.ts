@@ -3,7 +3,7 @@ import type { FilterOption, FilterOptions, ScheduleFilters } from "../schedule.t
 import { formatScheduleDay, formatScheduleDayTooltip, isDateDayKey } from "./dateTime.utils";
 import { normalizeText } from "./text.utils";
 
-export const emptyFilters: ScheduleFilters = {
+export const EMPTY_FILTERS: ScheduleFilters = {
     room: [],
     date: "",
     tag: [],

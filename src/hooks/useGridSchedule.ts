@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 
 import type { EventSlot } from "../api";
-import { scheduleQueryKeys } from "../configuration";
+import { SCHEDULE_QUERY_KEYS } from "../configuration";
 import { getGridDays } from "../utils/scheduleEvents.utils";
 
 interface UseGridScheduleParams {
@@ -40,17 +40,17 @@ export const useGridSchedule = ({
         }
 
         updateSearchParams((nextParams) => {
-            nextParams.delete(scheduleQueryKeys.page);
-            nextParams.delete(scheduleQueryKeys.overlap);
-            nextParams.set(scheduleQueryKeys.date, activeDay);
+            nextParams.delete(SCHEDULE_QUERY_KEYS.page);
+            nextParams.delete(SCHEDULE_QUERY_KEYS.overlap);
+            nextParams.set(SCHEDULE_QUERY_KEYS.date, activeDay);
         });
     }, [activeDay, selectedDay, updateSearchParams]);
 
     const setSelectedDay = (day: string) => {
         updateSearchParams((nextParams) => {
-            nextParams.delete(scheduleQueryKeys.overlap);
-            nextParams.set(scheduleQueryKeys.date, day);
-            nextParams.delete(scheduleQueryKeys.page);
+            nextParams.delete(SCHEDULE_QUERY_KEYS.overlap);
+            nextParams.set(SCHEDULE_QUERY_KEYS.date, day);
+            nextParams.delete(SCHEDULE_QUERY_KEYS.page);
         });
     };
 

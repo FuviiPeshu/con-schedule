@@ -4,7 +4,7 @@ import { ModalPanel, ModalPanelDivider, ModalPanelHeader, ModalPanelMeta } from 
 import { MultiSelectPanelComponent } from "../MultiSelect";
 import { GridRoomsDialogBody } from "./GridRoomsDialog.styled";
 
-export const gridRoomsDialogId = "grid-rooms-dialog";
+export const GRID_ROOMS_DIALOG_ID = "grid-rooms-dialog";
 
 interface GridRoomsDialogProps {
     open: boolean;
@@ -25,7 +25,7 @@ export const GridRoomsDialogComponent = ({
     onVisibleRoomsChange,
 }: GridRoomsDialogProps) => (
     <ModalComponent
-        id={gridRoomsDialogId}
+        id={GRID_ROOMS_DIALOG_ID}
         open={open}
         label="Visible rooms"
         closeLabel="Close visible rooms"

@@ -1,8 +1,8 @@
 import { css, styled } from "styled-components";
 
-import { media } from "../../styles/media";
+import { MEDIA } from "../../styles/media";
 import { ellipsis } from "../../styles/mixins";
-import { theme } from "../../styles/theme";
+import { THEME } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
 import { ButtonComponent } from "../Button";
 import { floatingActionAvoid } from "../FloatingActionCorner";
@@ -19,7 +19,7 @@ export const PaginationBar = styled.nav<{ $position: "top" | "bottom" }>`
     margin: 16px 0 8px;
     text-transform: uppercase;
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         grid-template-columns: minmax(0, 1fr) auto;
         grid-template-areas:
             "range size"
@@ -47,11 +47,11 @@ export const PaginationBar = styled.nav<{ $position: "top" | "bottom" }>`
 export const PaginationRange = styled.span`
     grid-area: range;
     min-width: 0;
-    color: ${theme.primaryAccent};
+    color: ${THEME.primaryAccent};
     ${textStyle({ size: "m", spacing: "s" })}
     ${ellipsis}
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         white-space: normal;
     }
 `;
@@ -64,7 +64,7 @@ export const PaginationControls = styled.div`
     gap: 8px;
     min-width: 0;
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         ${PopoverAnchor}, ${PagePickerStatus} {
             flex: 1 1 auto;
             min-width: 0;
@@ -78,7 +78,7 @@ export const PaginationControls = styled.div`
 `;
 
 export const PaginationStepButton = styled(ButtonComponent)`
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         flex: none;
         min-width: 40px;
         min-height: 40px;
@@ -92,14 +92,14 @@ export const PageSizeControl = styled.label`
     grid-area: size;
     justify-self: end;
     min-width: 0;
-    color: ${theme.textSubtle};
+    color: ${THEME.textSubtle};
     ${textStyle({ size: "m", spacing: "s" })}
 
     ${PopoverAnchor} {
         min-width: 100px;
     }
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         ${SelectTrigger} {
             min-height: 40px;
         }
@@ -108,9 +108,9 @@ export const PageSizeControl = styled.label`
 
 export const PageSizeLabel = styled.span`
     flex: 0 1 auto;
-    color: ${theme.primaryAccent};
+    color: ${THEME.primaryAccent};
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         position: absolute;
         width: 1px;
         height: 1px;

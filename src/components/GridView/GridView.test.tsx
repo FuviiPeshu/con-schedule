@@ -1,5 +1,5 @@
 import { MemoryRouter } from "react-router-dom";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -8,7 +8,7 @@ import {
 } from "../../__mocks__/schedule.mocks";
 import type { EventSlot } from "../../api";
 import { GridOrientation } from "../../schedule.types";
-import { storageKeys } from "../../utils/storage.utils";
+import { STORAGE_KEYS } from "../../utils/storage.utils";
 import { FloatingActionsContext } from "../ScrollToTopCorner";
 import { GridViewComponent } from "./GridView.component";
 
@@ -58,6 +58,11 @@ const readUpdateParams = (updateSearchParams: ReturnType<typeof vi.fn>, query = 
     const params = new URLSearchParams(query);
     updateSearchParams.mock.calls[0][0](params);
     return params;
+};
+
+const focusWithKeyboard = (element: HTMLElement) => {
+    fireEvent.keyDown(document.body, { key: "Tab" });
+    act(() => element.focus());
 };
 
 describe("Components / GridView", () => {
@@ -241,7 +246,7 @@ describe("Components / GridView", () => {
             id: 800 + index,
             title: `Hidden-room event ${index + 1}`,
         }));
-        window.localStorage.setItem(storageKeys.gridHiddenRooms, JSON.stringify(["Auditorium"]));
+        window.localStorage.setItem(STORAGE_KEYS.gridHiddenRooms, JSON.stringify(["Auditorium"]));
 
         renderGrid({ events: denseEvents, entry: "/?date=2026-08-20&overlap=800" });
 
@@ -329,7 +334,7 @@ describe("Components / GridView", () => {
         fireEvent.keyDown(handle, { key: "ArrowRight" });
 
         const storedWidths = JSON.parse(
-            window.localStorage.getItem(storageKeys.gridRoomWidths) ?? "{}"
+            window.localStorage.getItem(STORAGE_KEYS.gridRoomWidths) ?? "{}"
         ) as Record<string, number>;
         expect(storedWidths.Auditorium).toBe(266);
     });
@@ -368,7 +373,7 @@ describe("Components / GridView", () => {
         renderGrid();
 
         fireEvent.mouseEnter(pageElements.openingEventLink);
-        fireEvent.focus(pageElements.openingEventLink);
+        focusWithKeyboard(pageElements.openingEventLink);
         fireEvent.mouseLeave(pageElements.openingEventLink);
 
         expect(screen.getByText("Auditorium").closest("div")).toHaveAttribute(
@@ -377,7 +382,7 @@ describe("Components / GridView", () => {
         );
         expect(screen.getByText("18:00")).toHaveAttribute("data-highlighted", "true");
 
-        fireEvent.blur(pageElements.openingEventLink);
+        act(() => pageElements.openingEventLink.blur());
 
         expect(screen.getByText("Auditorium").closest("div")).not.toHaveAttribute(
             "data-highlighted"
@@ -397,10 +402,20 @@ describe("Components / GridView", () => {
 
         expect(pageElements.secondRoomEventLink).not.toHaveStyle({ opacity: "0.32" });
 
-        fireEvent.focus(pageElements.secondRoomEventLink);
+        focusWithKeyboard(pageElements.secondRoomEventLink);
 
         expect(pageElements.openingEventLink).toHaveStyle({ opacity: "0.32" });
         expect(pageElements.secondRoomEventLink).not.toHaveStyle({ opacity: "0.32" });
+    });
+
+    it("should not dim other events for focus that is not visible", () => {
+        renderGrid();
+
+        fireEvent.mouseDown(pageElements.secondRoomEventLink); // like focus that closing dialog gives back after click
+        act(() => pageElements.secondRoomEventLink.focus());
+
+        expect(pageElements.secondRoomEventLink).toHaveFocus();
+        expect(pageElements.openingEventLink).not.toHaveStyle({ opacity: "0.32" });
     });
 
     it("should dim events outside hovered cluster", () => {
@@ -425,13 +440,13 @@ describe("Components / GridView", () => {
         renderGrid({ orientation: GridOrientation.Times });
 
         const roomLabel = screen.getByText("Auditorium").closest("div");
-        fireEvent.focus(pageElements.openingEventLink);
+        focusWithKeyboard(pageElements.openingEventLink);
 
         expect(roomLabel).toHaveAttribute("data-highlighted", "true");
         expect(screen.getByText("16:00")).toHaveAttribute("data-highlighted", "true");
         expect(screen.getByText("18:00")).toHaveAttribute("data-highlighted", "true");
 
-        fireEvent.blur(pageElements.openingEventLink);
+        act(() => pageElements.openingEventLink.blur());
 
         expect(roomLabel).not.toHaveAttribute("data-highlighted");
     });
@@ -448,7 +463,7 @@ describe("Components / GridView", () => {
 
     it("should enable reset when room sizing is customized", () => {
         window.localStorage.setItem(
-            storageKeys.gridRoomWidths,
+            STORAGE_KEYS.gridRoomWidths,
             JSON.stringify({ Auditorium: 320 })
         );
         renderGrid();

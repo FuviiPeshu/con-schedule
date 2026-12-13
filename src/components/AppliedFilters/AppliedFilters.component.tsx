@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { TfiClose } from "react-icons/tfi";
 
-import { appliedFilterConfigs } from "../../configuration";
+import { APPLIED_FILTER_CONFIGS } from "../../configuration";
 import { useExpandedFilter } from "../../hooks/useExpandedFilter";
 import type { FilterOption, FilterOptions, ScheduleFilters } from "../../schedule.types";
 import {
@@ -40,7 +40,7 @@ export const AppliedFiltersComponent = ({
 }: AppliedFiltersProps) => {
     const appliedFilters = useMemo(
         () =>
-            appliedFilterConfigs.flatMap(({ filterKey, label }) => {
+            APPLIED_FILTER_CONFIGS.flatMap(({ filterKey, label }) => {
                 const value = filters[filterKey];
                 const selectedValues = Array.isArray(value) ? value : value ? [value] : [];
 

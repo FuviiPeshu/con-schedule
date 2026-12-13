@@ -6,7 +6,7 @@ import {
 } from "../__mocks__/schedule.mocks";
 import type { ScheduleFilters } from "../schedule.types";
 import {
-    emptyFilters,
+    EMPTY_FILTERS,
     eventMatchesFilters,
     formatDayKey,
     getDayKeyTitle,
@@ -25,7 +25,7 @@ const searchableEvent = {
 };
 
 const withFilters = (filters: Partial<ScheduleFilters>): ScheduleFilters => ({
-    ...emptyFilters,
+    ...EMPTY_FILTERS,
     ...filters,
 });
 
@@ -91,8 +91,8 @@ describe("Utils / Schedule Filters", () => {
     });
 
     it("should match all events when no filters are selected", () => {
-        expect(eventMatchesFilters(openingEvent, emptyFilters)).toBe(true);
-        expect(eventMatchesFilters(loungeEvent, emptyFilters)).toBe(true);
+        expect(eventMatchesFilters(openingEvent, EMPTY_FILTERS)).toBe(true);
+        expect(eventMatchesFilters(loungeEvent, EMPTY_FILTERS)).toBe(true);
     });
 
     it("should filter by room", () => {

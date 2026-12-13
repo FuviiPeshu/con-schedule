@@ -1,12 +1,12 @@
-import { scheduleQueryKeys } from "../configuration";
+import { SCHEDULE_QUERY_KEYS } from "../configuration";
 import { ScheduleView } from "../schedule.types";
-import { oneOf, readStoredValue, storageKeys } from "./storage.utils";
+import { oneOf, readStoredValue, STORAGE_KEYS } from "./storage.utils";
 
 const parseScheduleView = oneOf(Object.values(ScheduleView), ScheduleView.List);
 
 /** Reads the last view the user picked, defaulting to the list */
 export const readStoredScheduleView = (): ScheduleView =>
-    parseScheduleView(readStoredValue<unknown>(storageKeys.view, undefined));
+    parseScheduleView(readStoredValue<unknown>(STORAGE_KEYS.view, undefined));
 
 interface ResolveScheduleViewParams {
     searchParams: URLSearchParams;
@@ -24,8 +24,8 @@ export const resolveScheduleView = ({
 }: ResolveScheduleViewParams): ScheduleView => {
     if (reset) {
         return ScheduleView.List;
-    } else if (searchParams.has(scheduleQueryKeys.page)) {
+    } else if (searchParams.has(SCHEDULE_QUERY_KEYS.page)) {
         return ScheduleView.List;
     }
-    return searchParams.has(scheduleQueryKeys.date) ? ScheduleView.Grid : storedView;
+    return searchParams.has(SCHEDULE_QUERY_KEYS.date) ? ScheduleView.Grid : storedView;
 };

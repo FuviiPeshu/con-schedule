@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { TfiAngleRight, TfiFilter } from "react-icons/tfi";
 
-import { filterSelectConfigs } from "../../configuration";
+import { FILTER_SELECT_CONFIGS } from "../../configuration";
 import type { FilterOptions, ScheduleFilters, SelectFilterKey } from "../../schedule.types";
 import { normalizeText } from "../../utils/text.utils";
 import { ButtonComponent } from "../Button";
@@ -51,7 +51,7 @@ export const CollapsedFilterControls = ({
     const activeFilterConfig =
         activeFilter === "search"
             ? undefined
-            : filterSelectConfigs.find(({ filterKey }) => filterKey === activeFilter);
+            : FILTER_SELECT_CONFIGS.find(({ filterKey }) => filterKey === activeFilter);
     const activeFilterLabel =
         activeFilter === "search" ? "Search" : (activeFilterConfig?.label ?? activeFilter);
     const selectedValues =
@@ -140,7 +140,7 @@ export const CollapsedFilterControls = ({
                         aria-label="Filter category"
                         options={[
                             { value: "search" as const, content: "Search" },
-                            ...filterSelectConfigs.map(({ label, filterKey }) => ({
+                            ...FILTER_SELECT_CONFIGS.map(({ label, filterKey }) => ({
                                 value: filterKey,
                                 content: label,
                             })),

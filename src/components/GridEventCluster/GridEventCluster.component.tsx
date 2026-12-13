@@ -39,7 +39,7 @@ export const GridEventClusterComponent = ({
 }: GridEventClusterProps) => {
     const timeRange = getGridEventGroupTimeRange(cluster.events);
     const bars = useMemo(() => getGridClusterRects(cluster, orientation), [cluster, orientation]);
-    const peak = cluster.events[0].laneCount; // most events running at once (lanes are first-fit)
+    const peak = cluster.events[0].laneCount; // most events running at once
     const compact = layout.width < 140 || layout.height < 76;
 
     return (
@@ -49,9 +49,12 @@ export const GridEventClusterComponent = ({
                 aria-label={`${cluster.events.length} overlapping events, ${timeRange}`}
                 aria-expanded={expanded}
                 aria-controls={controlsId}
+                data-morph-origin
                 onMouseEnter={() => onHoverChange(true)}
                 onMouseLeave={() => onHoverChange(false)}
-                onFocus={() => onFocusChange(true)}
+                onFocus={(focusEvent) =>
+                    onFocusChange(focusEvent.currentTarget.matches(":focus-visible"))
+                }
                 onBlur={() => onFocusChange(false)}
                 onClick={() => onOpen(cluster)}
             >

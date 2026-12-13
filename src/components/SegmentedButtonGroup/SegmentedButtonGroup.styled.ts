@@ -1,8 +1,8 @@
 import { css, styled } from "styled-components";
 
-import { borderWidth } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
-import { typography } from "../../styles/typography";
+import { BORDER_WIDTH } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
+import { TYPOGRAPHY } from "../../styles/typography";
 
 interface SegmentedGroupProps {
     $orientation: "horizontal" | "vertical";
@@ -20,7 +20,7 @@ export const SegmentedGroup = styled.div<SegmentedGroupProps>`
     display: inline-flex;
     flex: 0 0 auto;
     margin: 0 auto;
-    border: ${borderWidth.base} solid ${theme.primaryAction};
+    border: ${BORDER_WIDTH.base} solid ${THEME.primaryAction};
 
     ${({ $orientation }) =>
         $orientation === "vertical" &&
@@ -55,11 +55,11 @@ export const SegmentedButton = styled.button<SegmentedButtonProps>`
     text-align: start;
     padding: 8px 10px;
     border: 0;
-    border-right: ${borderWidth.thin} solid ${theme.primary};
-    background: ${({ $active }) => ($active ? theme.primary : theme.surfaceRaised)};
-    color: ${({ $active }) => ($active ? theme.text : theme.textSubtle)};
+    border-right: ${BORDER_WIDTH.thin} solid ${THEME.primary};
+    background: ${({ $active }) => ($active ? THEME.primary : THEME.surfaceRaised)};
+    color: ${({ $active }) => ($active ? THEME.text : THEME.textSubtle)};
     cursor: pointer;
-    ${({ $custom }) => !$custom && typography.boldUppercaseLabel}
+    ${({ $custom }) => !$custom && TYPOGRAPHY.boldUppercaseLabel}
 
     &:has(${SegmentedButtonIcon}) {
         gap: 8px;
@@ -74,7 +74,7 @@ export const SegmentedButton = styled.button<SegmentedButtonProps>`
     }
 
     &:not(:disabled):hover {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 
     &:disabled {
@@ -103,7 +103,7 @@ export const SegmentedButton = styled.button<SegmentedButtonProps>`
             width: 100%;
             min-height: 36px;
             border-right: 0;
-            border-bottom: ${borderWidth.thin} solid ${theme.primary};
+            border-bottom: ${BORDER_WIDTH.thin} solid ${THEME.primary};
 
             &:last-child {
                 border-bottom: 0;

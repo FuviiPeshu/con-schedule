@@ -31,6 +31,7 @@ describe("Utils / Navigation", () => {
         expect(getEventLinkProps(621, "?room=Auditorium&page=2")).toEqual({
             to: { pathname: "/event/621", search: "?room=Auditorium&page=2" },
             state: { fromSchedule: true },
+            "data-morph-origin": true,
         });
     });
 

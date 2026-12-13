@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 
-import { floatingActionProximityRatio, floatingControlOpacity } from "../configuration";
+import { FLOATING_ACTION_PROXIMITY_RATIO, FLOATING_CONTROL_OPACITY } from "../configuration";
 
-const opacityProperty = "--floating-action-opacity";
+const OPACITY_PROPERTY = "--floating-action-opacity";
 
 interface Point {
     x: number;
@@ -21,8 +21,8 @@ const getCornerProximity = ({ x, y }: Point) => {
     const progress = (position: number, size: number) =>
         Math.min(
             Math.max(
-                (position - size * (1 - floatingActionProximityRatio)) /
-                    (size * floatingActionProximityRatio),
+                (position - size * (1 - FLOATING_ACTION_PROXIMITY_RATIO)) /
+                    (size * FLOATING_ACTION_PROXIMITY_RATIO),
                 0
             ),
             1
@@ -36,14 +36,14 @@ export const useFloatingActionProximity = () => {
     useEffect(() => {
         const root = document.documentElement;
         let pointer: Point | null = null;
-        let opacity: number = floatingControlOpacity.resting;
+        let opacity: number = FLOATING_CONTROL_OPACITY.resting;
         let frame = 0;
         let published = false;
 
         const publish = () => {
             frame = 0;
             published = true;
-            root.style.setProperty(opacityProperty, opacity.toFixed(3));
+            root.style.setProperty(OPACITY_PROPERTY, opacity.toFixed(3));
         };
 
         const clear = () => {
@@ -52,7 +52,7 @@ export const useFloatingActionProximity = () => {
 
             if (published) {
                 published = false;
-                root.style.removeProperty(opacityProperty);
+                root.style.removeProperty(OPACITY_PROPERTY);
             }
         };
 
@@ -65,8 +65,8 @@ export const useFloatingActionProximity = () => {
             }
 
             opacity =
-                floatingControlOpacity.resting +
-                (floatingControlOpacity.nearby - floatingControlOpacity.resting) * proximity;
+                FLOATING_CONTROL_OPACITY.resting +
+                (FLOATING_CONTROL_OPACITY.nearby - FLOATING_CONTROL_OPACITY.resting) * proximity;
             frame ||= requestAnimationFrame(publish); // at most one write per frame
         };
 

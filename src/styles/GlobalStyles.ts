@@ -1,7 +1,7 @@
 import { createGlobalStyle } from "styled-components";
 
-import { theme } from "./theme";
-import { lineHeight } from "./typography";
+import { THEME } from "./theme";
+import { LINE_HEIGHT } from "./typography";
 
 export const GlobalStyles = createGlobalStyle`
     *, *::before, *::after {
@@ -18,10 +18,10 @@ export const GlobalStyles = createGlobalStyle`
 
     body {
         margin: 0;
-        background: ${theme.surfaceBase};
-        color: ${theme.text};
+        background: ${THEME.surfaceBase};
+        color: ${THEME.text};
         font-family: "Verdana", "Trebuchet MS", sans-serif;
-        line-height: ${lineHeight.tight};
+        line-height: ${LINE_HEIGHT.tight};
     }
 
     button, input, select, textarea {
@@ -29,8 +29,8 @@ export const GlobalStyles = createGlobalStyle`
     }
 
     ::selection {
-        background: ${theme.primaryAction};
-        color: ${theme.textAction};
+        background: ${THEME.primaryAction};
+        color: ${THEME.textAction};
     }
 
     /* registered number can be animated by the scroll, which floatingActionAvoid depends on */

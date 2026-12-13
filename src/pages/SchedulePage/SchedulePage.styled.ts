@@ -4,12 +4,12 @@ import {
     floatingActionRevealProgress,
     scrollTimeline,
 } from "../../components/FloatingActionCorner";
-import { media } from "../../styles/media";
+import { MEDIA } from "../../styles/media";
 import { scrollbar } from "../../styles/mixins";
-import { theme } from "../../styles/theme";
+import { THEME } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
 
-const listGutter = 16;
+const LIST_GUTTER = 16;
 
 export const SchedulePageShell = styled.div<{ $filtersOpen: boolean }>`
     --schedule-sidebar-width: ${({ $filtersOpen }) => ($filtersOpen ? "360px" : "80px")};
@@ -23,16 +23,16 @@ export const SchedulePageShell = styled.div<{ $filtersOpen: boolean }>`
     min-width: 0;
     min-height: 0;
     height: 100%;
-    background: ${theme.surfaceBase};
+    background: ${THEME.surfaceBase};
 
-    ${media.tablet} {
+    ${MEDIA.tablet} {
         --schedule-sidebar-width: ${({ $filtersOpen }) => ($filtersOpen ? "256px" : "80px")};
 
         grid-template-columns: ${({ $filtersOpen }) =>
             $filtersOpen ? "256px minmax(0, 1fr)" : "80px minmax(0, 1fr)"};
     }
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         --schedule-scrollbar-width: 0px;
         --schedule-sidebar-width: 0px;
 
@@ -54,7 +54,7 @@ export const ScheduleContent = styled.div<{
     overflow-x: hidden;
     overflow-y: auto;
     scroll-timeline: ${scrollTimeline.content} block;
-    padding: ${({ $gridMode }) => ($gridMode ? "0" : `8px ${listGutter}px`)};
+    padding: ${({ $gridMode }) => ($gridMode ? "0" : `8px ${LIST_GUTTER}px`)};
     scrollbar-gutter: ${({ $verticalScrollbarWidth }) =>
         $verticalScrollbarWidth > 0 ? "stable" : "auto"};
     ${scrollbar()}
@@ -67,7 +67,7 @@ export const ScheduleContent = styled.div<{
             overflow-y: auto;
         `}
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         display: block;
         flex-direction: initial;
         min-height: auto;
@@ -82,7 +82,7 @@ export const ScheduleBody = styled.div<{ $gridMode: boolean }>`
     min-width: 0;
     min-height: 100%;
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         padding: ${({ $gridMode }) => ($gridMode ? "0" : "16px 20px")};
     }
 
@@ -91,28 +91,28 @@ export const ScheduleBody = styled.div<{ $gridMode: boolean }>`
 
 export const StatusText = styled.p`
     margin: 32px 0;
-    color: ${theme.textAccent};
+    color: ${THEME.textAccent};
 `;
 
 export const ErrorBanner = styled.p`
     margin: 0 0 16px;
-    color: ${theme.statusError};
+    color: ${THEME.statusError};
 `;
 
 export const GridResetDialogActions = styled.div`
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    padding: 16px 24px 24px;
-    background: ${theme.surfaceBase};
+    padding: 16px 24px;
+    background: ${THEME.surfaceBase};
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         padding: 16px;
     }
 `;
 
 export const GridResetDialogDescription = styled.p`
     margin: 0;
-    color: ${theme.textAccent};
+    color: ${THEME.textAccent};
     ${textStyle({ size: "m", lineHeight: "relaxed" })}
 `;

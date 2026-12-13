@@ -1,12 +1,12 @@
 import DOMPurify from "dompurify";
 import parse from "html-react-parser";
 
-const embeddedMarkdownHrefPattern = /href=(['"])\[url\]\((https?:\/\/[^)'"\s]+)\)\1/gi;
+const EMBEDDED_MARKDOWN_HREF_PATTERN = /href=(['"])\[url\]\((https?:\/\/[^)'"\s]+)\)\1/gi;
 
 /** Normalizes embedded Markdown links in HTML */
 const normalizeEmbeddedMarkdownLinks = (value: string): string =>
     value.replace(
-        embeddedMarkdownHrefPattern,
+        EMBEDDED_MARKDOWN_HREF_PATTERN,
         (_match, quote: string, url: string) => `href=${quote}${url}${quote}`
     );
 

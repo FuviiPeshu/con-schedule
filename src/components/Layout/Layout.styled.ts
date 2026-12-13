@@ -1,10 +1,10 @@
 import { css, keyframes, styled } from "styled-components";
 
 import { FeedState } from "../../schedule.types";
-import { media } from "../../styles/media";
-import { duration, easing } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
-import { textStyle, typography } from "../../styles/typography";
+import { MEDIA } from "../../styles/media";
+import { DURATION, EASING } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
+import { textStyle, TYPOGRAPHY } from "../../styles/typography";
 import { scrollTimeline } from "../FloatingActionCorner";
 
 const feedPulse = keyframes`
@@ -25,10 +25,10 @@ export const Shell = styled.div`
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: ${theme.surfaceBase};
+    background: ${THEME.surfaceBase};
     timeline-scope: ${scrollTimeline.content}, ${scrollTimeline.grid};
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         height: auto;
         overflow: visible;
     }
@@ -37,7 +37,7 @@ export const Shell = styled.div`
 export const Header = styled.header`
     position: relative;
     padding: 4px 32px 8px;
-    background: ${theme.primary};
+    background: ${THEME.primary};
 
     &::after {
         position: absolute;
@@ -45,7 +45,7 @@ export const Header = styled.header`
         bottom: 0;
         left: 0;
         height: 4px;
-        background: ${theme.primaryAction};
+        background: ${THEME.primaryAction};
         content: "";
     }
 `;
@@ -57,7 +57,7 @@ export const HeaderInner = styled.div`
     justify-content: space-between;
     gap: 32px;
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         align-items: flex-start;
         flex-direction: column;
         gap: 16px;
@@ -88,20 +88,20 @@ export const BrandText = styled.div`
 `;
 
 export const BrandTitle = styled.span`
-    color: ${theme.text};
+    color: ${THEME.text};
     ${textStyle({ size: "title", weight: "semibold" })}
 
     span {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 `;
 
 export const BrandName = styled.span`
-    color: ${theme.text};
+    color: ${THEME.text};
     ${textStyle({ size: "xl", weight: "extrabold" })}
 
     span {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 `;
 
@@ -109,10 +109,10 @@ export const HeaderMeta = styled.div`
     display: flex;
     align-items: center;
     gap: 16px;
-    color: ${theme.textAccent};
-    ${typography.uppercaseLabel}
+    color: ${THEME.textAccent};
+    ${TYPOGRAPHY.uppercaseLabel}
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         width: 100%;
         flex-wrap: wrap;
         justify-content: space-between;
@@ -125,7 +125,7 @@ export const HeaderStatus = styled.span<{
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: ${({ $state }) => ($state === FeedState.Countdown ? theme.primaryAction : theme.text)};
+    color: ${({ $state }) => ($state === FeedState.Countdown ? THEME.primaryAction : THEME.text)};
 `;
 
 export const HeaderColumn = styled.span`
@@ -134,8 +134,8 @@ export const HeaderColumn = styled.span`
 `;
 
 export const HeaderColumnLabel = styled.span`
-    color: ${theme.primaryAccent};
-    ${typography.uppercaseLabel}
+    color: ${THEME.primaryAccent};
+    ${TYPOGRAPHY.uppercaseLabel}
 `;
 
 export const StatusDot = styled.span<{
@@ -145,12 +145,12 @@ export const StatusDot = styled.span<{
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: ${theme.statusGood};
+    background: ${THEME.statusGood};
 
     ${({ $state }) =>
         $state === FeedState.Live
             ? css`
-                  animation: ${feedPulse} ${duration.pulse} ${easing.inOut} infinite;
+                  animation: ${feedPulse} ${DURATION.pulse} ${EASING.inOut} infinite;
               `
             : css`
                   display: none;
@@ -158,7 +158,7 @@ export const StatusDot = styled.span<{
 `;
 
 export const HeaderMetaDivider = styled.span`
-    color: ${theme.primaryAction};
+    color: ${THEME.primaryAction};
 `;
 
 export const Main = styled.main`
@@ -168,7 +168,7 @@ export const Main = styled.main`
     padding: 0;
     overflow: hidden;
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         display: block;
         overflow: visible;
     }

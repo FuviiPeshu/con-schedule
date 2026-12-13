@@ -1,6 +1,6 @@
 import { css } from "styled-components";
 
-export const fontSize = {
+export const FONT_SIZE = {
     xxs: "0.5rem",
     xs: "0.55rem",
     s: "0.64rem",
@@ -14,32 +14,32 @@ export const fontSize = {
     big: "3rem",
     giant: "4.4rem",
 } as const;
-export type FontSize = keyof typeof fontSize;
+export type FontSize = keyof typeof FONT_SIZE;
 
-export const fontWeight = {
+export const FONT_WEIGHT = {
     regular: 400,
     medium: 500,
     semibold: 600,
     bold: 700,
     extrabold: 800,
 } as const;
-export type FontWeight = keyof typeof fontWeight;
+export type FontWeight = keyof typeof FONT_WEIGHT;
 
-export const lineHeight = {
+export const LINE_HEIGHT = {
     none: 1,
     tight: 1.2,
     relaxed: 1.4,
 } as const;
-export type LineHeight = keyof typeof lineHeight;
+export type LineHeight = keyof typeof LINE_HEIGHT;
 
-export const letterSpacing = {
+export const LETTER_SPACING = {
     none: "0",
     xs: "0.02em",
     s: "0.04em",
     m: "0.06em",
     l: "0.08em",
 } as const;
-export type LetterSpacing = keyof typeof letterSpacing;
+export type LetterSpacing = keyof typeof LETTER_SPACING;
 
 interface TextStyleParams {
     size?: FontSize;
@@ -56,14 +56,14 @@ export const textStyle = ({
     spacing,
     uppercase,
 }: TextStyleParams) => css`
-    ${size ? `font-size: ${fontSize[size]};` : ""}
-    ${weight ? `font-weight: ${fontWeight[weight]};` : ""}
-    ${height ? `line-height: ${lineHeight[height]};` : ""}
-    ${spacing ? `letter-spacing: ${letterSpacing[spacing]};` : ""}
+    ${size ? `font-size: ${FONT_SIZE[size]};` : ""}
+    ${weight ? `font-weight: ${FONT_WEIGHT[weight]};` : ""}
+    ${height ? `line-height: ${LINE_HEIGHT[height]};` : ""}
+    ${spacing ? `letter-spacing: ${LETTER_SPACING[spacing]};` : ""}
     ${uppercase ? "text-transform: uppercase;" : ""}
 `;
 
-export const typography = {
+export const TYPOGRAPHY = {
     captionLabel: textStyle({ size: "s", spacing: "l", uppercase: true }),
     uppercaseLabel: textStyle({ size: "m", spacing: "l", uppercase: true }),
     boldUppercaseLabel: textStyle({ size: "m", weight: "bold", spacing: "l", uppercase: true }),

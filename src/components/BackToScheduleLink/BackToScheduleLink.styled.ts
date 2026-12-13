@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { styled } from "styled-components";
 
 import { transition } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
+import { THEME } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
 
 export const BackArrow = styled.span<{ $button?: boolean }>`
@@ -12,7 +12,7 @@ export const BackArrow = styled.span<{ $button?: boolean }>`
     justify-content: center;
     width: 16px;
     height: 16px;
-    color: ${({ $button }) => ($button ? "inherit" : theme.primaryAction)};
+    color: ${({ $button }) => ($button ? "inherit" : THEME.primaryAction)};
 
     svg {
         display: block;
@@ -41,15 +41,15 @@ export const SimpleBackLink = styled(Link)`
     gap: 8px;
     min-height: 40px;
     padding: 8px 0;
-    color: ${theme.primaryAccent};
+    color: ${THEME.primaryAccent};
     ${textStyle({ size: "base", weight: "bold", spacing: "m", uppercase: true })}
     text-decoration: none;
     ${transition({ properties: ["color"], duration: "fast" })}
 
     &:hover {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
         text-decoration: underline;
-        text-decoration-color: ${theme.primaryAction};
+        text-decoration-color: ${THEME.primaryAction};
         text-underline-offset: 4px;
     }
 `;

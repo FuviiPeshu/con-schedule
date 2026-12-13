@@ -9,8 +9,8 @@ import { buildScheduleData } from "../api";
 import { useSchedule } from "./useSchedule";
 
 const mockedConfiguration = vi.hoisted(() => ({
-    syncIntervalMs: 5 * 60 * 1000,
-    useMocks: false,
+    SYNC_INTERVAL_MS: 5 * 60 * 1000,
+    USE_MOCKS: false,
 }));
 const mockedFetchSchedule = vi.hoisted(() => vi.fn());
 
@@ -40,7 +40,7 @@ describe("Hooks / useSchedule", () => {
     };
 
     beforeEach(() => {
-        mockedConfiguration.useMocks = false;
+        mockedConfiguration.USE_MOCKS = false;
         mockedFetchSchedule.mockReset();
         vi.spyOn(console, "warn").mockImplementation(() => undefined);
     });
@@ -62,7 +62,7 @@ describe("Hooks / useSchedule", () => {
     });
 
     it("should use bundled response without calling the API in mock mode", async () => {
-        mockedConfiguration.useMocks = true;
+        mockedConfiguration.USE_MOCKS = true;
 
         const { result } = renderHook(() => useSchedule(), { wrapper: createWrapper() });
 

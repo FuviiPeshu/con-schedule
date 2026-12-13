@@ -42,7 +42,18 @@ describe("Components / Modal", () => {
         expect(screen.queryByRole("button", { name: "Close preview" })).not.toBeInTheDocument();
     });
 
-    it("should handle close from the close button, Escape and the backdrop", () => {
+    it("should stay open and keep its content while backdrop fades out", () => {
+        render(
+            <ModalComponent open onClose={vi.fn()} label="Preview" closing fadeMs={900}>
+                <p>Modal content</p>
+            </ModalComponent>
+        );
+
+        expect(pageElements.dialog).toHaveAttribute("open");
+        expect(screen.getByText("Modal content")).toBeInTheDocument();
+    });
+
+    it("should handle close from the close button, Escape and backdrop", () => {
         const { onClose } = setup();
 
         fireEvent.click(pageElements.closeButton);
@@ -50,6 +61,29 @@ describe("Components / Modal", () => {
         fireEvent.click(pageElements.dialog);
 
         expect(onClose).toHaveBeenCalledTimes(3);
+    });
+
+    it("should hide close button while Escape and backdrop still close it", () => {
+        const onClose = vi.fn();
+
+        render(
+            <ModalComponent
+                open
+                onClose={onClose}
+                label="Preview"
+                closeLabel="Close preview"
+                showCloseButton={false}
+            >
+                <p>Modal content</p>
+            </ModalComponent>
+        );
+
+        expect(screen.queryByRole("button", { name: "Close preview" })).not.toBeInTheDocument();
+
+        fireEvent.keyDown(pageElements.dialog, { key: "Escape" });
+        fireEvent.click(pageElements.dialog);
+
+        expect(onClose).toHaveBeenCalledTimes(2);
     });
 
     it("should keep open when content is clicked", () => {
@@ -60,7 +94,7 @@ describe("Components / Modal", () => {
         expect(onClose).not.toHaveBeenCalled();
     });
 
-    it("should ignore the dialog native close event (its controlled by open prop)", () => {
+    it("should ignore dialog native close event (its controlled by open prop)", () => {
         const { onClose } = setup();
 
         fireEvent(pageElements.dialog, new Event("close"));

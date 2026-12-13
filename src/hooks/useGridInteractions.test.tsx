@@ -2,12 +2,12 @@ import { useRef } from "react";
 import { act, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { horizontalScrollSaveDelayMs } from "../configuration";
+import { HORIZONTAL_SCROLL_SAVE_DELAY_MS } from "../configuration";
 import { GridOrientation } from "../schedule.types";
-import { storageKeys } from "../utils/storage.utils";
+import { STORAGE_KEYS } from "../utils/storage.utils";
 import { useGridInteractions } from "./useGridInteractions";
 
-const scrollKey = storageKeys.gridScrollX;
+const scrollKey = STORAGE_KEYS.gridScrollX;
 
 type Metrics = {
     clientWidth: number;
@@ -414,7 +414,7 @@ describe("Hooks / useGridGridInteractions", () => {
 
         // Saved once scrolling pauses, however long that delay is set to
         await waitFor(() => expect(window.localStorage.getItem(scrollKey)).toBe("200"), {
-            timeout: horizontalScrollSaveDelayMs + 1000,
+            timeout: HORIZONTAL_SCROLL_SAVE_DELAY_MS + 1000,
         });
     });
 });

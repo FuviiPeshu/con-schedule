@@ -1,9 +1,9 @@
 import { css } from "styled-components";
 
-import { media } from "./media";
-import { borderWidth } from "./stylePrimitives";
-import { theme } from "./theme";
-import { fontSize } from "./typography";
+import { MEDIA } from "./media";
+import { BORDER_WIDTH } from "./stylePrimitives";
+import { THEME } from "./theme";
+import { FONT_SIZE } from "./typography";
 import type { FontSize } from "./typography";
 
 export const ellipsis = css`
@@ -12,7 +12,7 @@ export const ellipsis = css`
     white-space: nowrap;
 `;
 
-export const textSoftShadow = (color: string = theme.surfaceDark) => css`
+export const textSoftShadow = (color: string = THEME.surfaceDark) => css`
     text-shadow:
         0 0 8px ${color},
         1px 1px 2px ${color};
@@ -32,8 +32,8 @@ interface ScrollbarParams {
 }
 
 export const scrollbar = ({
-    thumb = theme.primary,
-    track = theme.surfaceBase,
+    thumb = THEME.primary,
+    track = THEME.surfaceBase,
     size = "12px",
 }: ScrollbarParams = {}) => css`
     scrollbar-color: ${thumb} ${track};
@@ -48,7 +48,7 @@ export const scrollbar = ({
     }
 
     &::-webkit-scrollbar-thumb {
-        border: ${borderWidth.medium} solid ${track};
+        border: ${BORDER_WIDTH.medium} solid ${track};
         background: ${thumb};
     }
 `;
@@ -60,9 +60,9 @@ interface SlashPrefixParams {
 
 export const slashPrefix = ({ gap, size }: SlashPrefixParams) => css`
     &::before {
-        ${size ? `font-size: ${fontSize[size]};` : ""}
+        ${size ? `font-size: ${FONT_SIZE[size]};` : ""}
         margin-right: ${gap};
-        color: ${theme.primary};
+        color: ${THEME.primary};
         content: "/";
     }
 `;
@@ -70,14 +70,14 @@ export const slashPrefix = ({ gap, size }: SlashPrefixParams) => css`
 export const field = css`
     width: 100%;
     padding: 8px 10px;
-    border: ${borderWidth.base} solid ${theme.primary};
+    border: ${BORDER_WIDTH.base} solid ${THEME.primary};
     border-radius: 0;
     outline: 0;
-    background: ${theme.surfaceRaised};
-    color: ${theme.text};
+    background: ${THEME.surfaceRaised};
+    color: ${THEME.text};
 
     &:focus {
-        border-color: ${theme.primaryAccent};
+        border-color: ${THEME.primaryAccent};
     }
 
     &:disabled {
@@ -85,7 +85,7 @@ export const field = css`
         opacity: 0.32;
     }
 
-    ${media.desktopLowHeight} {
+    ${MEDIA.desktopLowHeight} {
         height: 36px;
         padding: 4px;
     }

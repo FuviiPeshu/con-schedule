@@ -2,20 +2,34 @@ import { Link } from "react-router-dom";
 import { css, styled } from "styled-components";
 
 import { lineClamp } from "../../styles/mixins";
-import { borderWidth, textBlockMaxWidth, transition } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
-import { fontSize, textStyle } from "../../styles/typography";
+import { BORDER_WIDTH, TEXT_BLOCK_MAX_WIDTH, transition } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
+import { FONT_SIZE, textStyle } from "../../styles/typography";
 import type { FontSize } from "../../styles/typography";
-import { gridStickyMargin } from "../../utils/gridLayout.utils";
+import { GRID_STICKY_MARGIN } from "../../utils/gridLayout.utils";
 
 export type GridEventCardDensity = "full" | "compact" | "micro";
 
-const stickyMargin = `${gridStickyMargin}px`; //
-const unmeasuredLines = 2; // just a fallback until actual measurement is available
+const STICKY_MARGIN = `${GRID_STICKY_MARGIN}px`;
+const UNMEASURED_LINES = 2; // just a fallback until actual measurement is available
+const FOLLOW_SCROLL_X = `translateX(
+    clamp(
+        0px,
+        calc(
+            var(--grid-visible-left, 0px) + ${STICKY_MARGIN} - var(--card-left, 0px) -
+                max(
+                    0px,
+                    var(--content-width, 0px) -
+                        (var(--grid-visible-width, 100vw) - 2 * ${STICKY_MARGIN})
+                )
+        ),
+        var(--content-slack-x, 0px)
+    )
+)`;
 
 export const GridEventCardLink = styled(Link)<{ $trackColor: string }>`
     --track-color: ${({ $trackColor }) => $trackColor};
-    --frame-color: ${theme.primary};
+    --frame-color: ${THEME.primary};
     --corner-travel: 8px;
     position: absolute;
     display: flex;
@@ -23,10 +37,10 @@ export const GridEventCardLink = styled(Link)<{ $trackColor: string }>`
     min-width: 0;
     overflow: clip;
     overflow-clip-margin: border-box var(--corner-travel);
-    border: ${borderWidth.base} solid var(--frame-color);
+    border: ${BORDER_WIDTH.base} solid var(--frame-color);
     outline: 0;
-    background: ${theme.surfaceRaised};
-    color: ${theme.text};
+    background: ${THEME.surfaceRaised};
+    color: ${THEME.text};
     text-decoration: none;
     ${transition({
         properties: ["background-color", "opacity"],
@@ -35,8 +49,8 @@ export const GridEventCardLink = styled(Link)<{ $trackColor: string }>`
 
     &:hover,
     &:focus-visible {
-        --frame-color: ${theme.primaryAccent};
-        background: ${theme.surfaceHover};
+        --frame-color: ${THEME.primaryAccent};
+        background: ${THEME.surfaceHover};
     }
 
     &::before,
@@ -52,16 +66,16 @@ export const GridEventCardLink = styled(Link)<{ $trackColor: string }>`
     }
 
     &::before {
-        top: -${borderWidth.base};
-        right: -${borderWidth.base};
-        border-width: ${borderWidth.base} ${borderWidth.base} 0 0;
+        top: -${BORDER_WIDTH.base};
+        right: -${BORDER_WIDTH.base};
+        border-width: ${BORDER_WIDTH.base} ${BORDER_WIDTH.base} 0 0;
     }
 
     &::after {
-        bottom: -${borderWidth.base};
-        left: -${borderWidth.base};
+        bottom: -${BORDER_WIDTH.base};
+        left: -${BORDER_WIDTH.base};
         z-index: 3;
-        border-width: 0 0 ${borderWidth.base} ${borderWidth.base};
+        border-width: 0 0 ${BORDER_WIDTH.base} ${BORDER_WIDTH.base};
         opacity: 0;
     }
 
@@ -83,21 +97,6 @@ export const GridEventCardLink = styled(Link)<{ $trackColor: string }>`
     }
 `;
 
-const followScrollX = `translateX(
-    clamp(
-        0px,
-        calc(
-            var(--grid-visible-left, 0px) + ${stickyMargin} - var(--card-left, 0px) -
-                max(
-                    0px,
-                    var(--content-width, 0px) -
-                        (var(--grid-visible-width, 100vw) - 2 * ${stickyMargin})
-                )
-        ),
-        var(--content-slack-x, 0px)
-    )
-)`;
-
 /** Text block that follows the vertical scroll (or horizontal in timeline mode) */
 export const GridEventCardContent = styled.div<{
     $density: GridEventCardDensity;
@@ -112,7 +111,7 @@ export const GridEventCardContent = styled.div<{
     transform: translateY(
         clamp(
             0px,
-            calc(var(--grid-visible-top, 0px) + ${stickyMargin} - var(--card-top, 0px)),
+            calc(var(--grid-visible-top, 0px) + ${STICKY_MARGIN} - var(--card-top, 0px)),
             var(--content-slack, 0px)
         )
     );
@@ -124,8 +123,8 @@ export const GridEventCardContent = styled.div<{
 
             > * {
                 align-self: flex-start;
-                max-width: min(100%, ${textBlockMaxWidth});
-                transform: ${followScrollX};
+                max-width: min(100%, ${TEXT_BLOCK_MAX_WIDTH});
+                transform: ${FOLLOW_SCROLL_X};
             }
         `}
 
@@ -150,13 +149,13 @@ export const GridEventCardContent = styled.div<{
         overflow-x: hidden;
         overflow-y: auto;
         scrollbar-width: thin;
-        scrollbar-color: ${theme.primaryAccent} transparent;
+        scrollbar-color: ${THEME.primaryAccent} transparent;
     }
 `;
 
 export const GridEventCardTime = styled.span<{ $overlapping: boolean; $withAbstract: boolean }>`
     flex: 0 0 auto;
-    color: ${theme.primaryAction};
+    color: ${THEME.primaryAction};
 
     ${({ $overlapping, $withAbstract }) => {
         const size: FontSize = !$overlapping ? "s" : $withAbstract ? "xs" : "xxs";
@@ -180,7 +179,7 @@ export const GridEventCardTitle = styled.strong<{ $density: GridEventCardDensity
         $density === "micro" &&
         css`
             margin-top: 1px;
-            font-size: ${fontSize.m};
+            font-size: ${FONT_SIZE.m};
         `}
 `;
 
@@ -188,9 +187,9 @@ export const GridEventCardAbstract = styled.span`
     flex: 0 1 auto;
     min-height: 0;
     margin-top: 4px;
-    color: ${theme.textMuted};
+    color: ${THEME.textMuted};
     ${textStyle({ size: "s", lineHeight: "relaxed" })}
-    ${lineClamp(`var(--abstract-lines, ${unmeasuredLines})`)}
+    ${lineClamp(`var(--abstract-lines, ${UNMEASURED_LINES})`)}
     overflow-wrap: anywhere;
 
     &[hidden] {

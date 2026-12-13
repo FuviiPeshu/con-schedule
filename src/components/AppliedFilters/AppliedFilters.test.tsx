@@ -2,17 +2,17 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { FilterOptions } from "../../schedule.types";
-import { emptyFilters } from "../../utils/scheduleFilters.utils";
+import { EMPTY_FILTERS } from "../../utils/scheduleFilters.utils";
 import { AppliedFiltersComponent } from "./AppliedFilters.component";
 
-const filters = { ...emptyFilters, room: ["Fursuit Lounge"], date: "2026-08-20" };
+const filters = { ...EMPTY_FILTERS, room: ["Fursuit Lounge"], date: "2026-08-20" };
 const multipleRoomFilters = {
-    ...emptyFilters,
+    ...EMPTY_FILTERS,
     room: ["Fursuit Lounge", "Auditorium"],
 };
-const speakerFilters = { ...emptyFilters, speaker: ["SPEAK1"] };
+const speakerFilters = { ...EMPTY_FILTERS, speaker: ["SPEAK1"] };
 const multipleSelectFilters = {
-    ...emptyFilters,
+    ...EMPTY_FILTERS,
     tag: ["Information", "EF-Services"],
     speaker: ["SPEAK1", "SPEAK2"],
 };
@@ -52,7 +52,7 @@ describe("Components / AppliedFilters", () => {
         it("should say when no filter is applied", () => {
             render(
                 <AppliedFiltersComponent
-                    filters={emptyFilters}
+                    filters={EMPTY_FILTERS}
                     filterOptions={filterOptions}
                     onRemove={vi.fn()}
                 />
@@ -124,7 +124,7 @@ describe("Components / AppliedFilters", () => {
         it("should render nothing without applied filters", () => {
             const { container } = render(
                 <AppliedFiltersComponent
-                    filters={emptyFilters}
+                    filters={EMPTY_FILTERS}
                     filterOptions={filterOptions}
                     onRemove={vi.fn()}
                     compact

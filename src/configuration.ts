@@ -1,4 +1,4 @@
-import conConfig from "../config/schedule-config.json";
+import CON_CONFIG from "../config/schedule-config.json";
 import type {
     FilterAppliedConfig,
     FilterUIConfig,
@@ -7,35 +7,36 @@ import type {
 } from "./schedule.types";
 
 // JS fields for "config/schedule-config.json" values
-export const conName = conConfig.name;
-export const conId = conConfig.identifier;
-export const conTheme = conConfig.theme;
-export const conStart = conConfig.start ?? null;
-export const conEnd = conConfig.end ?? null;
-export const conNewDayEventStartTime = conConfig.newDayEventStartTime ?? "06:00";
-export const conTimeZone = conConfig.timeZone;
-export const useMocks = conConfig.useMocks;
+export const CON_NAME = CON_CONFIG.name;
+export const CON_ID = CON_CONFIG.identifier;
+export const CON_THEME = CON_CONFIG.theme;
+export const CON_START = CON_CONFIG.start ?? null;
+export const CON_END = CON_CONFIG.end ?? null;
+export const CON_NEW_DAY_EVENT_START_TIME = CON_CONFIG.newDayEventStartTime ?? "06:00";
+export const CON_TIME_ZONE = CON_CONFIG.timeZone;
+export const USE_MOCKS = CON_CONFIG.useMocks;
 
 // For dev environment go through the vite proxy declared in `vite.config.ts` so the browser doesn't hit cross-origin request
-export const apiBase = import.meta.env.DEV ? "/schedule-api" : conConfig.apiUrl;
+export const API_BASE = import.meta.env.DEV ? "/schedule-api" : CON_CONFIG.apiUrl;
 
 // App behaviour configuration
-export const syncIntervalMs = 5 * 60 * 1000; // how often the schedule is re-fetched from the API
-export const storagePrefix = `con-schedule:${conId}`; // namespace for every storage key (utils/storage.utils.ts)
-export const inputDebounceMs = 128;
-export const filterChipCollapseDelayMs = 500; // how long expanded applied-filter chip stays open after unfocus
-export const horizontalScrollSaveDelayMs = 500; // how long for grid scroll to be saved once scrolling has paused
-export const scrollActionThresholdPx = 500;
-export const floatingActionProximityRatio = 0.5; // percentage (decimal) of cursor distance from semi-transparent corner buttons
-export const floatingControlOpacity = {
+export const SYNC_INTERVAL_MS = 5 * 60 * 1000; // how often the schedule is re-fetched from the API
+export const STORAGE_PREFIX = `con-schedule:${CON_ID}`; // namespace for every storage key (utils/storage.utils.ts)
+export const INPUT_DEBOUNCE_MS = 128;
+export const FILTER_CHIP_COLLAPSE_DELAY_MS = 500; // how long expanded applied-filter chip stays open after unfocus
+export const HORIZONTAL_SCROLL_SAVE_DELAY_MS = 500; // how long for grid scroll to be saved once scrolling has paused
+export const SCROLL_ACTION_THRESHOLD_PX = 500;
+export const MODAL_ANIMATION_MS = 621; // how long modal takes to open or close
+export const FLOATING_ACTION_PROXIMITY_RATIO = 0.5; // percentage (decimal) of cursor distance from semi-transparent corner buttons
+export const FLOATING_CONTROL_OPACITY = {
     // opacity values for corner buttons dependning on the cursor distance
     resting: 0.1,
     nearby: 0.69,
 } as const;
-export const fullDayPageSize = "full-day" as const;
-export const pageSizeOptions = [5, 10, 20, 50, 100, fullDayPageSize] as const;
-export const defaultPageSize: PageSize = 10;
-export const scheduleQueryKeys = {
+export const FULL_DAY_PAGE_SIZE = "full-day" as const;
+export const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100, FULL_DAY_PAGE_SIZE] as const;
+export const DEFAULT_PAGE_SIZE: PageSize = 10;
+export const SCHEDULE_QUERY_KEYS = {
     room: "room",
     date: "date",
     tag: "tag",
@@ -44,21 +45,21 @@ export const scheduleQueryKeys = {
     page: "page",
     overlap: "overlap",
 } as const;
-export const filterInputConfig: FilterUIConfig = {
+export const FILTER_INPUT_CONFIG: FilterUIConfig = {
     label: "Search",
-    filterKey: scheduleQueryKeys.search,
+    filterKey: SCHEDULE_QUERY_KEYS.search,
     emptyLabel: "Search events",
 } as const;
-export const filterSelectConfigs: SelectFilterUIConfig[] = [
-    { label: "Date", filterKey: scheduleQueryKeys.date, emptyLabel: "All dates" },
-    { label: "Room", filterKey: scheduleQueryKeys.room, emptyLabel: "All rooms" },
-    { label: "Tag", filterKey: scheduleQueryKeys.tag, emptyLabel: "All tags" },
-    { label: "Speaker", filterKey: scheduleQueryKeys.speaker, emptyLabel: "All speakers" },
+export const FILTER_SELECT_CONFIGS: SelectFilterUIConfig[] = [
+    { label: "Date", filterKey: SCHEDULE_QUERY_KEYS.date, emptyLabel: "All dates" },
+    { label: "Room", filterKey: SCHEDULE_QUERY_KEYS.room, emptyLabel: "All rooms" },
+    { label: "Tag", filterKey: SCHEDULE_QUERY_KEYS.tag, emptyLabel: "All tags" },
+    { label: "Speaker", filterKey: SCHEDULE_QUERY_KEYS.speaker, emptyLabel: "All speakers" },
 ] as const;
-export const appliedFilterConfigs: FilterAppliedConfig[] = [
-    { label: "QUERY", filterKey: scheduleQueryKeys.search },
-    { label: "DATE", filterKey: scheduleQueryKeys.date },
-    { label: "ROOM", filterKey: scheduleQueryKeys.room },
-    { label: "TAG", filterKey: scheduleQueryKeys.tag },
-    { label: "SPEAKER", filterKey: scheduleQueryKeys.speaker },
+export const APPLIED_FILTER_CONFIGS: FilterAppliedConfig[] = [
+    { label: "QUERY", filterKey: SCHEDULE_QUERY_KEYS.search },
+    { label: "DATE", filterKey: SCHEDULE_QUERY_KEYS.date },
+    { label: "ROOM", filterKey: SCHEDULE_QUERY_KEYS.room },
+    { label: "TAG", filterKey: SCHEDULE_QUERY_KEYS.tag },
+    { label: "SPEAKER", filterKey: SCHEDULE_QUERY_KEYS.speaker },
 ] as const;

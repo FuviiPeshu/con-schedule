@@ -1,15 +1,15 @@
 import type { ApiEventSlot, ScheduleResponse } from "../api";
-import { theme } from "../styles/theme";
+import { THEME } from "../styles/theme";
 import EF30_MOCK from "./api.mock.EF30.json";
 
 const overlapArenaDate = "6969-06-21";
 const overlapArenaRoom = { id: 621, name: "Overlap Events Arena" };
 const overlapArenaTracks = [
-    theme.primaryAction,
-    theme.primaryAccent,
-    theme.statusWarning,
-    theme.statusError,
-    theme.statusGood,
+    THEME.primaryAction,
+    THEME.primaryAccent,
+    THEME.statusWarning,
+    THEME.statusError,
+    THEME.statusGood,
 ].map((color, index) => ({ id: 2222 + index, name: `Overlap Preview ${index + 1}`, color }));
 
 interface OverlapSlot {

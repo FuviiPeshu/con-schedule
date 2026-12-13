@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 
 import type { EventSlot } from "../api";
-import { scheduleQueryKeys } from "../configuration";
+import { SCHEDULE_QUERY_KEYS } from "../configuration";
 import { findGridCluster, getGridDisplayItems } from "../utils/gridLayout.utils";
 import type { GridDisplayItem, GridEventCluster } from "../utils/gridLayout.utils";
 import { getGridEvents } from "../utils/scheduleEvents.utils";
@@ -40,12 +40,12 @@ export const useGridOverlapCluster = ({
     const open = useCallback(
         (target: GridEventCluster) =>
             updateSearchParams((params) =>
-                params.set(scheduleQueryKeys.overlap, String(target.id))
+                params.set(SCHEDULE_QUERY_KEYS.overlap, String(target.id))
             ),
         [updateSearchParams]
     );
     const close = useCallback(
-        () => updateSearchParams((params) => params.delete(scheduleQueryKeys.overlap)),
+        () => updateSearchParams((params) => params.delete(SCHEDULE_QUERY_KEYS.overlap)),
         [updateSearchParams]
     );
     const isOpen = (target: GridEventCluster) => target.id === visibleCluster?.id;

@@ -1,6 +1,6 @@
 import { Theme } from "./theme";
 
-export const themeEF31: Partial<Theme> = {
+export const THEME_EF31: Partial<Theme> = {
     primary: "#4011f4",
     primaryDeep: "#230698",
     primaryAction: "#c5f411",

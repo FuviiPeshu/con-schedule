@@ -1,10 +1,10 @@
 import { css, styled } from "styled-components";
 
-import { media } from "../../styles/media";
+import { MEDIA } from "../../styles/media";
 import { scrollbar } from "../../styles/mixins";
-import { borderWidth } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
-import { fontSize, textStyle } from "../../styles/typography";
+import { BORDER_WIDTH } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
+import { FONT_SIZE, textStyle } from "../../styles/typography";
 import { ButtonComponent } from "../Button";
 import { FloatingActionSlot, scrollTimeline } from "../FloatingActionCorner";
 
@@ -12,13 +12,13 @@ const stickyFirstColumn = css`
     position: sticky;
     left: 0;
     z-index: 3;
-    background: ${theme.surfaceDark};
-    box-shadow: 8px -8px 8px -8px ${theme.black};
+    background: ${THEME.surfaceDark};
+    box-shadow: 8px -8px 8px -8px ${THEME.black};
 `;
 
 const highlightableLabel = css`
     &[data-highlighted] {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 `;
 
@@ -28,7 +28,7 @@ export const GridViewWrapper = styled.section`
     flex-direction: column;
     min-width: 0;
     min-height: 0;
-    background: ${theme.surfaceDark};
+    background: ${THEME.surfaceDark};
 `;
 
 export const GridViewport = styled.div`
@@ -46,8 +46,8 @@ export const GridRoomHeaderViewport = styled.div`
     z-index: 4;
     width: 100%;
     overflow: hidden;
-    background: ${theme.surfaceDark};
-    box-shadow: 8px 8px 8px -8px ${theme.black};
+    background: ${THEME.surfaceDark};
+    box-shadow: 8px 8px 8px -8px ${THEME.black};
 `;
 
 export const GridScrollViewport = styled.div<{ $panning: boolean; $empty: boolean }>`
@@ -91,11 +91,11 @@ export const GridHorizontalScroll = styled.div`
     min-width: 0;
     overflow-x: auto;
     overflow-y: hidden;
-    border-top: ${borderWidth.thin} solid ${theme.primaryAccent};
-    background: ${theme.surfaceDark};
-    ${scrollbar({ thumb: theme.primaryAccent })}
+    border-top: ${BORDER_WIDTH.thin} solid ${THEME.primaryAccent};
+    background: ${THEME.surfaceDark};
+    ${scrollbar({ thumb: THEME.primaryAccent })}
 
-    ${media.touch} {
+    ${MEDIA.touch} {
         display: none;
     }
 `;
@@ -127,7 +127,7 @@ export const GridHours = styled.div<{ $width: number; $height: number }>`
     ${stickyFirstColumn}
     width: ${({ $width }) => `${$width}px`};
     height: ${({ $height }) => `${$height}px`};
-    border-right: ${borderWidth.thin} solid ${theme.primary};
+    border-right: ${BORDER_WIDTH.thin} solid ${THEME.primary};
 `;
 
 export const GridLane = styled.div<{
@@ -140,7 +140,7 @@ export const GridLane = styled.div<{
     left: ${({ $left }) => `${$left}px`};
     width: ${({ $width }) => `${$width}px`};
     height: ${({ $height }) => `${$height}px`};
-    background: ${theme.surfaceBase};
+    background: ${THEME.surfaceBase};
 `;
 
 export const GridTimelineRoomLabels = styled.div<{ $height: number }>`
@@ -157,11 +157,11 @@ export const GridTimelineRoomLabel = styled.div<{ $height: number }>`
     height: ${({ $height }) => `${$height}px`};
     min-width: 176px;
     padding: 8px 12px;
-    border-right: ${borderWidth.thin} solid ${theme.primary};
-    border-top: ${borderWidth.thin} solid ${theme.primary};
-    border-bottom: ${borderWidth.thin} solid ${theme.surfaceDark};
-    background: ${theme.surfaceDark};
-    color: ${theme.textSubtle};
+    border-right: ${BORDER_WIDTH.thin} solid ${THEME.primary};
+    border-top: ${BORDER_WIDTH.thin} solid ${THEME.primary};
+    border-bottom: ${BORDER_WIDTH.thin} solid ${THEME.surfaceDark};
+    background: ${THEME.surfaceDark};
+    color: ${THEME.textSubtle};
     ${textStyle({ size: "m", weight: "bold", lineHeight: "tight" })}
     word-wrap: break-word;
     ${highlightableLabel}
@@ -195,7 +195,7 @@ export const GridResetViewButton = styled(ButtonComponent)`
     min-height: 32px;
     padding: 0 4px;
     border-left: 0;
-    color: ${theme.textSubtle};
+    color: ${THEME.textSubtle};
 
     svg {
         display: block;
@@ -205,8 +205,8 @@ export const GridResetViewButton = styled(ButtonComponent)`
 
     &:not(:disabled):hover,
     &:focus-visible {
-        background: ${theme.surfaceHover};
-        color: ${theme.primaryAction};
+        background: ${THEME.surfaceHover};
+        color: ${THEME.primaryAction};
     }
 `;
 
@@ -221,11 +221,11 @@ export const GridRoomLabel = styled.div`
     justify-content: space-between;
     min-width: 0;
     padding: 8px 16px;
-    border-top: ${borderWidth.base} solid ${theme.primary};
-    border-bottom: ${borderWidth.base} solid ${theme.primary};
-    border-right: ${borderWidth.thin} solid ${theme.primary};
-    background: ${theme.surfaceDark};
-    color: ${theme.textSubtle};
+    border-top: ${BORDER_WIDTH.base} solid ${THEME.primary};
+    border-bottom: ${BORDER_WIDTH.base} solid ${THEME.primary};
+    border-right: ${BORDER_WIDTH.thin} solid ${THEME.primary};
+    background: ${THEME.surfaceDark};
+    color: ${THEME.textSubtle};
     ${textStyle({ size: "m", weight: "bold", lineHeight: "tight" })}
     word-wrap: break-word;
     ${highlightableLabel}
@@ -249,7 +249,7 @@ export const GridRoomResizeHandle = styled.button`
 
     &:hover,
     &:focus-visible {
-        background: ${theme.primaryAction};
+        background: ${THEME.primaryAction};
     }
 `;
 
@@ -258,15 +258,15 @@ export const GridRoomDivider = styled.span`
     top: 0;
     bottom: 0;
     width: 1px;
-    background: ${theme.surfaceRaised};
+    background: ${THEME.surfaceRaised};
     opacity: 1;
 `;
 
 export const GridHourLabel = styled.span`
     position: absolute;
     right: 8px;
-    color: ${theme.textSubtle};
-    font-size: ${fontSize.m};
+    color: ${THEME.textSubtle};
+    font-size: ${FONT_SIZE.m};
     transform: translateY(-50%);
     ${highlightableLabel}
 `;
@@ -276,7 +276,7 @@ export const GridHourLine = styled.span`
     right: 0;
     left: 0;
     height: 1px;
-    background: ${theme.surfaceRaised};
+    background: ${THEME.surfaceRaised};
 `;
 
 export const GridEmpty = styled.p`
@@ -286,7 +286,7 @@ export const GridEmpty = styled.p`
     place-items: center;
     margin: 0;
     padding: 24px;
-    color: ${theme.textMuted};
+    color: ${THEME.textMuted};
     text-align: center;
     pointer-events: none;
 `;
@@ -295,16 +295,16 @@ export const GridTimeHeaderTimeline = styled.div`
     grid-column: 2;
     position: relative;
     height: 64px;
-    border-top: ${borderWidth.base} solid ${theme.primary};
-    border-bottom: ${borderWidth.base} solid ${theme.primary};
+    border-top: ${BORDER_WIDTH.base} solid ${THEME.primary};
+    border-bottom: ${BORDER_WIDTH.base} solid ${THEME.primary};
 `;
 
 export const GridTimeHeaderLabel = styled.span<{ $left: number }>`
     position: absolute;
     top: 50%;
     left: ${({ $left }) => `${$left}px`};
-    color: ${theme.textSubtle};
-    font-size: ${fontSize.m};
+    color: ${THEME.textSubtle};
+    font-size: ${FONT_SIZE.m};
     transform: translate(-50%, -50%);
     ${highlightableLabel}
 `;
@@ -315,6 +315,6 @@ export const GridTimeLine = styled.span<{ $left: number }>`
     bottom: 0;
     left: ${({ $left }) => `${$left}px`};
     width: 1px;
-    background: ${theme.primary};
+    background: ${THEME.primary};
     opacity: 0.64;
 `;

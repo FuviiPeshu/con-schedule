@@ -1,8 +1,8 @@
 import { styled } from "styled-components";
 
-import { borderWidth } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
-import { textStyle, typography } from "../../styles/typography";
+import { BORDER_WIDTH } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
+import { textStyle, TYPOGRAPHY } from "../../styles/typography";
 import { CardWrapper } from "../EventCard/EventCard.styled";
 import { floatingActionAvoid } from "../FloatingActionCorner";
 import { StripedDivider } from "../StripedDivider";
@@ -26,11 +26,11 @@ export const DayMarker = styled.div`
 
 export const EventList = styled.div`
     ${DayMarker} + ${CardWrapper} {
-        border-top-width: ${borderWidth.thick};
+        border-top-width: ${BORDER_WIDTH.thick};
     }
 
     ${CardWrapper}:has(+ ${DayMarker}) {
-        border-bottom-width: ${borderWidth.thick};
+        border-bottom-width: ${BORDER_WIDTH.thick};
     }
 `;
 
@@ -51,7 +51,7 @@ export const CompactEventRow = styled.div`
 `;
 
 export const CompactEventTime = styled.time`
-    color: ${theme.primaryAction};
+    color: ${THEME.primaryAction};
     ${textStyle({ size: "base", weight: "bold", spacing: "l" })}
 `;
 
@@ -64,23 +64,23 @@ export const CompactEventItems = styled.div`
 export const DayLabel = styled.h3`
     flex: 0 0 auto;
     margin: 0;
-    color: ${theme.textSubtle};
-    ${typography.boldUppercaseHeading}
+    color: ${THEME.textSubtle};
+    ${TYPOGRAPHY.boldUppercaseHeading}
 
     &::before {
         margin-right: 8px;
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
         content: "DAY //";
     }
 `;
 
 export const DayRule = styled(StripedDivider).attrs({
     $height: 2,
-    $stripeColor: theme.primary,
-    $gapColor: theme.textSubtle,
+    $stripeColor: THEME.primary,
+    $gapColor: THEME.textSubtle,
 })``;
 
 export const ListStatus = styled.p`
     margin: 32px 0;
-    color: ${theme.textAccent};
+    color: ${THEME.textAccent};
 `;

@@ -1,46 +1,46 @@
 import { css, styled } from "styled-components";
 
 import { ellipsis, field } from "../../styles/mixins";
-import { borderWidth } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
+import { BORDER_WIDTH } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
 import { popoverItem, popoverList, popoverSelectedItem } from "../Popover/Popover.styled";
 import type { SelectSize } from "./Select.component";
 
-const selectFieldStyles: Record<SelectSize, ReturnType<typeof css>> = {
+const SELECT_FIELD_STYLES: Record<SelectSize, ReturnType<typeof css>> = {
     m: css`
         ${field};
         min-height: 42px;
         cursor: pointer;
 
         &:not(:disabled):hover {
-            border-color: ${theme.primaryAccent};
+            border-color: ${THEME.primaryAccent};
         }
     `,
     s: css`
         ${field};
         min-height: 32px;
         padding: 4px 6px;
-        border: ${borderWidth.base} solid ${theme.primary};
-        background-color: ${theme.surfaceDark};
+        border: ${BORDER_WIDTH.base} solid ${THEME.primary};
+        background-color: ${THEME.surfaceDark};
         cursor: pointer;
         ${textStyle({ size: "m", spacing: "s" })}
 
         &:not(:disabled):hover {
-            border-color: ${theme.primaryAction};
-            color: ${theme.primaryAction};
+            border-color: ${THEME.primaryAction};
+            color: ${THEME.primaryAction};
         }
     `,
 };
 
 export const SelectTrigger = styled.button<{ $size: SelectSize }>`
-    ${({ $size }) => selectFieldStyles[$size]}
+    ${({ $size }) => SELECT_FIELD_STYLES[$size]}
     display: flex;
     align-items: center;
     text-align: left;
 
     &[aria-expanded="true"] {
-        border-color: ${theme.primaryAccent};
+        border-color: ${THEME.primaryAccent};
     }
 `;
 
@@ -52,7 +52,7 @@ export const SelectCaret = styled.span`
     width: 12px;
     height: 12px;
     margin-left: 8px;
-    color: ${theme.primaryAccent};
+    color: ${THEME.primaryAccent};
 
     svg {
         display: block;
@@ -92,11 +92,11 @@ export const SelectItem = styled.button`
     &:disabled:hover,
     &:disabled:focus-visible {
         background: transparent;
-        color: ${theme.text};
+        color: ${THEME.text};
     }
 
     &[aria-selected="true"]:disabled:hover,
     &[aria-selected="true"]:disabled:focus-visible {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 `;

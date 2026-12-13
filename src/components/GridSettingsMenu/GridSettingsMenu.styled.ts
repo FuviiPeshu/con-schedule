@@ -1,6 +1,6 @@
 import { css, styled } from "styled-components";
 
-import { theme } from "../../styles/theme";
+import { THEME } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
 import { popoverItem, popoverList } from "../Popover/Popover.styled";
 
@@ -11,14 +11,14 @@ export const GridSettingsTrigger = styled.button<{ $compact: boolean }>`
     padding: 0;
     border: 0;
     background: transparent;
-    color: ${theme.textSubtle};
+    color: ${THEME.textSubtle};
     cursor: pointer;
     ${textStyle({ size: "m", weight: "bold", spacing: "s", uppercase: true })}
 
     &:hover,
     &:focus-visible,
     &[aria-expanded="true"] {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 
     ${({ $compact }) =>
@@ -62,7 +62,7 @@ export const GridSettingsItemIcon = styled.span`
     flex: none;
     width: 16px;
     height: 16px;
-    color: ${theme.primaryAccent};
+    color: ${THEME.primaryAccent};
 
     svg {
         display: block;

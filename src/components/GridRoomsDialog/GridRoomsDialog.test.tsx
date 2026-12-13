@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { theme } from "../../styles/theme";
+import { THEME } from "../../styles/theme";
 import { GridRoomsDialogComponent } from "./GridRoomsDialog.component";
 
 const rooms = [
@@ -61,9 +61,9 @@ describe("Components / GridRoomsDialog", () => {
         const labelOf = (name: string) =>
             screen.getByRole("checkbox", { name }).closest("label") as HTMLElement;
 
-        expect(labelOf("Auditorium")).toHaveStyle({ color: theme.primaryAction });
-        expect(labelOf("Fursuit Lounge")).toHaveStyle({ color: theme.primaryAction });
-        expect(labelOf("Hall H")).not.toHaveStyle({ color: theme.primaryAction });
+        expect(labelOf("Auditorium")).toHaveStyle({ color: THEME.primaryAction });
+        expect(labelOf("Fursuit Lounge")).toHaveStyle({ color: THEME.primaryAction });
+        expect(labelOf("Hall H")).not.toHaveStyle({ color: THEME.primaryAction });
     });
 
     it("should select every room with the select all button", () => {

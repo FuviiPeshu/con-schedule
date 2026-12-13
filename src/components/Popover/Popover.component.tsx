@@ -7,10 +7,10 @@ import { containsNode } from "../../utils/dom.utils";
 import { PopoverAnchor, PopoverPanel } from "./Popover.styled";
 import type { PopoverAlign, PopoverPlacement } from "./Popover.styled";
 
-const anchorGap = 4;
-const viewportMargin = 8;
-const minPanelWidth = { center: 200, stretch: 240, end: 0 } as const;
-const floatingPlacement = {
+const ANCHOR_GAP = 4;
+const VIEWPORT_MARGIN = 8;
+const MIN_PANEL_WIDTH = { center: 200, stretch: 240, end: 0 } as const;
+const FLOATING_PLACEMENT = {
     top: { center: "top", stretch: "top-start", end: "top-end" },
     bottom: { center: "bottom", stretch: "bottom-start", end: "bottom-end" },
 } as const;
@@ -22,16 +22,16 @@ export interface PopoverProps {
     trigger: ReactNode;
     children: ReactNode;
     id?: string;
-    /** Preferred side; flips when the panel does not fit */
+    /** Preferred side (flips when panel does not fit) */
     placement?: PopoverPlacement;
     align?: PopoverAlign;
-    /** Preferred panel width in pixels (constrained to the available viewport width) */
+    /** Preferred panel width in pixels (constrained to available viewport width) */
     panelWidth?: number;
 }
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
 
-/** Moves focus between `[data-popover-item]` rows with the arrow keys */
+/** Moves focus between `[data-popover-item]` rows with arrow keys */
 const handleArrowKeys = (event: ReactKeyboardEvent<HTMLElement>) => {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
         return;
@@ -50,7 +50,7 @@ const handleArrowKeys = (event: ReactKeyboardEvent<HTMLElement>) => {
     event.preventDefault();
 };
 
-/** Dropdown panel rendered above all parent containers - FloatingUI keeps it on its trigger, on the best side, inside the viewport */
+/** Dropdown panel rendered above all parent containers - FloatingUI keeps it on its trigger on the best side inside the viewport */
 export const PopoverComponent = ({
     open,
     onClose,
@@ -67,13 +67,13 @@ export const PopoverComponent = ({
     const { refs, floatingStyles } = useFloating({
         open,
         strategy: "fixed",
-        placement: floatingPlacement[placement][align],
+        placement: FLOATING_PLACEMENT[placement][align],
         middleware: [
-            offset(anchorGap),
-            flip({ padding: viewportMargin }),
-            shift({ padding: viewportMargin }),
+            offset(ANCHOR_GAP),
+            flip({ padding: VIEWPORT_MARGIN }),
+            shift({ padding: VIEWPORT_MARGIN }),
             size({
-                padding: viewportMargin,
+                padding: VIEWPORT_MARGIN,
                 apply: ({ availableHeight, availableWidth, elements }) => {
                     elements.floating.style.maxHeight = `${availableHeight}px`;
                     elements.floating.style.maxWidth = `${Math.max(0, availableWidth)}px`;
@@ -84,9 +84,9 @@ export const PopoverComponent = ({
             autoUpdate(reference, floating, () => {
                 floating.style.maxHeight = "";
                 floating.style.maxWidth = "";
-                const availableWidth = Math.max(0, window.innerWidth - viewportMargin * 2);
+                const availableWidth = Math.max(0, window.innerWidth - VIEWPORT_MARGIN * 2);
                 const preferredMinWidth = Math.max(
-                    minPanelWidth[align],
+                    MIN_PANEL_WIDTH[align],
                     reference.getBoundingClientRect().width
                 );
                 floating.style.minWidth = `${Math.min(availableWidth, preferredMinWidth)}px`;

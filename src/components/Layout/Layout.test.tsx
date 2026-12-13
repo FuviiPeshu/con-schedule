@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { conName } from "../../configuration";
+import { CON_NAME } from "../../configuration";
 import { LayoutComponent } from "./Layout.component";
 
 describe("Components / Layout", () => {
@@ -12,7 +12,7 @@ describe("Components / Layout", () => {
             </LayoutComponent>
         );
 
-        expect(screen.getByRole("banner")).toHaveTextContent(conName);
+        expect(screen.getByRole("banner")).toHaveTextContent(CON_NAME);
         expect(screen.getByRole("main")).toHaveTextContent("Page content");
     });
 });

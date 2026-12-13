@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { EXAMPLE_EVENT_MOCK_DATA } from "../../__mocks__/schedule.mocks";
@@ -53,6 +53,11 @@ const renderCluster = ({
 
 const triggerName = "4 overlapping events, 16:50 - 17:20";
 
+const focusWithKeyboard = (element: HTMLElement) => {
+    fireEvent.keyDown(document.body, { key: "Tab" });
+    act(() => element.focus());
+};
+
 describe("Components / GridEventCluster", () => {
     it("should present dense group as one labelled control", () => {
         renderCluster();
@@ -88,11 +93,21 @@ describe("Components / GridEventCluster", () => {
 
         fireEvent.mouseEnter(trigger);
         fireEvent.mouseLeave(trigger);
-        fireEvent.focus(trigger);
-        fireEvent.blur(trigger);
+        focusWithKeyboard(trigger);
+        act(() => trigger.blur());
 
         expect(onHoverChange.mock.calls).toEqual([[true], [false]]);
         expect(onFocusChange.mock.calls).toEqual([[true], [false]]);
+    });
+
+    it("should not report focus that is not visible as one", () => {
+        const { onFocusChange } = renderCluster();
+        const trigger = screen.getByRole("button", { name: triggerName });
+
+        fireEvent.mouseDown(trigger); // (like focus that a closing dialog gives back after a click)
+        act(() => trigger.focus());
+
+        expect(onFocusChange).toHaveBeenCalledExactlyOnceWith(false);
     });
 
     it("should drop time range when cell is too small", () => {
@@ -108,7 +123,7 @@ describe("Components / GridEventCluster", () => {
         expect(screen.getByText("up to 4 at once")).toBeInTheDocument();
     });
 
-    it("should draw a bar per event in its lane", () => {
+    it("should draw bar per event in its lane", () => {
         renderCluster();
 
         const bars = [...document.querySelectorAll("rect")];

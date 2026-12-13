@@ -27,9 +27,9 @@ interface GridEventCardProps {
     onFocusChange?: (active: boolean) => void;
 }
 
-const stickyContentMinHeight = 160;
-const stickyContentMinWidth = 240;
-const lineHeightRoundingTolerancePx = 0.2; // tolerance for minor differences between computed line-height and measured row height
+const STICKY_CONTENT_MIN_HEIGHT = 160;
+const STICKY_CONTENT_MIN_WIDTH = 240;
+const LINE_HEIGHT_ROUNDING_TOLERANCE_PX = 0.2; // tolerance for minor differences between computed line-height and measured row height
 
 /** full: everything fits, cut: abstract clamped or hidden, overflow: even the title does not fit */
 type ContentFit = "full" | "cut" | "overflow";
@@ -80,8 +80,8 @@ export const GridEventCardComponent = ({
 
         const rows = Array.from(content.children, (row) => row as HTMLElement);
         const abstractRow = showAbstract ? rows[2] : undefined;
-        const slideVertically = followScroll && layout.height >= stickyContentMinHeight;
-        const followRows = followHorizontal && layout.width >= stickyContentMinWidth;
+        const slideVertically = followScroll && layout.height >= STICKY_CONTENT_MIN_HEIGHT;
+        const followRows = followHorizontal && layout.width >= STICKY_CONTENT_MIN_WIDTH;
 
         // Layout with whole abstract which shrinks to the available space under the title
         const prepare = () => {
@@ -111,7 +111,7 @@ export const GridEventCardComponent = ({
                 const lineHeight = getLineHeight(abstractRow);
                 const abstractHeight = abstractRow.getBoundingClientRect().height;
                 abstractLines = Math.floor(
-                    (abstractHeight + lineHeightRoundingTolerancePx) / lineHeight
+                    (abstractHeight + LINE_HEIGHT_ROUNDING_TOLERANCE_PX) / lineHeight
                 );
                 abstractCut = abstractLines < Math.round(abstractRow.scrollHeight / lineHeight);
 
@@ -121,7 +121,7 @@ export const GridEventCardComponent = ({
                 }
             }
 
-            // The abstract shrinks first so title can only overflow once none of it fits
+            // Abstract shrinks first so title can only overflow once none of it fits
             const titleOverflows =
                 abstractLines < 1 &&
                 content.scrollHeight - hiddenAbstractHeight > content.clientHeight;
@@ -206,7 +206,9 @@ export const GridEventCardComponent = ({
             data-active={active || undefined}
             onMouseEnter={() => onHoverChange?.(true)}
             onMouseLeave={() => onHoverChange?.(false)}
-            onFocus={() => onFocusChange?.(true)}
+            onFocus={(focusEvent) =>
+                onFocusChange?.(focusEvent.currentTarget.matches(":focus-visible"))
+            }
             onBlur={() => onFocusChange?.(false)}
             $trackColor={event.track.color}
         >

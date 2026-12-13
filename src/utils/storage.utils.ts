@@ -1,18 +1,18 @@
-import { storagePrefix } from "../configuration";
+import { STORAGE_PREFIX } from "../configuration";
 
 /** Object with localStorage keys that are being used in the app */
-export const storageKeys = {
-    view: `${storagePrefix}:view`,
-    pageSize: `${storagePrefix}:page-size`,
-    filtersOpen: `${storagePrefix}:filters-open`,
-    listDisplayMode: `${storagePrefix}:list-display-mode`,
-    listScrollY: `${storagePrefix}:scroll-y:list`,
-    gridScrollY: `${storagePrefix}:scroll-y:grid`,
-    gridScrollX: `${storagePrefix}:grid:scroll-x`,
-    gridOrientation: `${storagePrefix}:grid-orientation`,
-    gridFollowScroll: `${storagePrefix}:grid-follow-scroll`,
-    gridHiddenRooms: `${storagePrefix}:grid:hidden-rooms`,
-    gridRoomWidths: `${storagePrefix}:grid:room-widths`,
+export const STORAGE_KEYS = {
+    view: `${STORAGE_PREFIX}:view`,
+    pageSize: `${STORAGE_PREFIX}:page-size`,
+    filtersOpen: `${STORAGE_PREFIX}:filters-open`,
+    listDisplayMode: `${STORAGE_PREFIX}:list-display-mode`,
+    listScrollY: `${STORAGE_PREFIX}:scroll-y:list`,
+    gridScrollY: `${STORAGE_PREFIX}:scroll-y:grid`,
+    gridScrollX: `${STORAGE_PREFIX}:grid:scroll-x`,
+    gridOrientation: `${STORAGE_PREFIX}:grid-orientation`,
+    gridFollowScroll: `${STORAGE_PREFIX}:grid-follow-scroll`,
+    gridHiddenRooms: `${STORAGE_PREFIX}:grid:hidden-rooms`,
+    gridRoomWidths: `${STORAGE_PREFIX}:grid:room-widths`,
 } as const;
 
 /** Writes JSON value to localStorage when storage is available */

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent, PointerEvent, RefObject } from "react";
 
-import { horizontalScrollSaveDelayMs } from "../configuration";
+import { HORIZONTAL_SCROLL_SAVE_DELAY_MS } from "../configuration";
 import { GridOrientation } from "../schedule.types";
-import { readStoredValue, storageKeys } from "../utils/storage.utils";
+import { readStoredValue, STORAGE_KEYS } from "../utils/storage.utils";
 import { useDeferredStorageWrite } from "./useDeferredStorageWrite";
 
-const panStartThresholdPx = 4; // pointer travel below this distance is treated as a click, not a drag
+const PAN_START_THRESHOLD_PX = 4; // pointer travel below this distance is treated as a click, not a drag
 
 type PanGesture = {
     pointerId: number;
@@ -56,8 +56,8 @@ export const useGridInteractions = ({
     const lastScrollLeftRef = useRef<number | null>(null);
     const visibleLeftFrameRef = useRef(0);
     const writeHorizontalScroll = useDeferredStorageWrite<number>(
-        storageKeys.gridScrollX,
-        horizontalScrollSaveDelayMs
+        STORAGE_KEYS.gridScrollX,
+        HORIZONTAL_SCROLL_SAVE_DELAY_MS
     );
 
     const syncHorizontalScroll = useCallback(
@@ -175,7 +175,7 @@ export const useGridInteractions = ({
         const deltaY = event.clientY - pan.startY;
 
         if (!pan.moved) {
-            if (Math.hypot(deltaX, deltaY) < panStartThresholdPx) {
+            if (Math.hypot(deltaX, deltaY) < PAN_START_THRESHOLD_PX) {
                 return;
             }
 
@@ -224,7 +224,7 @@ export const useGridInteractions = ({
     useEffect(() => {
         // A new day, width or orientation changes the content, so the same offset is applied afresh
         lastScrollLeftRef.current = null;
-        syncHorizontalScroll(readStoredValue(storageKeys.gridScrollX, 0));
+        syncHorizontalScroll(readStoredValue(STORAGE_KEYS.gridScrollX, 0));
     }, [activeDay, availableWidth, orientation, syncHorizontalScroll]);
 
     useEffect(() => () => cancelAnimationFrame(visibleLeftFrameRef.current), []);

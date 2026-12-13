@@ -2,7 +2,7 @@ import { Fragment, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import type { EventSlot } from "../../api";
-import { fullDayPageSize, scheduleQueryKeys } from "../../configuration";
+import { FULL_DAY_PAGE_SIZE, SCHEDULE_QUERY_KEYS } from "../../configuration";
 import { usePaginatedSchedule } from "../../hooks/usePaginatedSchedule";
 import { ListDisplayMode } from "../../schedule.types";
 import type { CompactEventRowData, PageSize } from "../../schedule.types";
@@ -44,7 +44,7 @@ export const ListViewComponent = ({
     displayMode,
 }: ListViewProps) => {
     const [searchParams] = useSearchParams();
-    const fullDayFromDate = searchParams.has(scheduleQueryKeys.date);
+    const fullDayFromDate = searchParams.has(SCHEDULE_QUERY_KEYS.date);
 
     const compactRows = useMemo(() => getCompactEventRows(filteredEvents), [filteredEvents]);
     const eventsPerDay = useMemo(() => {
@@ -68,14 +68,14 @@ export const ListViewComponent = ({
         page: number,
         pageSizeForParams: PageSize
     ) => {
-        if (pageSizeForParams !== fullDayPageSize) {
+        if (pageSizeForParams !== FULL_DAY_PAGE_SIZE) {
             return;
         }
 
         const dayKey = paginationGroupKeys[page - 1];
 
         if (dayKey) {
-            params.set(scheduleQueryKeys.date, dayKey);
+            params.set(SCHEDULE_QUERY_KEYS.date, dayKey);
         }
     };
 
@@ -94,9 +94,9 @@ export const ListViewComponent = ({
         items: paginationItems,
         getGroupKey: getPaginationGroupKey,
         updatePageParams: updateFullDayPageParams,
-        pageSizeOverride: fullDayFromDate ? fullDayPageSize : undefined,
+        pageSizeOverride: fullDayFromDate ? FULL_DAY_PAGE_SIZE : undefined,
         selectedGroupKey: fullDayFromDate
-            ? (searchParams.get(scheduleQueryKeys.date) ?? undefined)
+            ? (searchParams.get(SCHEDULE_QUERY_KEYS.date) ?? undefined)
             : undefined,
         searchParams,
         updateSearchParams,
@@ -118,14 +118,15 @@ export const ListViewComponent = ({
         [displayMode, itemsOnPage]
     );
     const paginationItemLabel: string | undefined =
-        displayMode === ListDisplayMode.Compact && pageSize !== fullDayPageSize
+        displayMode === ListDisplayMode.Compact && pageSize !== FULL_DAY_PAGE_SIZE
             ? "rows"
             : undefined;
-    const fullDayPageKey = pageSize === fullDayPageSize ? paginationGroupKeys[currentPage - 1] : "";
+    const fullDayPageKey =
+        pageSize === FULL_DAY_PAGE_SIZE ? paginationGroupKeys[currentPage - 1] : "";
     const dayLabels = useMemo(() => paginationGroupKeys.map(formatDayKey), [paginationGroupKeys]);
     const fullDayPageLabel = fullDayPageKey ? dayLabels[currentPage - 1] : "";
     const fullDayStatusMinWidth =
-        pageSize === fullDayPageSize
+        pageSize === FULL_DAY_PAGE_SIZE
             ? Math.max(...dayLabels.map((label) => label.length), 0) + 2
             : undefined;
     const filteredEventsOnPage =
@@ -138,9 +139,9 @@ export const ListViewComponent = ({
         : undefined;
     const paginationStatusText = fullDayPageLabel || undefined;
     const paginationStatusTitle = fullDayPageKey ? getDayKeyTitle(fullDayPageKey) : undefined;
-    const paginationPageLabels = pageSize === fullDayPageSize ? dayLabels : undefined;
+    const paginationPageLabels = pageSize === FULL_DAY_PAGE_SIZE ? dayLabels : undefined;
     const paginationPageTitles =
-        pageSize === fullDayPageSize ? paginationGroupKeys.map(getDayKeyTitle) : undefined;
+        pageSize === FULL_DAY_PAGE_SIZE ? paginationGroupKeys.map(getDayKeyTitle) : undefined;
 
     const displayEvents = useMemo(
         () =>

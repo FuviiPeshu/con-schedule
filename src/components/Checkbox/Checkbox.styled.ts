@@ -1,29 +1,29 @@
 import { css, styled } from "styled-components";
 
-import { borderWidth } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
+import { BORDER_WIDTH } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
 
 export const CheckboxLabel = styled.label<{ $bold?: boolean; $compact?: boolean }>`
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: ${theme.textSubtle};
+    color: ${THEME.textSubtle};
     cursor: pointer;
     ${({ $bold }) => textStyle({ size: "m", weight: $bold ? "bold" : "regular", spacing: "s", uppercase: true })}
 
     &[data-highlighted] {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 
     &:has(input:disabled) {
         cursor: default;
-        color: ${theme.textMuted};
+        color: ${THEME.textMuted};
         opacity: 0.5;
     }
 
     &:not(:has(input:disabled)):hover {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 
     &:has(input:checked) {
@@ -70,23 +70,23 @@ export const CheckboxInput = styled.input`
     width: 100%;
     height: 100%;
     margin: 0;
-    border: ${borderWidth.base} solid ${theme.primary};
+    border: ${BORDER_WIDTH.base} solid ${THEME.primary};
     background: transparent;
     cursor: pointer;
 
     &:checked {
-        border-color: ${theme.primaryAction};
-        background: ${theme.primary};
+        border-color: ${THEME.primaryAction};
+        background: ${THEME.primary};
     }
 
     &:disabled {
         cursor: default;
-        border-color: ${theme.textMuted};
+        border-color: ${THEME.textMuted};
         opacity: 0.5;
     }
 
     ${CheckboxLabel}:not(:has(input:disabled)):hover & {
-        border-color: ${theme.primaryAction};
+        border-color: ${THEME.primaryAction};
     }
 `;
 
@@ -95,7 +95,7 @@ export const CheckboxMark = styled.span`
     inset: 0;
     display: grid;
     place-items: center;
-    color: ${theme.textSubtle};
+    color: ${THEME.textSubtle};
     opacity: 0;
     pointer-events: none;
 
@@ -110,10 +110,10 @@ export const CheckboxMark = styled.span`
     }
 
     ${CheckboxLabel}:has(input:disabled) & {
-        color: ${theme.textMuted};
+        color: ${THEME.textMuted};
     }
 
     ${CheckboxLabel}:not(:has(input:disabled)):hover & {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 `;

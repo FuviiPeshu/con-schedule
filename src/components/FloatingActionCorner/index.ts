@@ -4,7 +4,7 @@ export {
     FloatingActionRow,
     FloatingActionSlot,
     floatingActionAvoid,
-    floatingActionReach,
+    FLOATING_ACTION_REACH as floatingActionReach,
     floatingActionRevealProgress,
-    scrollTimeline,
+    SCROLL_TIMELINE as scrollTimeline,
 } from "./FloatingActionCorner.styled";

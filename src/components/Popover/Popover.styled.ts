@@ -1,9 +1,9 @@
 import { css, styled } from "styled-components";
 
 import { scrollbar } from "../../styles/mixins";
-import { borderWidth, zIndex } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
-import { textStyle, typography } from "../../styles/typography";
+import { BORDER_WIDTH, Z_INDEX } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
+import { textStyle, TYPOGRAPHY } from "../../styles/typography";
 
 export type PopoverPlacement = "top" | "bottom";
 export type PopoverAlign = "center" | "stretch" | "end";
@@ -14,7 +14,7 @@ export const PopoverAnchor = styled.div<{ $align: PopoverAlign }>`
 `;
 
 export const PopoverPanel = styled.div`
-    z-index: ${zIndex.popover};
+    z-index: ${Z_INDEX.popover};
     min-height: 100px;
     display: grid;
     align-content: start;
@@ -23,11 +23,11 @@ export const PopoverPanel = styled.div`
     max-width: min(360px, calc(100vw - 16px));
     padding: 0;
     overflow-y: auto;
-    ${scrollbar({ track: theme.surfaceRaised })}
-    border: ${borderWidth.base} solid ${theme.primary};
-    background: ${theme.surfaceRaised};
-    box-shadow: 0 8px 24px ${theme.black}99;
-    color: ${theme.text};
+    ${scrollbar({ track: THEME.surfaceRaised })}
+    border: ${BORDER_WIDTH.base} solid ${THEME.primary};
+    background: ${THEME.surfaceRaised};
+    box-shadow: 0 8px 24px ${THEME.black}99;
+    color: ${THEME.text};
     text-transform: none;
 
     &:focus {
@@ -47,7 +47,7 @@ export const popoverList = css`
     overflow-x: hidden;
     overflow-y: auto;
     list-style: none;
-    ${scrollbar({ track: theme.surfaceRaised })}
+    ${scrollbar({ track: THEME.surfaceRaised })}
 `;
 
 export const popoverItem = css`
@@ -55,7 +55,7 @@ export const popoverItem = css`
     padding: 6px 8px;
     border: 0;
     background: transparent;
-    color: ${theme.text};
+    color: ${THEME.text};
     cursor: pointer;
     text-align: left;
     ${textStyle({ size: "m", spacing: "s" })}
@@ -63,18 +63,18 @@ export const popoverItem = css`
     &:hover,
     &:focus-visible,
     &:focus-within {
-        background: ${theme.surfaceHover};
-        color: ${theme.primaryAction};
+        background: ${THEME.surfaceHover};
+        color: ${THEME.primaryAction};
         outline: 0;
     }
 `;
 
 export const popoverSelectedItem = css`
-    color: ${theme.primaryAction};
+    color: ${THEME.primaryAction};
 
     &:hover,
     &:focus-visible {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 `;
 
@@ -97,6 +97,6 @@ export const PopoverEmpty = styled.p`
     margin: 0;
     margin-bottom: 8px;
     padding: 4px 8px;
-    color: ${theme.textMuted};
-    ${typography.captionLabel}
+    color: ${THEME.textMuted};
+    ${TYPOGRAPHY.captionLabel}
 `;

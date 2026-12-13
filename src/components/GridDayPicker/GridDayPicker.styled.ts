@@ -1,8 +1,8 @@
 import { css, styled } from "styled-components";
 
-import { borderWidth, transition } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
-import { textStyle, typography } from "../../styles/typography";
+import { BORDER_WIDTH, transition } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
+import { textStyle, TYPOGRAPHY } from "../../styles/typography";
 
 const DAY_TILE_SLANT = 32;
 const DAY_TILE_GAP = 4;
@@ -68,7 +68,7 @@ export const GridDayEdge = styled.span<{ $side: "start" | "end" }>`
     top: 0;
     bottom: 0;
     width: ${DAY_TILE_SLANT}px;
-    background: ${theme.primary};
+    background: ${THEME.primary};
     pointer-events: none;
     scale: 1 var(--day-tile-flip);
 
@@ -85,7 +85,7 @@ export const GridDayEdge = styled.span<{ $side: "start" | "end" }>`
 `;
 
 export const GridDayFiller = styled.span`
-    background: ${theme.primary};
+    background: ${THEME.primary};
     clip-path: var(--day-tile-clip);
 `;
 
@@ -100,7 +100,7 @@ export const GridDayButton = styled.button<GridDayButtonProps>`
     padding: 8px 18px;
     border: 0;
     background: transparent;
-    color: ${theme.text};
+    color: ${THEME.text};
     cursor: ${({ disabled }) => (disabled ? "default" : "pointer")};
     opacity: ${({ disabled }) => (disabled ? 0.45 : 1)};
     text-align: center;
@@ -118,20 +118,20 @@ export const GridDayButton = styled.button<GridDayButtonProps>`
     }
 
     &::before {
-        background: ${({ $active }) => ($active ? theme.primaryAction : theme.primary)};
+        background: ${({ $active }) => ($active ? THEME.primaryAction : THEME.primary)};
     }
 
     &::after {
-        inset: ${borderWidth.base};
-        background: ${({ $active }) => ($active ? theme.primary : theme.surfaceRaised)};
+        inset: ${BORDER_WIDTH.base};
+        background: ${({ $active }) => ($active ? THEME.primary : THEME.surfaceRaised)};
     }
 
     &:not(:disabled):hover {
-        color: ${theme.textAction};
+        color: ${THEME.textAction};
     }
 
     &:not(:disabled):hover::before {
-        background: ${theme.primaryAction};
+        background: ${THEME.primaryAction};
     }
 `;
 
@@ -151,23 +151,23 @@ export const GridDayDateDetails = styled.span`
 
 export const GridDayWeekday = styled.span<GridDayButtonProps>`
     overflow: hidden;
-    color: ${theme.primaryAccent};
-    ${typography.captionLabel}
+    color: ${THEME.primaryAccent};
+    ${TYPOGRAPHY.captionLabel}
     text-overflow: ellipsis;
     translate: 20px;
     white-space: nowrap;
 
     ${GridDayButton}:not(:disabled):hover & {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 `;
 
 export const GridDayNumber = styled.strong<GridDayButtonProps>`
-    color: ${theme.text};
+    color: ${THEME.text};
     ${textStyle({ size: "display", weight: "bold", lineHeight: "none" })}
 
     ${GridDayButton}:not(:disabled):hover & {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 `;
 
@@ -176,20 +176,20 @@ export const GridDayMeta = styled.span<GridDayButtonProps>`
     align-items: baseline;
     justify-content: center;
     gap: 4px;
-    color: ${theme.textSubtle};
+    color: ${THEME.textSubtle};
     translate: -20px;
     ${textStyle({ size: "s", weight: "semibold", spacing: "s", uppercase: true })}
 
     ${GridDayButton}:not(:disabled):hover & {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 `;
 
 export const GridDayEventCount = styled.strong<GridDayButtonProps>`
-    color: ${theme.primaryAccent};
+    color: ${THEME.primaryAccent};
     ${textStyle({ size: "m", weight: "bold", lineHeight: "none" })}
 
     ${GridDayButton}:not(:disabled):hover & {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 `;

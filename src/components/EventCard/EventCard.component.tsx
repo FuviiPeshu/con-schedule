@@ -10,9 +10,9 @@ import {
     CardArrowLabel,
     CardContent,
     CardMeta,
-    CardWrapper,
     Description,
     Duration,
+    EventCardLink,
     Location,
     MetaItem,
     TimeBlock,
@@ -30,7 +30,7 @@ export const EventCardComponent = ({ event }: EventCardProps) => {
     const location = useLocation();
 
     return (
-        <CardWrapper
+        <EventCardLink
             {...getEventLinkProps(event.id, location.search)}
             $trackColor={event.track.color}
         >
@@ -65,6 +65,6 @@ export const EventCardComponent = ({ event }: EventCardProps) => {
                     <TfiMore aria-hidden="true" focusable="false" />
                 </CardArrowIcon>
             </CardArrow>
-        </CardWrapper>
+        </EventCardLink>
     );
 };

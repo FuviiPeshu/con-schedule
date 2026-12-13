@@ -1,9 +1,10 @@
 import { StrictMode } from "react";
 import { MemoryRouter } from "react-router-dom";
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EXAMPLE_EVENT_MOCK_DATA } from "../../__mocks__/schedule.mocks";
+import { MODAL_ANIMATION_MS } from "../../configuration";
 import type { PositionedEvent } from "../../schedule.types";
 import type { GridEventCluster } from "../../utils/gridLayout.utils";
 import { GridEventClusterDialogComponent } from "./GridEventClusterDialog.component";
@@ -41,6 +42,10 @@ const renderDialog = (cluster: GridEventCluster | null, onClose = vi.fn(), stric
 };
 
 describe("Components / GridEventClusterDialog", () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     it("should stay closed when cluster is not provided", () => {
         renderDialog(null);
 
@@ -86,5 +91,33 @@ describe("Components / GridEventClusterDialog", () => {
         fireEvent.click(screen.getByRole("button", { name: "Close overlapping events" }));
 
         expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("should stay on screen while it closes and then ignore close requests", () => {
+        vi.useFakeTimers();
+        const onClose = vi.fn();
+        const cluster = buildCluster(4, 700, "Overlapping event");
+        const renderCluster = (shown: GridEventCluster | null) => (
+            <MemoryRouter>
+                <GridEventClusterDialogComponent cluster={shown} onClose={onClose} />
+            </MemoryRouter>
+        );
+        const { rerender } = render(renderCluster(cluster));
+
+        rerender(renderCluster(null));
+
+        expect(screen.getByRole("dialog", { name: "4 overlapping events" })).toHaveAttribute(
+            "open"
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: "Close overlapping events" }));
+
+        expect(onClose).not.toHaveBeenCalled();
+
+        act(() => {
+            vi.advanceTimersByTime(MODAL_ANIMATION_MS);
+        });
+
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 });

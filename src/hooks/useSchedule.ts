@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { SCHEDULE_MOCK_DATA } from "../__mocks__/schedule.mocks";
 import { buildScheduleData, fetchSchedule } from "../api";
-import { syncIntervalMs, useMocks } from "../configuration";
+import { SYNC_INTERVAL_MS, USE_MOCKS } from "../configuration";
 import { ScheduleData } from "../schedule.types";
 
 const getMockSchedule = async () => {
@@ -15,7 +15,7 @@ export const useSchedule = () =>
         queryKey: ["schedule"],
         queryFn: async ({ signal }) => {
             try {
-                const schedule = useMocks ? await getMockSchedule() : await fetchSchedule(signal);
+                const schedule = USE_MOCKS ? await getMockSchedule() : await fetchSchedule(signal);
                 return buildScheduleData(schedule);
             } catch (error) {
                 if (error instanceof DOMException && error.name === "AbortError") {
@@ -25,6 +25,6 @@ export const useSchedule = () =>
                 return buildScheduleData(SCHEDULE_MOCK_DATA);
             }
         },
-        refetchInterval: syncIntervalMs,
-        staleTime: syncIntervalMs,
+        refetchInterval: SYNC_INTERVAL_MS,
+        staleTime: SYNC_INTERVAL_MS,
     });

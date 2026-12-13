@@ -16,7 +16,7 @@ import {
     usePlainFloatingActions,
     useScrollPanel,
 } from "../../components/ScrollToTopCorner";
-import { inputDebounceMs, scheduleQueryKeys } from "../../configuration";
+import { INPUT_DEBOUNCE_MS, SCHEDULE_QUERY_KEYS } from "../../configuration";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { usePersistedState } from "../../hooks/usePersistedState";
 import { useSchedule } from "../../hooks/useSchedule";
@@ -27,16 +27,16 @@ import {
     ScheduleFilters,
     ScheduleView,
 } from "../../schedule.types";
-import { mediaQuery } from "../../styles/media";
+import { MEDIA_QUERY } from "../../styles/media";
 import { isScheduleReset, isScheduleScrollReset } from "../../utils/navigation.utils";
 import { getGridDays } from "../../utils/scheduleEvents.utils";
 import {
-    emptyFilters,
+    EMPTY_FILTERS,
     eventMatchesFilters,
     getFilterOptions,
 } from "../../utils/scheduleFilters.utils";
 import { readStoredScheduleView, resolveScheduleView } from "../../utils/scheduleView.utils";
-import { booleanOr, oneOf, storageKeys, writeStoredValue } from "../../utils/storage.utils";
+import { booleanOr, oneOf, STORAGE_KEYS, writeStoredValue } from "../../utils/storage.utils";
 import {
     ErrorBanner,
     GridResetDialogActions,
@@ -50,7 +50,7 @@ import {
 const parseListDisplayMode = oneOf(Object.values(ListDisplayMode), ListDisplayMode.Full);
 const parseGridOrientation = oneOf(Object.values(GridOrientation), GridOrientation.Rooms);
 
-const noEvents: EventSlot[] = []; // stable reference so memos keyed on the events do not rerun while the schedule is loading
+const NO_EVENTS: EventSlot[] = []; // stable reference so memos keyed on the events do not rerun while the schedule is loading
 
 export const SchedulePage = () => {
     const [verticalScrollbarWidth, setVerticalScrollbarWidth] = useState(0);
@@ -60,23 +60,23 @@ export const SchedulePage = () => {
     const [scheduleView, setScheduleView] = useState<ScheduleView>(readStoredScheduleView);
 
     const [filtersOpen, setFiltersOpen] = usePersistedState(
-        storageKeys.filtersOpen,
+        STORAGE_KEYS.filtersOpen,
         booleanOr(true)
     );
     const [listDisplayMode, setListDisplayMode] = usePersistedState(
-        storageKeys.listDisplayMode,
+        STORAGE_KEYS.listDisplayMode,
         parseListDisplayMode
     );
     const [gridOrientation, setGridOrientation] = usePersistedState(
-        storageKeys.gridOrientation,
+        STORAGE_KEYS.gridOrientation,
         parseGridOrientation
     );
     const defaultGridFollowScroll =
         typeof window === "undefined" ||
         typeof window.matchMedia !== "function" ||
-        !window.matchMedia(mediaQuery.touch).matches;
+        !window.matchMedia(MEDIA_QUERY.touch).matches;
     const [gridFollowScroll, setGridFollowScroll] = usePersistedState(
-        storageKeys.gridFollowScroll,
+        STORAGE_KEYS.gridFollowScroll,
         booleanOr(defaultGridFollowScroll)
     );
 
@@ -86,20 +86,21 @@ export const SchedulePage = () => {
     const scheduleContentRef = useRef<HTMLDivElement>(null);
     const registerScrollPanel = useScrollPanel();
     const floatingControlsRow = useFloatingControlsRow();
-    const events = data?.events ?? noEvents;
+    const events = data?.events ?? NO_EVENTS;
 
     const filters = useMemo<ScheduleFilters>(
         () => ({
-            room: searchParams.get(scheduleQueryKeys.room)?.split(",").filter(Boolean) ?? [],
-            date: searchParams.get(scheduleQueryKeys.date) ?? "",
-            tag: searchParams.get(scheduleQueryKeys.tag)?.split(",").filter(Boolean) ?? [],
-            speaker: searchParams.get(scheduleQueryKeys.speaker)?.split(",").filter(Boolean) ?? [],
-            search: searchParams.get(scheduleQueryKeys.search) ?? "",
+            room: searchParams.get(SCHEDULE_QUERY_KEYS.room)?.split(",").filter(Boolean) ?? [],
+            date: searchParams.get(SCHEDULE_QUERY_KEYS.date) ?? "",
+            tag: searchParams.get(SCHEDULE_QUERY_KEYS.tag)?.split(",").filter(Boolean) ?? [],
+            speaker:
+                searchParams.get(SCHEDULE_QUERY_KEYS.speaker)?.split(",").filter(Boolean) ?? [],
+            search: searchParams.get(SCHEDULE_QUERY_KEYS.search) ?? "",
         }),
         [searchParams]
     );
     const filterOptions = useMemo(() => getFilterOptions(events), [events]);
-    const debouncedSearch = useDebouncedValue(filters.search, inputDebounceMs);
+    const debouncedSearch = useDebouncedValue(filters.search, INPUT_DEBOUNCE_MS);
     const searchForFiltering = filters.search ? debouncedSearch : "";
     const resetSchedule = isScheduleReset(location.state);
     const resetScheduleScroll = isScheduleScrollReset(location.state);
@@ -110,8 +111,8 @@ export const SchedulePage = () => {
     });
     const scrollStorageKey =
         activeScheduleView === ScheduleView.Grid
-            ? storageKeys.gridScrollY
-            : storageKeys.listScrollY;
+            ? STORAGE_KEYS.gridScrollY
+            : STORAGE_KEYS.listScrollY;
     const isGridView = activeScheduleView === ScheduleView.Grid;
     const hasActiveFilters = Object.entries(filters).some(
         ([filter, value]) =>
@@ -172,7 +173,7 @@ export const SchedulePage = () => {
     }, [activeScheduleView, appliedFilters, events.length, filteredEvents.length]);
 
     useEffect(() => {
-        writeStoredValue(storageKeys.view, activeScheduleView);
+        writeStoredValue(STORAGE_KEYS.view, activeScheduleView);
     }, [activeScheduleView]);
 
     useEffect(() => {
@@ -180,7 +181,7 @@ export const SchedulePage = () => {
             return;
         }
 
-        const mobileQuery = window.matchMedia(mediaQuery.mobile);
+        const mobileQuery = window.matchMedia(MEDIA_QUERY.mobile);
         const handleViewportChange = () => {
             if (mobileQuery.matches) {
                 setFiltersOpen(true);
@@ -224,9 +225,9 @@ export const SchedulePage = () => {
 
     const resetPagePosition = (params: URLSearchParams) => {
         if (activeScheduleView === ScheduleView.List) {
-            params.set(scheduleQueryKeys.page, "1");
+            params.set(SCHEDULE_QUERY_KEYS.page, "1");
         } else {
-            params.delete(scheduleQueryKeys.page);
+            params.delete(SCHEDULE_QUERY_KEYS.page);
         }
     };
 
@@ -255,7 +256,7 @@ export const SchedulePage = () => {
 
     const clearFilters = () => {
         updateSearchParams((nextParams) => {
-            (Object.keys(emptyFilters) as Array<keyof ScheduleFilters>).forEach((filter) => {
+            (Object.keys(EMPTY_FILTERS) as Array<keyof ScheduleFilters>).forEach((filter) => {
                 if (!(isGridView && filter === "date")) {
                     nextParams.delete(filter);
                 }
@@ -272,18 +273,18 @@ export const SchedulePage = () => {
         setScheduleView(view);
 
         updateSearchParams((nextParams) => {
-            nextParams.delete(scheduleQueryKeys.overlap);
+            nextParams.delete(SCHEDULE_QUERY_KEYS.overlap);
 
             if (view === ScheduleView.List) {
-                nextParams.set(scheduleQueryKeys.page, "1");
-                nextParams.delete(scheduleQueryKeys.date);
+                nextParams.set(SCHEDULE_QUERY_KEYS.page, "1");
+                nextParams.delete(SCHEDULE_QUERY_KEYS.date);
                 return;
             }
 
-            nextParams.delete(scheduleQueryKeys.page);
+            nextParams.delete(SCHEDULE_QUERY_KEYS.page);
 
             if (firstMatchingDay) {
-                nextParams.set(scheduleQueryKeys.date, firstMatchingDay);
+                nextParams.set(SCHEDULE_QUERY_KEYS.date, firstMatchingDay);
             }
         });
 
@@ -297,8 +298,8 @@ export const SchedulePage = () => {
         setGridFollowScroll(defaultGridFollowScroll);
         setGridResetVersion((version) => version + 1);
         setResetViewDialogOpen(false);
-        writeStoredValue(storageKeys.gridScrollX, 0);
-        writeStoredValue(storageKeys.gridScrollY, 0);
+        writeStoredValue(STORAGE_KEYS.gridScrollX, 0);
+        writeStoredValue(STORAGE_KEYS.gridScrollY, 0);
 
         if (scheduleContentRef.current) {
             scheduleContentRef.current.scrollTop = 0;

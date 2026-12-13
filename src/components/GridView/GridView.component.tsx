@@ -5,7 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import { TfiArrowLeft, TfiBackLeft, TfiClose } from "react-icons/tfi";
 
 import type { EventSlot } from "../../api";
-import { scheduleQueryKeys } from "../../configuration";
+import { SCHEDULE_QUERY_KEYS } from "../../configuration";
 import { useGridActiveItem } from "../../hooks/useGridActiveItem";
 import { useGridInteractions } from "../../hooks/useGridInteractions";
 import { useGridOverlapCluster } from "../../hooks/useGridOverlapCluster";
@@ -19,10 +19,10 @@ import {
     getGridLayout,
     getGridRoomsWithPlaceholders,
     getGridTimelineLayout,
-    gridHalfCellHeight,
-    gridHalfHourWidth,
-    gridRoomLabelWidth,
-    timeColumnWidth,
+    GRID_HALF_CELL_HEIGHT,
+    GRID_HALF_HOUR_WIDTH,
+    GRID_ROOM_LABEL_WIDTH,
+    TIME_COLUMN_WIDTH,
 } from "../../utils/gridLayout.utils";
 import {
     getAllGridRooms,
@@ -110,7 +110,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
     const { gridDays, disabledGridDays, activeDay, setSelectedDay } = useGridSchedule({
         events,
         filteredEvents,
-        selectedDay: searchParams.get(scheduleQueryKeys.date) ?? "",
+        selectedDay: searchParams.get(SCHEDULE_QUERY_KEYS.date) ?? "",
         updateSearchParams,
     });
 
@@ -264,7 +264,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
         [gridDisplayItems, gridLayout, orientation, timelineStartMinute]
     );
     const overlap = useGridOverlapCluster({
-        eventId: searchParams.get(scheduleQueryKeys.overlap),
+        eventId: searchParams.get(SCHEDULE_QUERY_KEYS.overlap),
         events,
         activeDay,
         displayItems: gridDisplayItems,
@@ -332,7 +332,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
                             gridTemplateColumns:
                                 orientation === GridOrientation.Rooms
                                     ? resolvedRoomColumns
-                                    : `${gridRoomLabelWidth}px ${timelineWidth}px`,
+                                    : `${GRID_ROOM_LABEL_WIDTH}px ${timelineWidth}px`,
                         }}
                     >
                         <GridHeaderCorner>
@@ -400,7 +400,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
                                         data-highlighted={
                                             isTimeLabelActive(mark.offsetMinutes) || undefined
                                         }
-                                        $left={mark.halfHour * gridHalfHourWidth}
+                                        $left={mark.halfHour * GRID_HALF_HOUR_WIDTH}
                                     >
                                         {getGridTimeLabel(mark.offsetMinutes)}
                                     </GridTimeHeaderLabel>
@@ -431,14 +431,14 @@ export const GridViewComponent: FC<GridViewProps> = ({
                         }}
                     >
                         {orientation === GridOrientation.Rooms ? (
-                            <GridHours $width={timeColumnWidth} $height={gridBodyHeight}>
+                            <GridHours $width={TIME_COLUMN_WIDTH} $height={gridBodyHeight}>
                                 {hourMarks.map((mark) => (
                                     <GridHourLabel
                                         key={mark.halfHour}
                                         data-highlighted={
                                             isTimeLabelActive(mark.offsetMinutes) || undefined
                                         }
-                                        style={{ top: mark.halfHour * gridHalfCellHeight }}
+                                        style={{ top: mark.halfHour * GRID_HALF_CELL_HEIGHT }}
                                     >
                                         {getGridTimeLabel(mark.offsetMinutes)}
                                     </GridHourLabel>
@@ -487,7 +487,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
                                     {hourMarks.map((mark) => (
                                         <GridHourLine
                                             key={mark.halfHour}
-                                            style={{ top: mark.halfHour * gridHalfCellHeight }}
+                                            style={{ top: mark.halfHour * GRID_HALF_CELL_HEIGHT }}
                                         />
                                     ))}
                                 </>
@@ -496,7 +496,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
                                     {hourMarks.map((mark) => (
                                         <GridTimeLine
                                             key={mark.halfHour}
-                                            $left={mark.halfHour * gridHalfHourWidth}
+                                            $left={mark.halfHour * GRID_HALF_HOUR_WIDTH}
                                         />
                                     ))}
                                     {gridRows.map((room, roomIndex) => (

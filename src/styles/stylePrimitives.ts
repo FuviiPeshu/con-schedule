@@ -1,33 +1,33 @@
-export const textBlockMaxWidth = "1500px";
+export const TEXT_BLOCK_MAX_WIDTH = "1500px";
 
-export const zIndex = {
+export const Z_INDEX = {
     floatingAction: 31,
     popover: 100,
     modal: 1000,
 } as const;
 
-export const borderWidth = {
+export const BORDER_WIDTH = {
     thin: "1px",
     base: "2px",
     medium: "3px",
     thick: "4px",
 } as const;
-export type BorderWidth = keyof typeof borderWidth;
+export type BorderWidth = keyof typeof BORDER_WIDTH;
 
-export const duration = {
+export const DURATION = {
     fast: "150ms",
     base: "256ms",
     slow: "500ms",
     pulse: "2s",
 } as const;
-export type Duration = keyof typeof duration;
+export type Duration = keyof typeof DURATION;
 
-export const easing = {
+export const EASING = {
     standard: "ease",
     out: "ease-out",
     inOut: "ease-in-out",
 } as const;
-export type Easing = keyof typeof easing;
+export type Easing = keyof typeof EASING;
 
 interface TransitionParams {
     properties: string | readonly string[];
@@ -42,5 +42,5 @@ export const transition = ({
 }: TransitionParams) =>
     `transition: ${[properties]
         .flat()
-        .map((property) => `${property} ${duration[speed]} ${easing[curve]}`)
+        .map((property) => `${property} ${DURATION[speed]} ${EASING[curve]}`)
         .join(", ")};`;

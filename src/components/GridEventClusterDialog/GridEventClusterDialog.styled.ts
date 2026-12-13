@@ -1,8 +1,8 @@
 import { styled } from "styled-components";
 
 import { scrollbar } from "../../styles/mixins";
-import { borderWidth } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
+import { BORDER_WIDTH } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
 import { CardWrapper } from "../EventCard/EventCard.styled";
 
 export const GridEventClusterDialogListWrapper = styled.div`
@@ -10,7 +10,7 @@ export const GridEventClusterDialogListWrapper = styled.div`
     flex: 1 1 auto;
     min-height: 0;
     overflow: hidden;
-    border: ${borderWidth.thick} solid ${theme.primary};
+    border: ${BORDER_WIDTH.thick} solid ${THEME.primary};
 `;
 
 export const GridEventClusterDialogList = styled.div`
@@ -20,7 +20,7 @@ export const GridEventClusterDialogList = styled.div`
     align-content: start;
     flex: 1 1 auto;
     min-height: 0;
-    ${scrollbar({ thumb: theme.primaryAccent })}
+    ${scrollbar({ thumb: THEME.primaryAccent })}
     overflow-y: auto;
 
     ${CardWrapper} {

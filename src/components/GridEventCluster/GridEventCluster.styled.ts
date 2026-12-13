@@ -1,16 +1,16 @@
 ﻿import { styled } from "styled-components";
 
 import { ellipsis, textSoftShadow } from "../../styles/mixins";
-import { borderWidth, transition } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
+import { BORDER_WIDTH, transition } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
 
 /** Tilt of layers behind main overlap element */
-const maxTilt = "2.5deg";
+const MAX_TILT = "2.5deg";
 /** Farthest a tilted layer may reach past its card */
-const maxReach = "8px";
+const MAX_REACH = "8px";
 /** Corner moves about half the element's length times the angle so the angle is capped at atan(overhang / half length) */
-const tilt = `min(${maxTilt}, atan2(${maxReach}, max(100cqw, 100cqh) / 2))`;
+const TILT = `min(${MAX_TILT}, atan2(${MAX_REACH}, max(100cqw, 100cqh) / 2))`;
 
 export const GridEventClusterFrame = styled.div`
     position: absolute;
@@ -24,18 +24,18 @@ export const GridEventClusterFrame = styled.div`
         position: absolute;
         z-index: 0;
         inset: 4px;
-        border: ${borderWidth.base} solid ${theme.primary};
-        background: ${theme.surfaceRaised};
+        border: ${BORDER_WIDTH.base} solid ${THEME.primary};
+        background: ${THEME.surfaceRaised};
         content: "";
         pointer-events: none;
     }
 
     &::before {
-        transform: rotate(calc(${tilt} * -1));
+        transform: rotate(calc(${TILT} * -1));
     }
 
     &::after {
-        transform: rotate(calc(${tilt} * 0.8));
+        transform: rotate(calc(${TILT} * 0.8));
     }
 `;
 
@@ -49,17 +49,17 @@ export const GridEventClusterButton = styled.button`
     justify-content: center;
     min-width: 0;
     padding: 4px;
-    border: ${borderWidth.medium} solid ${theme.statusWarning};
+    border: ${BORDER_WIDTH.medium} solid ${THEME.statusWarning};
     outline: 0;
-    background: ${theme.surfaceRaised};
-    color: ${theme.text};
+    background: ${THEME.surfaceRaised};
+    color: ${THEME.text};
     cursor: pointer;
     ${transition({ properties: ["background-color", "border-color"], duration: "fast" })}
 
     &:hover,
     &:focus-visible {
-        border-color: ${theme.primaryAction};
-        background: ${theme.surfaceHover};
+        border-color: ${THEME.primaryAction};
+        background: ${THEME.surfaceHover};
     }
 `;
 
@@ -74,28 +74,28 @@ export const GridEventClusterMap = styled.svg`
 
     rect {
         fill-opacity: 0.16;
-        stroke: ${theme.surfaceRaised};
+        stroke: ${THEME.surfaceRaised};
         stroke-width: 1px;
         vector-effect: non-scaling-stroke;
     }
 `;
 
 export const GridEventClusterCount = styled.strong`
-    color: ${theme.statusWarning};
+    color: ${THEME.statusWarning};
     ${textSoftShadow()}
     ${textStyle({ size: "display", weight: "extrabold", lineHeight: "none" })}
     ${transition({ properties: ["color"], duration: "fast" })}
 
     ${GridEventClusterButton}:hover &,
     ${GridEventClusterButton}:focus-visible & {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 `;
 
 export const GridEventClusterLabel = styled.span`
     max-width: 100%;
     margin-top: 4px;
-    color: ${theme.text};
+    color: ${THEME.text};
     ${textSoftShadow()}
     ${textStyle({ size: "xs", weight: "bold", spacing: "m", uppercase: true })}
     text-align: center;
@@ -105,7 +105,7 @@ export const GridEventClusterLabel = styled.span`
 export const GridEventClusterTime = styled.span`
     max-width: 100%;
     margin-top: 8px;
-    color: ${theme.primaryAction};
+    color: ${THEME.primaryAction};
     ${textSoftShadow()}
     white-space: normal;
     overflow-wrap: anywhere;
@@ -115,7 +115,7 @@ export const GridEventClusterTime = styled.span`
 export const GridEventClusterPeak = styled.span`
     max-width: 100%;
     margin-top: 4px;
-    color: ${theme.textSubtle};
+    color: ${THEME.textSubtle};
     ${textSoftShadow()}
     ${textStyle({ size: "xs", spacing: "s" })}
     text-align: center;

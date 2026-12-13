@@ -1,8 +1,8 @@
 import { styled } from "styled-components";
 
 import { lineClamp } from "../../styles/mixins";
-import { borderWidth } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
+import { BORDER_WIDTH } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
 import { CardMeta, CardWrapper, Location, Title } from "../EventCard/EventCard.styled";
 
@@ -15,11 +15,11 @@ export const CompactEventLink = styled(CardWrapper)`
     max-width: 360px;
     min-height: 80px;
     padding: 8px 10px;
-    border: ${borderWidth.base} solid ${theme.primary};
+    border: ${BORDER_WIDTH.base} solid ${THEME.primary};
 
     &:first-child,
     &:last-child {
-        border-width: ${borderWidth.base};
+        border-width: ${BORDER_WIDTH.base};
     }
 `;
 

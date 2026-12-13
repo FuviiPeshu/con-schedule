@@ -1,12 +1,12 @@
 // import { themeEF31 } from "./themeEF31";
 
-export const themeCommon = {
+export const THEME_COMMON = {
     white: "#ffffff",
     black: "#000000",
 };
 
-export const themeBase = {
-    ...themeCommon,
+export const THEME_BASE = {
+    ...THEME_COMMON,
 
     primary: "#00504a",
     primaryDeep: "#003633",
@@ -29,10 +29,10 @@ export const themeBase = {
     statusError: "#b21542",
     statusGood: "#33CC14",
 } as const;
-export type Theme = Record<keyof typeof themeBase, string>;
+export type Theme = Record<keyof typeof THEME_BASE, string>;
 
-export const theme = {
-    ...themeCommon,
-    ...themeBase,
+export const THEME = {
+    ...THEME_COMMON,
+    ...THEME_BASE,
     // ...themeEF31,
 };

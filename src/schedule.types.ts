@@ -1,7 +1,7 @@
 import type { EventSlot } from "./api";
-import { pageSizeOptions } from "./configuration";
+import { PAGE_SIZE_OPTIONS } from "./configuration";
 
-export type PageSize = (typeof pageSizeOptions)[number];
+export type PageSize = (typeof PAGE_SIZE_OPTIONS)[number];
 
 export type ScheduleData = {
     events: EventSlot[];

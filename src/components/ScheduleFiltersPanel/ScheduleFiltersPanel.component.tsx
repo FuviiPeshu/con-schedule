@@ -1,6 +1,6 @@
 import { TfiShiftLeftAlt, TfiShiftRightAlt } from "react-icons/tfi";
 
-import { filterInputConfig, filterSelectConfigs } from "../../configuration";
+import { FILTER_INPUT_CONFIG, FILTER_SELECT_CONFIGS } from "../../configuration";
 import { ScheduleView } from "../../schedule.types";
 import type { FilterOptions, ListDisplayMode, ScheduleFilters } from "../../schedule.types";
 import { AppliedFiltersComponent } from "../AppliedFilters";
@@ -54,7 +54,7 @@ export const ScheduleFiltersPanel = ({
     onFilterChange,
     onClear,
 }: ScheduleFiltersPanelProps) => {
-    // The grid always shows one day, so its date is not listed as a filter and cannot be changed here
+    // Grid always shows one day so its date is not listed as filter and cannot be changed here
     const isGrid = view === ScheduleView.Grid;
     const appliedFilters = isGrid ? { ...filters, date: "" } : filters;
 
@@ -90,16 +90,16 @@ export const ScheduleFiltersPanel = ({
                     />
                     <FilterControls role="group" aria-label="Schedule filters">
                         <FilterLabel>
-                            {filterInputConfig.label}
+                            {FILTER_INPUT_CONFIG.label}
                             <InputComponent
                                 type="search"
-                                aria-label={filterInputConfig.emptyLabel}
-                                placeholder={filterInputConfig.emptyLabel}
+                                aria-label={FILTER_INPUT_CONFIG.emptyLabel}
+                                placeholder={FILTER_INPUT_CONFIG.emptyLabel}
                                 value={filters.search}
                                 onChange={(value) => onFilterChange("search", value)}
                             />
                         </FilterLabel>
-                        {filterSelectConfigs.map(({ label, filterKey, emptyLabel }) => (
+                        {FILTER_SELECT_CONFIGS.map(({ label, filterKey, emptyLabel }) => (
                             <FilterLabel key={filterKey}>
                                 {label}
                                 {filterKey !== "date" ? (

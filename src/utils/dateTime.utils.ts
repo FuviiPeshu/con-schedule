@@ -1,7 +1,7 @@
 import { isWithinInterval } from "date-fns";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 
-import { conNewDayEventStartTime, conTimeZone } from "../configuration";
+import { CON_NEW_DAY_EVENT_START_TIME, CON_TIME_ZONE } from "../configuration";
 import { EventState, FeedState } from "../schedule.types";
 
 /** Parses clocklike time string (HH:mm) into total minutes */
@@ -23,7 +23,7 @@ const getLocalDateTime = (dateTimeIso: string): LocalDateTime => {
 
     const [dateKey, time] = formatInTimeZone(
         new Date(dateTimeIso),
-        conTimeZone,
+        CON_TIME_ZONE,
         "yyyy-MM-dd HH:mm"
     ).split(" ");
     const localDateTime = { dateKey, time, minutes: parseClockTime(time) };
@@ -44,7 +44,7 @@ export const formatEventStart = (dateTimeIso: string | null): string =>
     dateTimeIso ? formatEventTime(dateTimeIso) : TIME_TBD;
 
 const getDateParts = (date: Date) => {
-    const [weekday, day, month] = formatInTimeZone(date, conTimeZone, "EEEE do MMMM").split(" ");
+    const [weekday, day, month] = formatInTimeZone(date, CON_TIME_ZONE, "EEEE do MMMM").split(" ");
 
     return { weekday, day, month };
 };
@@ -59,11 +59,11 @@ export const formatEventDate = (dateTimeIso: string): string =>
 
 /** Tooltip form of an event date (date in brackets in yyyy-MM-dd format) */
 export const formatEventDateTooltip = (dateTimeIso: string): string =>
-    formatInTimeZone(new Date(dateTimeIso), conTimeZone, "EEEE (yyyy-MM-dd)");
+    formatInTimeZone(new Date(dateTimeIso), CON_TIME_ZONE, "EEEE (yyyy-MM-dd)");
 
 /** Splits convention-day key (yyyy-MM-dd) into display parts */
 export const getScheduleDayParts = (dayKey: string) =>
-    getDateParts(fromZonedTime(`${dayKey}T12:00:00`, conTimeZone));
+    getDateParts(fromZonedTime(`${dayKey}T12:00:00`, CON_TIME_ZONE));
 
 /** Checks if provided string is in convention-day key format (yyyy-MM-dd) */
 export const isDateDayKey = (dayKey: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(dayKey);
@@ -88,7 +88,7 @@ const formatUtcDateKey = (date: Date): string => date.toISOString().slice(0, 10)
 
 /** Gets start or end time of provided date in convention's local timezone */
 export const getConventionDateBoundary = (date: string, endOfDay = false): Date =>
-    fromZonedTime(`${date}T${endOfDay ? "23:59:59.999" : "00:00:00"}`, conTimeZone);
+    fromZonedTime(`${date}T${endOfDay ? "23:59:59.999" : "00:00:00"}`, CON_TIME_ZONE);
 
 /** Returns Countdown before start, Archive after end, and Live otherwise; missing bounds are open */
 export const getFeedState = (
@@ -122,7 +122,7 @@ export const formatCountdown = (target: Date, now: Date): string => {
 /** Gets convention-day key for provided datetime (times before newDayEventStartTime belong to the previous day) */
 export const getScheduleDayKey = (
     dateTimeIso: string,
-    newDayEventStartTime: string = conNewDayEventStartTime
+    newDayEventStartTime: string = CON_NEW_DAY_EVENT_START_TIME
 ): string => {
     const { dateKey: localDateKey, minutes } = getLocalDateTime(dateTimeIso);
 
@@ -140,7 +140,7 @@ export const getScheduleDayKey = (
 export const getScheduleMinuteOffset = (
     dateTimeIso: string,
     scheduleDayKey: string,
-    newDayEventStartTime: string = conNewDayEventStartTime
+    newDayEventStartTime: string = CON_NEW_DAY_EVENT_START_TIME
 ): number => {
     const { dateKey: localDateKey, minutes } = getLocalDateTime(dateTimeIso);
     const dayDifference =

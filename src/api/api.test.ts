@@ -5,7 +5,7 @@ import {
     OTHER_EXAMPLE_EVENT_MOCK_DATA,
     SCHEDULE_MOCK_DATA,
 } from "../__mocks__/schedule.mocks";
-import { apiBase } from "../configuration";
+import { API_BASE } from "../configuration";
 import { buildScheduleData, fetchSchedule } from "./api";
 import type { EventSlot, ScheduleResponse } from "./api.types";
 
@@ -22,7 +22,7 @@ describe("API / fetchSchedule", () => {
         vi.stubGlobal("fetch", fetchMock);
 
         await expect(fetchSchedule(signal)).resolves.toBe(SCHEDULE_MOCK_DATA);
-        expect(fetchMock).toHaveBeenCalledWith(apiBase, {
+        expect(fetchMock).toHaveBeenCalledWith(API_BASE, {
             signal,
             headers: { Accept: "application/json" },
         });

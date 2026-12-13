@@ -1,8 +1,8 @@
 import { styled } from "styled-components";
 
-import { media } from "../../styles/media";
-import { theme } from "../../styles/theme";
-import { fontSize, typography } from "../../styles/typography";
+import { MEDIA } from "../../styles/media";
+import { THEME } from "../../styles/theme";
+import { FONT_SIZE, TYPOGRAPHY } from "../../styles/typography";
 
 export const Page = styled.div`
     display: flex;
@@ -17,11 +17,11 @@ export const Page = styled.div`
 export const Heading = styled.h1`
     margin: 0;
     padding: 64px 16px 32px;
-    color: ${theme.text};
-    ${typography.displayHeading}
+    color: ${THEME.text};
+    ${TYPOGRAPHY.displayHeading}
     text-align: center;
 
-    ${media.mobile} {
-        font-size: ${fontSize.big};
+    ${MEDIA.mobile} {
+        font-size: ${FONT_SIZE.big};
     }
 `;

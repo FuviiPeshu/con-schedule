@@ -1,7 +1,7 @@
 import { css, styled } from "styled-components";
 
-import { borderWidth } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
+import { BORDER_WIDTH } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
 import { textStyle, type FontSize } from "../../styles/typography";
 import type { ButtonSize, ButtonVariant } from "./Button.component";
 
@@ -10,26 +10,26 @@ interface StyledButtonProps {
     $size: ButtonSize;
 }
 
-const textSizes: Record<ButtonSize, { padding: string; fontSize: FontSize }> = {
+const TEXT_SIZES: Record<ButtonSize, { padding: string; fontSize: FontSize }> = {
     s: { padding: "4px 6px", fontSize: "s" },
     m: { padding: "6px 8px", fontSize: "base" },
     l: { padding: "8px 10px", fontSize: "base" },
 };
 
-const minSizes: Record<ButtonSize, { side: string; padding: string; fontSize: FontSize }> = {
+const MIN_SIZES: Record<ButtonSize, { side: string; padding: string; fontSize: FontSize }> = {
     s: { side: "24px", padding: "0 4px", fontSize: "m" },
     m: { side: "32px", padding: "0 8px", fontSize: "base" },
     l: { side: "40px", padding: "0 8px", fontSize: "l" },
 };
 
 const primaryStyles = css<StyledButtonProps>`
-    padding: ${({ $size }) => textSizes[$size].padding};
-    border-color: ${theme.primaryAction};
-    background: ${theme.primaryAction};
-    color: ${theme.textAction};
+    padding: ${({ $size }) => TEXT_SIZES[$size].padding};
+    border-color: ${THEME.primaryAction};
+    background: ${THEME.primaryAction};
+    color: ${THEME.textAction};
     ${({ $size }) =>
         textStyle({
-            size: textSizes[$size].fontSize,
+            size: TEXT_SIZES[$size].fontSize,
             lineHeight: "tight",
             spacing: "l",
             uppercase: true,
@@ -37,25 +37,25 @@ const primaryStyles = css<StyledButtonProps>`
 
     &:focus-visible,
     &:not(:disabled):hover {
-        background: ${theme.black}AA;
-        color: ${theme.primaryAction};
+        background: ${THEME.black}AA;
+        color: ${THEME.primaryAction};
     }
 `;
 
 const secondaryStyles = css<StyledButtonProps>`
-    min-width: ${({ $size }) => minSizes[$size].side};
-    min-height: ${({ $size }) => minSizes[$size].side};
-    padding: ${({ $size }) => minSizes[$size].padding};
-    border-color: ${theme.primary};
+    min-width: ${({ $size }) => MIN_SIZES[$size].side};
+    min-height: ${({ $size }) => MIN_SIZES[$size].side};
+    padding: ${({ $size }) => MIN_SIZES[$size].padding};
+    border-color: ${THEME.primary};
     background: transparent;
-    color: ${theme.text};
-    ${({ $size }) => textStyle({ size: minSizes[$size].fontSize, lineHeight: "none" })}
+    color: ${THEME.text};
+    ${({ $size }) => textStyle({ size: MIN_SIZES[$size].fontSize, lineHeight: "none" })}
 
     &:focus-visible,
     &:not(:disabled):hover {
-        background: ${theme.surfaceHover}AA;
-        border-color: ${theme.primaryAction};
-        color: ${theme.primaryAction};
+        background: ${THEME.surfaceHover}AA;
+        border-color: ${THEME.primaryAction};
+        color: ${THEME.primaryAction};
     }
 `;
 
@@ -64,7 +64,7 @@ const iconStyles = css<StyledButtonProps>`
     width: 100%;
     height: 100%;
     padding: 0;
-    color: ${theme.textSubtle};
+    color: ${THEME.textSubtle};
 
     svg {
         display: block;
@@ -77,7 +77,7 @@ export const StyledButton = styled.button<StyledButtonProps>`
     display: inline-grid;
     flex: 0 0 auto;
     place-items: center;
-    border: ${borderWidth.base} solid transparent;
+    border: ${BORDER_WIDTH.base} solid transparent;
     cursor: pointer;
     text-align: center;
     text-decoration: none;

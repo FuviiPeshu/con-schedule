@@ -7,7 +7,7 @@ import type { GridSettingsActions } from "../GridSettingsMenu";
 import { SegmentedButtonGroupComponent } from "../SegmentedButtonGroup";
 import { ViewControls } from "./ScheduleViewControls.styled";
 
-const viewOptions = [
+const VIEW_OPTIONS = [
     { value: ScheduleView.List, content: "List view", icon: <TfiViewListAlt /> },
     { value: ScheduleView.Grid, content: "Grid view", icon: <TfiLayoutGrid3 /> },
 ] as const;
@@ -33,7 +33,7 @@ export const ScheduleViewControlsComponent = ({
         <SegmentedButtonGroupComponent
             aria-label="Schedule view"
             orientation={collapsed ? "vertical" : "horizontal"}
-            options={viewOptions}
+            options={VIEW_OPTIONS}
             value={view}
             onChange={onViewChange}
             fill={!collapsed}

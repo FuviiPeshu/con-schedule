@@ -1,11 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { defaultPageSize, fullDayPageSize } from "../configuration";
-import { storageKeys } from "../utils/storage.utils";
+import { DEFAULT_PAGE_SIZE, FULL_DAY_PAGE_SIZE } from "../configuration";
+import { STORAGE_KEYS } from "../utils/storage.utils";
 import { usePaginatedSchedule } from "./usePaginatedSchedule";
 
-const pageSizeKey = storageKeys.pageSize;
+const pageSizeKey = STORAGE_KEYS.pageSize;
 
 type Item = { id: number; day: string };
 
@@ -40,7 +40,7 @@ describe("Hooks / usePaginatedSchedule", () => {
     it("should slice items into pages of the default size", () => {
         const { result } = setup(numberedItems(25));
 
-        expect(result.current.pageSize).toBe(defaultPageSize);
+        expect(result.current.pageSize).toBe(DEFAULT_PAGE_SIZE);
         expect(result.current.totalPages).toBe(3);
         expect(result.current.currentPage).toBe(1);
         expect(result.current.itemsOnPage.map((item) => item.id)).toEqual(
@@ -76,10 +76,10 @@ describe("Hooks / usePaginatedSchedule", () => {
         expect(setup(numberedItems(12)).result.current.pageSize).toBe(5);
 
         window.localStorage.setItem(pageSizeKey, '"huge"');
-        expect(setup(numberedItems(12)).result.current.pageSize).toBe(defaultPageSize);
+        expect(setup(numberedItems(12)).result.current.pageSize).toBe(DEFAULT_PAGE_SIZE);
 
         window.localStorage.setItem(pageSizeKey, "7");
-        expect(setup(numberedItems(12)).result.current.pageSize).toBe(defaultPageSize);
+        expect(setup(numberedItems(12)).result.current.pageSize).toBe(DEFAULT_PAGE_SIZE);
     });
 
     it("should change and persist page size, staying on the first visible item", () => {
@@ -126,7 +126,7 @@ describe("Hooks / usePaginatedSchedule", () => {
 
         window.localStorage.setItem(pageSizeKey, "5");
         const toFullDay = setup(days, "page=2", { getGroupKey });
-        act(() => toFullDay.result.current.setSelectedPageSize(fullDayPageSize));
+        act(() => toFullDay.result.current.setSelectedPageSize(FULL_DAY_PAGE_SIZE));
         const fullDayParams = new URLSearchParams();
         toFullDay.updateSearchParams.mock.calls[0][0](fullDayParams);
 
@@ -134,7 +134,7 @@ describe("Hooks / usePaginatedSchedule", () => {
 
         const fromFullDay = setup(days, "", {
             getGroupKey,
-            pageSizeOverride: fullDayPageSize,
+            pageSizeOverride: FULL_DAY_PAGE_SIZE,
             selectedGroupKey: "d3",
         });
         act(() => fromFullDay.result.current.setSelectedPageSize("5"));
@@ -149,7 +149,7 @@ describe("Hooks / usePaginatedSchedule", () => {
 
         act(() => result.current.setSelectedPageSize("13"));
 
-        expect(result.current.pageSize).toBe(defaultPageSize);
+        expect(result.current.pageSize).toBe(DEFAULT_PAGE_SIZE);
         expect(updateSearchParams).not.toHaveBeenCalled();
     });
 
@@ -182,13 +182,13 @@ describe("Hooks / usePaginatedSchedule", () => {
         ];
         const fullDay = {
             getGroupKey: (item: Item) => item.day,
-            pageSizeOverride: fullDayPageSize,
+            pageSizeOverride: FULL_DAY_PAGE_SIZE,
         };
 
         it("should treat each group as a page", () => {
             const { result } = setup(days, "page=2", fullDay);
 
-            expect(result.current.pageSize).toBe(fullDayPageSize);
+            expect(result.current.pageSize).toBe(FULL_DAY_PAGE_SIZE);
             expect(result.current.totalItems).toBe(3);
             expect(result.current.totalPages).toBe(3);
             expect(result.current.itemsOnPage.map((item) => item.id)).toEqual([3]);

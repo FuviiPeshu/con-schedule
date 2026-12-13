@@ -1,11 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { floatingActionProximityRatio, floatingControlOpacity } from "../configuration";
+import { FLOATING_ACTION_PROXIMITY_RATIO, FLOATING_CONTROL_OPACITY } from "../configuration";
 import { useFloatingActionProximity } from "./useFloatingActionProximity";
 
 const viewport = { width: 1000, height: 800 };
-const { resting, nearby } = floatingControlOpacity;
+const { resting, nearby } = FLOATING_CONTROL_OPACITY;
 
 const root = document.documentElement;
 const getOpacity = () => root.style.getPropertyValue("--floating-action-opacity");
@@ -46,8 +46,8 @@ describe("Hooks / useFloatingActionProximity", () => {
     it("should grow opacity with proximity to the corner", () => {
         renderHook(() => useFloatingActionProximity());
 
-        const zoneStart = 1 - floatingActionProximityRatio;
-        const halfway = 1 - floatingActionProximityRatio / 2;
+        const zoneStart = 1 - FLOATING_ACTION_PROXIMITY_RATIO;
+        const halfway = 1 - FLOATING_ACTION_PROXIMITY_RATIO / 2;
         movePointer(viewport.width * halfway, viewport.height * halfway);
 
         expect(Number(getOpacity())).toBeCloseTo(resting + (nearby - resting) / 2, 3);

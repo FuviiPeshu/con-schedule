@@ -1,18 +1,18 @@
 import { css, styled } from "styled-components";
 
-import { media } from "../../styles/media";
-import { borderWidth } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
-import { textStyle, typography } from "../../styles/typography";
+import { MEDIA } from "../../styles/media";
+import { BORDER_WIDTH } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
+import { textStyle, TYPOGRAPHY } from "../../styles/typography";
 import { ButtonComponent } from "../Button";
 
 export const FilterAside = styled.aside<{ $collapsed: boolean }>`
     grid-area: aside;
     display: flex;
     flex-direction: column;
-    border-right: ${borderWidth.thin} solid ${theme.primary};
-    color: ${theme.text};
-    background: ${theme.surfaceDark};
+    border-right: ${BORDER_WIDTH.thin} solid ${THEME.primary};
+    color: ${THEME.text};
+    background: ${THEME.surfaceDark};
     padding: 20px;
 
     ${({ $collapsed }) =>
@@ -23,12 +23,12 @@ export const FilterAside = styled.aside<{ $collapsed: boolean }>`
             padding-left: 8px;
         `}
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         display: block;
         width: 100%;
         min-height: auto;
         border-right: 0;
-        border-bottom: ${borderWidth.base} solid ${theme.primaryAction};
+        border-bottom: ${BORDER_WIDTH.base} solid ${THEME.primaryAction};
     }
 `;
 
@@ -55,10 +55,10 @@ export const FilterHeader = styled.div<{ $collapsed: boolean }>`
 export const FilterPanelTitle = styled.h2`
     display: block;
     margin: 0;
-    color: ${theme.primaryAction};
+    color: ${THEME.primaryAction};
     ${textStyle({ size: "display", weight: "bold", spacing: "l", uppercase: true })}
 
-    ${media.tablet} {
+    ${MEDIA.tablet} {
         ${textStyle({ size: "xl", spacing: "s" })}
     }
 `;
@@ -100,8 +100,8 @@ export const CollapsedFilterCount = styled.span`
     display: flex;
     align-items: center;
     justify-content: center;
-    background: ${theme.primaryAction};
-    color: ${theme.textAction};
+    background: ${THEME.primaryAction};
+    color: ${THEME.textAction};
     ${textStyle({ size: "xxs", weight: "bold", lineHeight: "none" })}
 `;
 
@@ -116,7 +116,7 @@ export const CollapseButton = styled(ButtonComponent)`
     width: 42px;
     height: 42px;
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         display: none;
         user-select: none;
         pointer-events: none;
@@ -134,7 +134,7 @@ export const FilterControls = styled.div`
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
 
-    ${media.desktopLowHeight} {
+    ${MEDIA.desktopLowHeight} {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
 
@@ -150,10 +150,10 @@ export const FilterLabel = styled.label`
     flex-direction: column;
     gap: 4px;
     min-width: 0;
-    color: ${theme.primaryAccent};
-    ${typography.boldUppercaseLabel}
+    color: ${THEME.primaryAccent};
+    ${TYPOGRAPHY.boldUppercaseLabel}
 
-    ${media.desktopLowHeight} {
+    ${MEDIA.desktopLowHeight} {
         gap: 2px;
     }
 `;

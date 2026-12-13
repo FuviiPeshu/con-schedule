@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
 import { styled } from "styled-components";
 
-import { media } from "../../styles/media";
+import { MEDIA } from "../../styles/media";
 import { ellipsis, lineClamp, slashPrefix } from "../../styles/mixins";
-import { borderWidth, transition } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
-import { fontSize, textStyle } from "../../styles/typography";
+import { BORDER_WIDTH, transition } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
+import { FONT_SIZE, textStyle } from "../../styles/typography";
 import { floatingActionAvoid } from "../FloatingActionCorner";
 
 export const CardWrapper = styled(Link)<{ $trackColor: string }>`
@@ -17,31 +17,31 @@ export const CardWrapper = styled(Link)<{ $trackColor: string }>`
     min-width: 0;
     overflow: hidden;
     padding: 16px 24px 16px 16px;
-    border: ${borderWidth.thick} solid transparent;
-    border-top-width: ${borderWidth.base};
-    border-bottom-width: ${borderWidth.base};
-    border-color: ${theme.primary};
-    background: ${theme.surfaceRaised};
-    color: ${theme.text};
+    border: ${BORDER_WIDTH.thick} solid transparent;
+    border-top-width: ${BORDER_WIDTH.base};
+    border-bottom-width: ${BORDER_WIDTH.base};
+    border-color: ${THEME.primary};
+    background: ${THEME.surfaceRaised};
+    color: ${THEME.text};
     text-decoration: none;
     ${transition({ properties: "background-color", easing: "out" })}
 
     &:first-of-type {
-        border-top-width: ${borderWidth.thick};
+        border-top-width: ${BORDER_WIDTH.thick};
     }
     &:last-of-type {
-        border-bottom-width: ${borderWidth.thick};
+        border-bottom-width: ${BORDER_WIDTH.thick};
     }
 
     &:hover {
-        background: ${theme.surfaceHover}80;
+        background: ${THEME.surfaceHover}80;
     }
 
     &::before {
         position: absolute;
         z-index: 0;
         inset: -2px 0;
-        background: ${theme.primary};
+        background: ${THEME.primary};
         content: "";
         pointer-events: none;
         transform: scaleX(0);
@@ -66,17 +66,19 @@ export const CardWrapper = styled(Link)<{ $trackColor: string }>`
         right: 8px;
         width: 8px;
         height: 8px;
-        border-top: ${borderWidth.thin} solid ${({ $trackColor }) => $trackColor};
-        border-right: ${borderWidth.thin} solid ${({ $trackColor }) => $trackColor};
+        border-top: ${BORDER_WIDTH.thin} solid ${({ $trackColor }) => $trackColor};
+        border-right: ${BORDER_WIDTH.thin} solid ${({ $trackColor }) => $trackColor};
         content: "";
     }
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         grid-template-columns: 72px minmax(0, 1fr) max-content;
         gap: 14px;
         padding: 16px 16px 16px 12px;
     }
+`;
 
+export const EventCardLink = styled(CardWrapper)`
     ${floatingActionAvoid}
 `;
 
@@ -85,9 +87,9 @@ export const TimeBlock = styled.div`
     display: flex;
     flex-direction: column;
     padding: 8px 4px 0 0;
-    border-right: ${borderWidth.thin} solid ${theme.primary};
+    border-right: ${BORDER_WIDTH.thin} solid ${THEME.primary};
 
-    ${media.smallMobile} {
+    ${MEDIA.smallMobile} {
         display: flex;
         align-items: baseline;
         gap: 2px;
@@ -97,23 +99,23 @@ export const TimeBlock = styled.div`
 `;
 
 export const TimeStart = styled.time`
-    color: ${theme.primaryAction};
+    color: ${THEME.primaryAction};
     ${textStyle({ size: "xxl", weight: "bold", spacing: "xs" })}
 
-    ${media.mobile} {
-        font-size: ${fontSize.l};
+    ${MEDIA.mobile} {
+        font-size: ${FONT_SIZE.l};
     }
 `;
 
 export const TimeEnd = styled.span`
     margin-top: 4px;
-    color: ${theme.textAccent};
+    color: ${THEME.textAccent};
     ${textStyle({ size: "m" })}
 `;
 
 export const Duration = styled.span`
     margin-top: 16px;
-    color: ${theme.textMuted};
+    color: ${THEME.textMuted};
     ${textStyle({ size: "s", spacing: "s", uppercase: true })}
 `;
 
@@ -128,7 +130,7 @@ export const TitleRow = styled.div`
     display: flex;
     align-items: center;
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         align-items: stretch;
         flex-direction: column;
         gap: 4px;
@@ -138,19 +140,19 @@ export const TitleRow = styled.div`
 export const Title = styled.h3`
     flex: 0 1 auto;
     margin: 0;
-    color: ${theme.text};
+    color: ${THEME.text};
     ${textStyle({ size: "display", weight: "extrabold", spacing: "none", lineHeight: "tight" })}
     ${ellipsis}
 
-    ${media.mobile} {
-        font-size: ${fontSize.l};
+    ${MEDIA.mobile} {
+        font-size: ${FONT_SIZE.l};
     }
 `;
 
 export const Location = styled.span`
     flex: 0 1 auto;
     margin-left: 16px;
-    color: ${theme.primaryAccent};
+    color: ${THEME.primaryAccent};
     ${textStyle({ size: "m", spacing: "xs" })}
     ${ellipsis}
     max-width: 100%;
@@ -159,7 +161,7 @@ export const Location = styled.span`
 
     ${slashPrefix({ gap: "8px", size: "base" })}
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         margin-left: 0;
     }
 `;
@@ -167,7 +169,7 @@ export const Location = styled.span`
 export const Description = styled.p`
     width: 100%;
     margin: 4px 0 0;
-    color: ${theme.textMuted};
+    color: ${THEME.textMuted};
     ${textStyle({ size: "m", lineHeight: "relaxed" })}
     ${lineClamp(2)}
 `;
@@ -177,7 +179,7 @@ export const CardMeta = styled.div`
     flex-wrap: nowrap;
     gap: 4px 16px;
     margin-top: 8px;
-    color: ${theme.textAccent};
+    color: ${THEME.textAccent};
     ${textStyle({ size: "s", spacing: "xs" })}
 `;
 
@@ -193,16 +195,16 @@ export const CardArrow = styled.span`
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    height: calc(100% - ${fontSize.xs});
+    height: calc(100% - ${FONT_SIZE.xs});
     gap: 4px;
-    color: ${theme.primaryAccent};
+    color: ${THEME.primaryAccent};
     ${transition({ properties: "color" })}
 
     ${CardWrapper}:hover & {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         display: none;
     }
 `;

@@ -2,16 +2,16 @@ import type { KeyboardEvent, PointerEvent } from "react";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { storageKeys } from "../utils/storage.utils";
+import { STORAGE_KEYS } from "../utils/storage.utils";
 import {
-    roomWidthMax,
-    roomWidthMin,
-    roomWidthStep,
+    ROOM_WIDTH_MAX,
+    ROOM_WIDTH_MIN,
+    ROOM_WIDTH_STEP,
     useGridRoomPreferences,
 } from "./useGridRoomPreferences";
 
-const hiddenRoomsKey = storageKeys.gridHiddenRooms;
-const roomWidthsKey = storageKeys.gridRoomWidths;
+const hiddenRoomsKey = STORAGE_KEYS.gridHiddenRooms;
+const roomWidthsKey = STORAGE_KEYS.gridRoomWidths;
 
 const readStored = (key: string) => JSON.parse(window.localStorage.getItem(key) ?? "null");
 
@@ -114,8 +114,8 @@ describe("Hooks / useGridRoomPreferences", () => {
         const { result } = renderHook(() => useGridRoomPreferences());
 
         expect(result.current.roomWidthOverrides).toEqual({
-            Small: roomWidthMin,
-            Large: roomWidthMax,
+            Small: ROOM_WIDTH_MIN,
+            Large: ROOM_WIDTH_MAX,
             Fine: 300,
         });
     });
@@ -127,31 +127,31 @@ describe("Hooks / useGridRoomPreferences", () => {
         act(() => result.current.resizeRoomWithKeyboard(right, "Auditorium", 256));
 
         expect(right.preventDefault).toHaveBeenCalled();
-        expect(result.current.roomWidthOverrides.Auditorium).toBe(256 + roomWidthStep);
-        expect(readStored(roomWidthsKey)).toEqual({ Auditorium: 256 + roomWidthStep });
+        expect(result.current.roomWidthOverrides.Auditorium).toBe(256 + ROOM_WIDTH_STEP);
+        expect(readStored(roomWidthsKey)).toEqual({ Auditorium: 256 + ROOM_WIDTH_STEP });
 
         act(() => result.current.resizeRoomWithKeyboard(keyEvent("ArrowLeft"), "Auditorium", 256));
-        expect(result.current.roomWidthOverrides.Auditorium).toBe(256 - roomWidthStep);
+        expect(result.current.roomWidthOverrides.Auditorium).toBe(256 - ROOM_WIDTH_STEP);
     });
 
     it("should jump to the limits with Home and End and never exceed them", () => {
         const { result } = renderHook(() => useGridRoomPreferences());
 
         act(() => result.current.resizeRoomWithKeyboard(keyEvent("Home"), "Room", 300));
-        expect(result.current.roomWidthOverrides.Room).toBe(roomWidthMin);
+        expect(result.current.roomWidthOverrides.Room).toBe(ROOM_WIDTH_MIN);
 
         act(() => result.current.resizeRoomWithKeyboard(keyEvent("End"), "Room", 300));
-        expect(result.current.roomWidthOverrides.Room).toBe(roomWidthMax);
+        expect(result.current.roomWidthOverrides.Room).toBe(ROOM_WIDTH_MAX);
 
         act(() =>
-            result.current.resizeRoomWithKeyboard(keyEvent("ArrowRight"), "Room", roomWidthMax)
+            result.current.resizeRoomWithKeyboard(keyEvent("ArrowRight"), "Room", ROOM_WIDTH_MAX)
         );
-        expect(result.current.roomWidthOverrides.Room).toBe(roomWidthMax);
+        expect(result.current.roomWidthOverrides.Room).toBe(ROOM_WIDTH_MAX);
 
         act(() =>
-            result.current.resizeRoomWithKeyboard(keyEvent("ArrowLeft"), "Room", roomWidthMin)
+            result.current.resizeRoomWithKeyboard(keyEvent("ArrowLeft"), "Room", ROOM_WIDTH_MIN)
         );
-        expect(result.current.roomWidthOverrides.Room).toBe(roomWidthMin);
+        expect(result.current.roomWidthOverrides.Room).toBe(ROOM_WIDTH_MIN);
     });
 
     it("should resize while dragging the handle and stop when released", () => {
@@ -166,13 +166,13 @@ describe("Hooks / useGridRoomPreferences", () => {
         expect(result.current.roomWidthOverrides.Room).toBe(350);
 
         act(() => result.current.moveRoomResize(pointerEvent(1, 5000)));
-        expect(result.current.roomWidthOverrides.Room).toBe(roomWidthMax);
+        expect(result.current.roomWidthOverrides.Room).toBe(ROOM_WIDTH_MAX);
 
         const end = pointerEvent(1, 150);
         act(() => result.current.finishRoomResize(end));
         expect(end.currentTarget.releasePointerCapture).toHaveBeenCalledWith(1);
 
         act(() => result.current.moveRoomResize(pointerEvent(1, 0)));
-        expect(result.current.roomWidthOverrides.Room).toBe(roomWidthMax);
+        expect(result.current.roomWidthOverrides.Room).toBe(ROOM_WIDTH_MAX);
     });
 });

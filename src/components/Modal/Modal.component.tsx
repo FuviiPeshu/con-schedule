@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { TfiClose } from "react-icons/tfi";
 
+import { DURATION } from "../../styles/stylePrimitives";
 import { ModalCloseButton, ModalDialog } from "./Modal.styled";
 
 export interface ModalProps {
@@ -10,7 +11,10 @@ export interface ModalProps {
     onClose: () => void;
     label: string;
     closeLabel?: string;
+    showCloseButton?: boolean;
     id?: string;
+    fadeMs?: number;
+    closing?: boolean;
     children: ReactNode;
 }
 
@@ -45,7 +49,10 @@ export const ModalComponent = ({
     onClose,
     label,
     closeLabel = "Close",
+    showCloseButton = true,
     id,
+    fadeMs = Number.parseInt(DURATION.base, 10),
+    closing = false,
     children,
 }: ModalProps) => {
     const dialogRef = useRef<HTMLDialogElement>(null);
@@ -81,6 +88,7 @@ export const ModalComponent = ({
             onKeyDown={(event) => {
                 if (event.key === "Escape") {
                     event.preventDefault();
+                    event.stopPropagation(); // modal opened from inside another one closes alone
                     onClose();
                 }
             }}
@@ -89,18 +97,24 @@ export const ModalComponent = ({
                     onClose();
                 }
             }}
+            $fadeMs={fadeMs}
+            $closing={closing}
         >
             {open && (
                 <>
-                    <ModalCloseButton
-                        variant="secondary"
-                        size="l"
-                        aria-label={closeLabel}
-                        title={closeLabel}
-                        onClick={onClose}
-                    >
-                        <TfiClose aria-hidden="true" focusable="false" />
-                    </ModalCloseButton>
+                    {showCloseButton && (
+                        <ModalCloseButton
+                            variant="secondary"
+                            size="l"
+                            aria-label={closeLabel}
+                            title={closeLabel}
+                            onClick={onClose}
+                            $fadeMs={fadeMs}
+                            $closing={closing}
+                        >
+                            <TfiClose aria-hidden="true" focusable="false" />
+                        </ModalCloseButton>
+                    )}
                     {children}
                 </>
             )}

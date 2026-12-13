@@ -1,5 +1,5 @@
-const maxAncestorDepth = 4;
-const autoTitleAttribute = "data-truncation-title";
+const MAX_ANCESTOR_DEPTH = 4;
+const AUTO_TITLE_ATTRIBUTE = "data-truncation-title";
 
 const isTruncationStyled = (style: CSSStyleDeclaration) => {
     const lineClamp = style.getPropertyValue("-webkit-line-clamp");
@@ -17,8 +17,8 @@ const isOverflowing = (element: HTMLElement) =>
 export const syncTruncationTitle = (target: EventTarget | null) => {
     let element = target instanceof HTMLElement ? target : null;
 
-    for (let depth = 0; element && depth <= maxAncestorDepth; depth += 1) {
-        const hasAutoTitle = element.hasAttribute(autoTitleAttribute);
+    for (let depth = 0; element && depth <= MAX_ANCESTOR_DEPTH; depth += 1) {
+        const hasAutoTitle = element.hasAttribute(AUTO_TITLE_ATTRIBUTE);
 
         if (element.hasAttribute("title") && !hasAutoTitle) {
             return;
@@ -29,7 +29,7 @@ export const syncTruncationTitle = (target: EventTarget | null) => {
 
             if (text) {
                 element.setAttribute("title", text);
-                element.setAttribute(autoTitleAttribute, "");
+                element.setAttribute(AUTO_TITLE_ATTRIBUTE, "");
             }
 
             return;
@@ -37,7 +37,7 @@ export const syncTruncationTitle = (target: EventTarget | null) => {
 
         if (hasAutoTitle) {
             element.removeAttribute("title");
-            element.removeAttribute(autoTitleAttribute);
+            element.removeAttribute(AUTO_TITLE_ATTRIBUTE);
         }
 
         element = element.parentElement;

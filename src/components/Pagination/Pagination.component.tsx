@@ -1,6 +1,6 @@
 import { TfiAngleLeft, TfiAngleRight } from "react-icons/tfi";
 
-import { fullDayPageSize } from "../../configuration";
+import { FULL_DAY_PAGE_SIZE } from "../../configuration";
 import type { PageSize } from "../../schedule.types";
 import { padNumber } from "../../utils/text.utils";
 import { PagePickerComponent } from "../PagePicker";
@@ -110,7 +110,7 @@ export const PaginationComponent = ({
                 value={String(pageSize)}
                 options={pageSizeOptions.map((option) => ({
                     value: String(option),
-                    label: option === fullDayPageSize ? "FULL DAY" : String(option),
+                    label: option === FULL_DAY_PAGE_SIZE ? "FULL DAY" : String(option),
                 }))}
                 onChange={onPageSizeChange}
             />

@@ -1,8 +1,8 @@
 import { css, keyframes, styled } from "styled-components";
 
-import { media } from "../../styles/media";
+import { MEDIA } from "../../styles/media";
 import { slashPrefix } from "../../styles/mixins";
-import { theme } from "../../styles/theme";
+import { THEME } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
 import { StripedDivider } from "../StripedDivider";
 
@@ -24,14 +24,14 @@ export const ModalPanel = styled.section<ModalPanelProps>`
     width: min(${({ $maxWidth = 880 }) => $maxWidth}px, calc(100% - 128px));
     max-height: calc(100dvh - 32px);
     overflow: hidden;
-    background: ${theme.primary};
+    background: ${THEME.primary};
     animation: ${modalPanelEnter} 200ms ease-out;
 
     @media (prefers-reduced-motion: reduce) {
         animation: none;
     }
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         ${({ $fillOnMobile }) =>
             $fillOnMobile
                 ? css`
@@ -59,7 +59,7 @@ export const ModalPanelHeader = styled.header`
         ${textStyle({ size: "display", weight: "extrabold", lineHeight: "tight" })}
     }
 
-    ${media.tablet} {
+    ${MEDIA.tablet} {
         gap: 2px;
         padding: 14px 64px 14px 16px;
 
@@ -74,26 +74,26 @@ export const ModalPanelMeta = styled.p`
     flex-wrap: wrap;
     gap: 16px;
     margin: 0;
-    color: ${theme.primaryAccent};
+    color: ${THEME.primaryAccent};
     ${textStyle({ size: "m", spacing: "s", uppercase: true })}
 
     span:first-child {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 
     span + span {
         ${slashPrefix({ gap: "8px" })}
 
         &::before {
-            color: ${theme.primaryAccent};
+            color: ${THEME.primaryAccent};
         }
     }
 `;
 
 export const ModalPanelDivider = styled(StripedDivider).attrs({
     $height: 6,
-    $stripeColor: theme.primaryAccent,
-    $gapColor: theme.primaryDeep,
+    $stripeColor: THEME.primaryAccent,
+    $gapColor: THEME.primaryDeep,
 })`
     flex-shrink: 0;
 `;

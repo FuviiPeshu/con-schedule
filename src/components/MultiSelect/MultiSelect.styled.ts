@@ -1,7 +1,7 @@
 import { css, styled } from "styled-components";
 
-import { borderWidth } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
+import { BORDER_WIDTH } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
 import { popoverItem, popoverList } from "../Popover/Popover.styled";
 
@@ -31,7 +31,7 @@ export const MultiSelectOptions = styled.div<{ $fill?: boolean }>`
             min-height: 0;
             max-height: none;
             margin: 0 16px;
-            border: ${borderWidth.base} solid ${theme.primary};
+            border: ${BORDER_WIDTH.base} solid ${THEME.primary};
 
             > label {
                 padding: 10px 12px;
@@ -51,7 +51,7 @@ export const MultiSelectFooter = styled.div<{ $fill?: boolean }>`
     gap: 8px;
     padding: 8px;
     padding-top: 0;
-    color: ${theme.textMuted};
+    color: ${THEME.textMuted};
     ${textStyle({ size: "s", spacing: "xs", uppercase: true })}
 
     ${({ $fill }) =>

@@ -1,10 +1,10 @@
-import { apiBase } from "../configuration";
+import { API_BASE } from "../configuration";
 import type { ScheduleData } from "../schedule.types";
 import { getScheduleDayKey, isDateDayKey } from "../utils/dateTime.utils";
 import type { ApiEventSlot, EventSlot, ScheduleDay, ScheduleResponse } from "./api.types";
 
 export const fetchSchedule = async (signal?: AbortSignal): Promise<ScheduleResponse> => {
-    const response = await fetch(apiBase, {
+    const response = await fetch(API_BASE, {
         signal,
         headers: { Accept: "application/json" },
     });

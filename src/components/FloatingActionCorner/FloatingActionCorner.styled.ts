@@ -1,25 +1,25 @@
 import { css, keyframes, styled } from "styled-components";
 import type { Keyframes } from "styled-components";
 
-import { floatingControlOpacity, scrollActionThresholdPx } from "../../configuration";
-import { media } from "../../styles/media";
-import { borderWidth, zIndex } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
+import { FLOATING_CONTROL_OPACITY, SCROLL_ACTION_THRESHOLD_PX } from "../../configuration";
+import { MEDIA } from "../../styles/media";
+import { BORDER_WIDTH, Z_INDEX } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
 import { ButtonComponent } from "../Button";
 
-const buttonSize = 40;
-const inset = 16;
-const gap = 8;
-const bracketSize = 8;
-const thickness = Number.parseInt(borderWidth.base, 10);
+const BUTTON_SIZE = 40;
+const INSET = 16;
+const GAP = 8;
+const BRACKET_SIZE = 8;
+const BORDER_THICKNESS_PX = Number.parseInt(BORDER_WIDTH.base, 10);
 
 /** Scroll-up button container dimensions for avoiding overlap with content */
-export const floatingActionReach = {
-    width: buttonSize + inset,
-    clearance: buttonSize + inset + gap,
+export const FLOATING_ACTION_REACH = {
+    width: BUTTON_SIZE + INSET,
+    clearance: BUTTON_SIZE + INSET + GAP,
 } as const;
 
-export const scrollTimeline = {
+export const SCROLL_TIMELINE = {
     content: "--schedule-content-scroll",
     grid: "--grid-horizontal-scroll",
     page: "scroll(root block)", // narrow screens scroll the whole page instead of content panel
@@ -27,17 +27,17 @@ export const scrollTimeline = {
 
 const revealFrom = keyframes`from { --floating-action-reveal: 0; }`;
 const avoidFrom = keyframes`from { margin-right: calc(var(--floating-action-width, 0px) * var(--floating-action-reveal)); }`;
-const avoidRevealRangePx = scrollActionThresholdPx / 4;
+const AVOID_REVEAL_RANGE_PX = SCROLL_ACTION_THRESHOLD_PX / 4;
 
 /** Gives elements below (see `floatingActionAvoid`) progress of the button appearing with scrolling */
 export const floatingActionRevealProgress = css`
     @supports (animation-timeline: scroll()) {
         animation: ${revealFrom} 1s linear backwards;
-        animation-timeline: ${scrollTimeline.content};
-        animation-range: 0px ${avoidRevealRangePx}px;
+        animation-timeline: ${SCROLL_TIMELINE.content};
+        animation-range: 0px ${AVOID_REVEAL_RANGE_PX}px;
 
-        ${media.mobile} {
-            animation-timeline: ${scrollTimeline.page};
+        ${MEDIA.mobile} {
+            animation-timeline: ${SCROLL_TIMELINE.page};
         }
     }
 `;
@@ -75,7 +75,7 @@ const appear = keyframes`
 const borderGrow = keyframes`
     from,
     50% {
-        --floating-action-edge: ${bracketSize}px;
+        --floating-action-edge: ${BRACKET_SIZE}px;
     }
 
     to {
@@ -94,13 +94,13 @@ const borderComplete = keyframes`
 const expandWidth = keyframes`
     from {
         width: 0;
-        margin-right: -${gap}px;
+        margin-right: -${GAP}px;
         visibility: hidden;
     }
 
     50%,
     to {
-        width: ${buttonSize}px;
+        width: ${BUTTON_SIZE}px;
         margin-right: 0;
         visibility: visible;
     }
@@ -109,13 +109,13 @@ const expandWidth = keyframes`
 const expandHeight = keyframes`
     from {
         height: 0;
-        margin-bottom: -${gap}px;
+        margin-bottom: -${GAP}px;
         visibility: hidden;
     }
 
     50%,
     to {
-        height: ${buttonSize}px;
+        height: ${BUTTON_SIZE}px;
         margin-bottom: 0;
         visibility: visible;
     }
@@ -135,12 +135,12 @@ const scrollDriven = (animation: Keyframes) => css<ScrollDrivenProps>`
             @supports (animation-timeline: scroll()) {
                 animation: ${animation} 1s linear backwards;
                 animation-timeline: ${$timeline};
-                animation-range: 0px ${scrollActionThresholdPx}px;
+                animation-range: 0px ${SCROLL_ACTION_THRESHOLD_PX}px;
 
                 ${
                     $mobileTimeline &&
                     css`
-                        ${media.mobile} {
+                        ${MEDIA.mobile} {
                             animation-timeline: ${$mobileTimeline};
                         }
                     `
@@ -149,15 +149,15 @@ const scrollDriven = (animation: Keyframes) => css<ScrollDrivenProps>`
         `}
 `;
 
-const line = "linear-gradient(currentColor, currentColor)";
-const edgePieces = {
-    image: Array(8).fill(line).join(", "),
+const LINE = "linear-gradient(currentColor, currentColor)";
+const EDGE_PIECES = {
+    image: Array(8).fill(LINE).join(", "),
     // two pieces in each corner: along top or bottom edge and along left or right one
     position: "0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%",
     // reaching half way along every edge closes the border
     size: Array(4)
         .fill(
-            `var(--floating-action-edge) ${thickness}px, ${thickness}px var(--floating-action-edge)`
+            `var(--floating-action-edge) ${BORDER_THICKNESS_PX}px, ${BORDER_THICKNESS_PX}px var(--floating-action-edge)`
         )
         .join(", "),
 };
@@ -170,13 +170,13 @@ export const FloatingActionCorner = styled.div`
     position: fixed;
     right: var(--content-scrollbar-width, 0px);
     bottom: var(--grid-scrollbar-height, 0px);
-    z-index: ${zIndex.floatingAction};
+    z-index: ${Z_INDEX.floatingAction};
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: ${gap}px;
-    padding: ${inset}px;
-    opacity: var(--floating-action-opacity, ${floatingControlOpacity.resting});
+    gap: ${GAP}px;
+    padding: ${INSET}px;
+    opacity: var(--floating-action-opacity, ${FLOATING_CONTROL_OPACITY.resting});
     pointer-events: none; /* padding must not catch clicks meant for the page */
 
     > * {
@@ -194,15 +194,15 @@ export const FloatingActionCorner = styled.div`
         }
     }
 
-    ${media.touch} {
-        --floating-action-opacity: ${floatingControlOpacity.nearby};
+    ${MEDIA.touch} {
+        --floating-action-opacity: ${FLOATING_CONTROL_OPACITY.nearby};
     }
 `;
 
 export const FloatingActionRow = styled.div`
     display: flex;
     align-items: center;
-    gap: ${gap}px;
+    gap: ${GAP}px;
 `;
 
 interface FloatingActionSlotProps extends ScrollDrivenProps {
@@ -223,8 +223,8 @@ export const FloatingActionButton = styled(ButtonComponent)<
     ScrollDrivenProps & { $axis?: "width" | "height" }
 >`
     position: relative;
-    width: ${buttonSize}px;
-    height: ${buttonSize}px;
+    width: ${BUTTON_SIZE}px;
+    height: ${BUTTON_SIZE}px;
     padding: 0;
     border-color: transparent;
     background: rgba(0, 0, 0, 0.58);
@@ -234,12 +234,12 @@ export const FloatingActionButton = styled(ButtonComponent)<
     &::before {
         content: "";
         position: absolute;
-        inset: -${borderWidth.base};
-        background-image: ${edgePieces.image};
-        background-position: ${edgePieces.position};
+        inset: -${BORDER_WIDTH.base};
+        background-image: ${EDGE_PIECES.image};
+        background-position: ${EDGE_PIECES.position};
         background-repeat: no-repeat;
-        background-size: ${edgePieces.size};
-        color: ${theme.primaryAccent};
+        background-size: ${EDGE_PIECES.size};
+        color: ${THEME.primaryAccent};
         pointer-events: none;
         ${scrollDriven(borderGrow)}
     }
@@ -247,10 +247,10 @@ export const FloatingActionButton = styled(ButtonComponent)<
     &::after {
         content: "";
         position: absolute;
-        inset: -${borderWidth.base};
-        border: ${borderWidth.base} solid currentColor;
+        inset: -${BORDER_WIDTH.base};
+        border: ${BORDER_WIDTH.base} solid currentColor;
         border-radius: inherit;
-        color: ${theme.primaryAccent};
+        color: ${THEME.primaryAccent};
         pointer-events: none;
         ${scrollDriven(borderComplete)}
     }
@@ -272,11 +272,11 @@ export const FloatingActionButton = styled(ButtonComponent)<
     &:not(:disabled):hover::after,
     &:focus-visible::after,
     &[aria-expanded="true"]::after {
-        color: ${theme.primaryAction};
+        color: ${THEME.primaryAction};
     }
 
     &[aria-expanded="true"] {
-        background: ${theme.surfaceHover};
-        color: ${theme.primaryAction};
+        background: ${THEME.surfaceHover};
+        color: ${THEME.primaryAction};
     }
 `;

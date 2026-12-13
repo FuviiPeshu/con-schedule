@@ -1,5 +1,5 @@
 import type { EventSlot } from "../api";
-import { conNewDayEventStartTime } from "../configuration";
+import { CON_NEW_DAY_EVENT_START_TIME } from "../configuration";
 import type { CompactEventRowData, GridDay, GridRoom, PositionedEvent } from "../schedule.types";
 import {
     formatEventDuration,
@@ -226,7 +226,7 @@ export const getGridEvents = (
 
 /** Includes '+N' suffix when offset falls after the convention-day boundary */
 export const getGridTimeLabel = (offsetMinutes: number): string => {
-    const totalMinutes = parseClockTime(conNewDayEventStartTime) + offsetMinutes;
+    const totalMinutes = parseClockTime(CON_NEW_DAY_EVENT_START_TIME) + offsetMinutes;
     const dayOffset = Math.floor(totalMinutes / 1440);
     const minutes = totalMinutes % 1440;
     const hours = Math.floor(minutes / 60);

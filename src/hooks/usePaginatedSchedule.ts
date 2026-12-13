@@ -1,16 +1,16 @@
 import { useMemo } from "react";
 
 import {
-    defaultPageSize,
-    fullDayPageSize,
-    pageSizeOptions,
-    scheduleQueryKeys,
+    DEFAULT_PAGE_SIZE,
+    FULL_DAY_PAGE_SIZE,
+    PAGE_SIZE_OPTIONS,
+    SCHEDULE_QUERY_KEYS,
 } from "../configuration";
 import type { PageSize } from "../schedule.types";
-import { oneOf, storageKeys } from "../utils/storage.utils";
+import { oneOf, STORAGE_KEYS } from "../utils/storage.utils";
 import { usePersistedState } from "./usePersistedState";
 
-const parsePageSize = oneOf<PageSize>(pageSizeOptions, defaultPageSize);
+const parsePageSize = oneOf<PageSize>(PAGE_SIZE_OPTIONS, DEFAULT_PAGE_SIZE);
 
 const parsePage = (value: string | number | null): number => {
     const page = Number(value);
@@ -38,9 +38,9 @@ export const usePaginatedSchedule = <T>({
     updateSearchParams,
     scheduleContentRef,
 }: UsePaginatedScheduleParams<T>) => {
-    const [pageSize, setPageSize] = usePersistedState(storageKeys.pageSize, parsePageSize);
+    const [pageSize, setPageSize] = usePersistedState(STORAGE_KEYS.pageSize, parsePageSize);
 
-    const currentPageFromParams = parsePage(searchParams.get(scheduleQueryKeys.page));
+    const currentPageFromParams = parsePage(searchParams.get(SCHEDULE_QUERY_KEYS.page));
     const groupKeys = useMemo(() => {
         if (!getGroupKey) {
             return [];
@@ -49,7 +49,7 @@ export const usePaginatedSchedule = <T>({
         return [...new Set(items.map(getGroupKey))];
     }, [getGroupKey, items]);
     const effectivePageSize = pageSizeOverride ?? pageSize;
-    const isFullDay = effectivePageSize === fullDayPageSize;
+    const isFullDay = effectivePageSize === FULL_DAY_PAGE_SIZE;
     const numericPageSize = isFullDay ? 1 : effectivePageSize;
     const totalItems = isFullDay ? groupKeys.length : items.length;
     const totalPages = Math.max(1, Math.ceil(totalItems / numericPageSize));
@@ -73,8 +73,8 @@ export const usePaginatedSchedule = <T>({
 
     const goToPage = (page: number, pageSizeForParams: PageSize = effectivePageSize) => {
         updateSearchParams((nextParams) => {
-            nextParams.set(scheduleQueryKeys.page, String(page));
-            nextParams.delete(scheduleQueryKeys.date);
+            nextParams.set(SCHEDULE_QUERY_KEYS.page, String(page));
+            nextParams.delete(SCHEDULE_QUERY_KEYS.date);
             updatePageParams?.(nextParams, page, pageSizeForParams);
         });
 
@@ -92,7 +92,7 @@ export const usePaginatedSchedule = <T>({
             return 1;
         }
 
-        if (nextPageSize === fullDayPageSize) {
+        if (nextPageSize === FULL_DAY_PAGE_SIZE) {
             return Math.max(1, groupKeys.indexOf(getGroupKey?.(items[firstIndex]) ?? "") + 1);
         }
 
@@ -100,9 +100,9 @@ export const usePaginatedSchedule = <T>({
     };
 
     const setSelectedPageSize = (value: string) => {
-        const nextPageSize = value === fullDayPageSize ? fullDayPageSize : Number(value);
+        const nextPageSize = value === FULL_DAY_PAGE_SIZE ? FULL_DAY_PAGE_SIZE : Number(value);
 
-        if (pageSizeOptions.includes(nextPageSize as PageSize)) {
+        if (PAGE_SIZE_OPTIONS.includes(nextPageSize as PageSize)) {
             setPageSize(nextPageSize as PageSize);
             goToPage(
                 getPageHoldingCurrentStart(nextPageSize as PageSize),
@@ -113,7 +113,7 @@ export const usePaginatedSchedule = <T>({
 
     return {
         pageSize: effectivePageSize,
-        pageSizeOptions,
+        pageSizeOptions: PAGE_SIZE_OPTIONS,
         totalItems,
         totalPages,
         currentPage,

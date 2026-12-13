@@ -1,10 +1,10 @@
 import { css, keyframes, styled } from "styled-components";
 
-import { media } from "../../styles/media";
+import { MEDIA } from "../../styles/media";
 import { ellipsis } from "../../styles/mixins";
-import { borderWidth, duration, easing, transition } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
-import { textStyle, typography } from "../../styles/typography";
+import { BORDER_WIDTH, DURATION, EASING, transition } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
+import { textStyle, TYPOGRAPHY } from "../../styles/typography";
 import { ButtonComponent } from "../Button";
 
 const appliedFilterFadeIn = keyframes`
@@ -23,14 +23,14 @@ export const AppliedFiltersWrapper = styled.div<{ $compact?: boolean }>`
     margin: auto 0 0;
     padding-top: 16px;
 
-    ${media.mobile} {
+    ${MEDIA.mobile} {
         display: none;
     }
 `;
 
 export const AppliedFiltersLabel = styled.span<{ $compact?: boolean }>`
-    color: ${theme.primaryAction};
-    ${typography.uppercaseLabel}
+    color: ${THEME.primaryAction};
+    ${TYPOGRAPHY.uppercaseLabel}
 
     ${({ $compact }) =>
         $compact &&
@@ -55,7 +55,7 @@ export const AppliedFiltersList = styled.ul<{ $compact?: boolean }>`
             overflow: visible;
         `}
 
-    ${media.shortScreen} {
+    ${MEDIA.shortScreen} {
         ${({ $compact }) =>
             $compact
                 ? css`
@@ -74,9 +74,9 @@ export const AppliedFilterWrapper = styled.li<{ $compact?: boolean }>`
     align-items: center;
     gap: 8px;
     padding: 6px 8px;
-    border-left: ${borderWidth.base} solid ${theme.primaryAccent};
-    background: ${theme.surfaceRaised};
-    color: ${theme.primaryAccent};
+    border-left: ${BORDER_WIDTH.base} solid ${THEME.primaryAccent};
+    background: ${THEME.surfaceRaised};
+    color: ${THEME.primaryAccent};
     ${textStyle({ size: "s", weight: "bold", spacing: "l" })}
 
     ${({ $compact }) =>
@@ -95,7 +95,7 @@ export const AppliedFilterWrapper = styled.li<{ $compact?: boolean }>`
             overflow: visible;
         `}
 
-    ${media.shortScreen} {
+    ${MEDIA.shortScreen} {
         ${({ $compact }) =>
             !$compact &&
             css`
@@ -113,10 +113,10 @@ export const AppliedFilterCompact = styled.button`
     align-items: center;
     width: 100%;
     padding: 4px;
-    border: ${borderWidth.base} solid ${theme.primary};
-    border-left-color: ${theme.primaryAccent};
-    background: ${theme.surfaceRaised};
-    color: ${theme.primaryAccent};
+    border: ${BORDER_WIDTH.base} solid ${THEME.primary};
+    border-left-color: ${THEME.primaryAccent};
+    background: ${THEME.surfaceRaised};
+    color: ${THEME.primaryAccent};
     text-align: left;
     text-transform: uppercase;
     ${ellipsis}
@@ -139,9 +139,9 @@ export const ExpandedAppliedFilterWrapper = styled.div<{ $visible: boolean }>`
     gap: 4px;
     width: 256px;
     padding: 4px;
-    border: ${borderWidth.base} solid ${theme.primary};
-    border-left-color: ${theme.primaryAccent};
-    background: ${theme.surfaceRaised};
+    border: ${BORDER_WIDTH.base} solid ${THEME.primary};
+    border-left-color: ${THEME.primaryAccent};
+    background: ${THEME.surfaceRaised};
     pointer-events: auto;
     ${transition({ properties: "opacity", duration: "slow" })}
     opacity: ${({ $visible }) => ($visible ? 1 : 0)};
@@ -149,7 +149,7 @@ export const ExpandedAppliedFilterWrapper = styled.div<{ $visible: boolean }>`
     ${({ $visible }) =>
         $visible
             ? css`
-                  animation: ${appliedFilterFadeIn} ${duration.slow} ${easing.standard} both;
+                  animation: ${appliedFilterFadeIn} ${DURATION.slow} ${EASING.standard} both;
               `
             : css`
                   animation: none;
@@ -162,11 +162,11 @@ export const ExpandedAppliedFilterActions = styled.div`
     left: 100%;
     display: grid;
     gap: 4px;
-    background: ${theme.surfaceBase};
+    background: ${THEME.surfaceBase};
 `;
 
 export const ExpandedAppliedFilterAction = styled(ButtonComponent)`
-    background: ${theme.surfaceRaised};
+    background: ${THEME.surfaceRaised};
 `;
 
 export const ExpandedAppliedFilter = styled.div`
@@ -176,14 +176,14 @@ export const ExpandedAppliedFilter = styled.div`
 `;
 
 export const ExpandedAppliedFilterLabel = styled.span`
-    color: ${theme.primaryAccent};
+    color: ${THEME.primaryAccent};
     ${textStyle({ size: "xs", weight: "bold", spacing: "xs", uppercase: true })}
     ${ellipsis}
 `;
 
 export const ExpandedAppliedFilterValue = styled.span`
     overflow: hidden;
-    color: ${theme.text};
+    color: ${THEME.text};
     ${textStyle({ size: "s", spacing: "xs" })}
 `;
 
@@ -207,7 +207,7 @@ export const AppliedFilterWrapperHeader = styled.div<{ $compact?: boolean }>`
         ${ellipsis}
     }
 
-    ${media.shortScreen} {
+    ${MEDIA.shortScreen} {
         ${({ $compact }) =>
             !$compact &&
             css`
@@ -220,7 +220,7 @@ export const AppliedFilterWrapperHeader = styled.div<{ $compact?: boolean }>`
 export const AppliedFiltersValue = styled.span`
     grid-area: value;
     min-width: 0;
-    color: ${theme.text};
+    color: ${THEME.text};
     ${textStyle({ size: "m", weight: "regular", spacing: "xs" })}
     ${ellipsis}
 `;
@@ -234,6 +234,6 @@ export const AppliedFiltersClear = styled(ButtonComponent)`
 `;
 
 export const AppliedFiltersEmpty = styled.span`
-    color: ${theme.textMuted};
+    color: ${THEME.textMuted};
     ${textStyle({ size: "s", spacing: "xs", uppercase: true })}
 `;

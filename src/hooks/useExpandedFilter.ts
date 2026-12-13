@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FocusEvent, MouseEvent } from "react";
 
-import { filterChipCollapseDelayMs } from "../configuration";
+import { FILTER_CHIP_COLLAPSE_DELAY_MS } from "../configuration";
 import type { FilterKey } from "../schedule.types";
 import { containsNode } from "../utils/dom.utils";
 
@@ -61,7 +61,7 @@ export const useExpandedFilter = ({ enabled, activeFilters }: UseExpandedFilterP
                 currentFilter === filterKey ? null : currentFilter
             );
             collapseTimerRef.current = null;
-        }, filterChipCollapseDelayMs);
+        }, FILTER_CHIP_COLLAPSE_DELAY_MS);
     };
 
     const handleMouseLeave = (filterKey: FilterKey, event: MouseEvent<HTMLElement>) => {

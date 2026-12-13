@@ -1,26 +1,26 @@
 import { useCallback, useMemo, useRef } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 
-import { storageKeys } from "../utils/storage.utils";
+import { STORAGE_KEYS } from "../utils/storage.utils";
 import { usePersistedState } from "./usePersistedState";
 
-export const roomWidthMin = 160;
-export const roomWidthMax = 560;
-export const roomWidthStep = 10;
+export const ROOM_WIDTH_MIN = 160;
+export const ROOM_WIDTH_MAX = 560;
+export const ROOM_WIDTH_STEP = 10;
 
-const clampRoomWidth = (width: number) => Math.min(roomWidthMax, Math.max(roomWidthMin, width));
+const clampRoomWidth = (width: number) => Math.min(ROOM_WIDTH_MAX, Math.max(ROOM_WIDTH_MIN, width));
 
 /** Maps a resize-handle key press to the new column width, or null for unrelated keys */
 const getKeyboardResizeWidth = (key: string, width: number): number | null => {
     switch (key) {
         case "ArrowLeft":
-            return width - roomWidthStep;
+            return width - ROOM_WIDTH_STEP;
         case "ArrowRight":
-            return width + roomWidthStep;
+            return width + ROOM_WIDTH_STEP;
         case "Home":
-            return roomWidthMin;
+            return ROOM_WIDTH_MIN;
         case "End":
-            return roomWidthMax;
+            return ROOM_WIDTH_MAX;
         default:
             return null;
     }
@@ -53,11 +53,11 @@ type RoomResizeGesture = {
 /** Persisted per-room grid preferences: which rooms are hidden and how wide each column is */
 export const useGridRoomPreferences = () => {
     const [hiddenRooms, setHiddenRooms] = usePersistedState(
-        storageKeys.gridHiddenRooms,
+        STORAGE_KEYS.gridHiddenRooms,
         parseHiddenRooms
     );
     const [roomWidthOverrides, setRoomWidthOverrides] = usePersistedState(
-        storageKeys.gridRoomWidths,
+        STORAGE_KEYS.gridRoomWidths,
         parseRoomWidths
     );
     const hiddenRoomSet = useMemo(() => new Set(hiddenRooms), [hiddenRooms]);

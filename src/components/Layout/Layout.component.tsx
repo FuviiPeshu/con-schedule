@@ -2,7 +2,14 @@ import { useEffect, useState } from "react";
 import type { FC, PropsWithChildren } from "react";
 import { formatInTimeZone } from "date-fns-tz";
 
-import { conEnd, conId, conName, conStart, conTheme, conTimeZone } from "../../configuration";
+import {
+    CON_END,
+    CON_ID,
+    CON_NAME,
+    CON_START,
+    CON_THEME,
+    CON_TIME_ZONE,
+} from "../../configuration";
 import { FeedState } from "../../schedule.types";
 import {
     formatCountdown,
@@ -32,7 +39,7 @@ import {
 export const LayoutComponent: FC<PropsWithChildren> = ({ children }) => {
     const [currentTime, setCurrentTime] = useState(() => new Date());
 
-    const feedState: FeedState = getFeedState(currentTime, conStart, conEnd);
+    const feedState: FeedState = getFeedState(currentTime, CON_START, CON_END);
 
     useEffect(() => {
         const intervalId = window.setInterval(() => setCurrentTime(new Date()), 1000);
@@ -54,10 +61,10 @@ export const LayoutComponent: FC<PropsWithChildren> = ({ children }) => {
                             </BrandMark>
                             <BrandText>
                                 <BrandTitle>
-                                    {conName} <span>Schedule</span>
+                                    {CON_NAME} <span>Schedule</span>
                                 </BrandTitle>
                                 <BrandName>
-                                    <span>{conId}:</span> {conTheme}
+                                    <span>{CON_ID}:</span> {CON_THEME}
                                 </BrandName>
                             </BrandText>
                         </Brand>
@@ -70,7 +77,7 @@ export const LayoutComponent: FC<PropsWithChildren> = ({ children }) => {
                                     </HeaderColumnLabel>
                                     {feedState === FeedState.Countdown
                                         ? formatCountdown(
-                                              getConventionDateBoundary(conStart),
+                                              getConventionDateBoundary(CON_START),
                                               currentTime
                                           )
                                         : feedState}
@@ -80,7 +87,7 @@ export const LayoutComponent: FC<PropsWithChildren> = ({ children }) => {
                             <HeaderColumn>
                                 <HeaderColumnLabel>Local time</HeaderColumnLabel>
                                 <span>
-                                    {formatInTimeZone(currentTime, conTimeZone, "HH:mm:ss")}
+                                    {formatInTimeZone(currentTime, CON_TIME_ZONE, "HH:mm:ss")}
                                 </span>
                             </HeaderColumn>
                         </HeaderMeta>

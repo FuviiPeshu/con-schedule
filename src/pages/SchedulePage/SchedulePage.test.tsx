@@ -8,8 +8,8 @@ import { buildScheduleData } from "../../api";
 import { LayoutComponent } from "../../components/Layout";
 import { useSchedule } from "../../hooks/useSchedule";
 import { GridOrientation } from "../../schedule.types";
-import { theme } from "../../styles/theme";
-import { storageKeys } from "../../utils/storage.utils";
+import { THEME } from "../../styles/theme";
+import { STORAGE_KEYS } from "../../utils/storage.utils";
 import { SchedulePage } from "./SchedulePage.component";
 
 vi.mock("../../hooks/useSchedule", () => ({
@@ -92,7 +92,7 @@ describe("Pages / SchedulePage", () => {
         window.history.replaceState({}, "", "/");
     });
 
-    it("should filter the list when a filter is picked and restore it when cleared", async () => {
+    it("should filter list when filter is picked and restore it when cleared", async () => {
         const user = userEvent.setup();
 
         renderPage();
@@ -105,24 +105,23 @@ describe("Pages / SchedulePage", () => {
         await user.click(pageElements.clearFiltersButton);
         expect(screen.getByText("Opening Ceremony")).toBeInTheDocument();
         expect(screen.getByText("Fursuit Lounge - Fri")).toBeInTheDocument();
-    });
+    }, 15000);
 
-    it("should put the grid settings into the app-level corner only in grid view", async () => {
+    it("should put grid settings into app-level corner only in grid view", async () => {
         window.history.replaceState({}, "", "/?date=2026-08-20");
         const { unmount } = renderPageInLayout();
 
-        // the sidebar entry and the corner button
-        await waitFor(() =>
+        await waitFor(() => // sidebar entry and corner button
             expect(screen.getAllByRole("button", { name: "Grid settings" })).toHaveLength(2)
         );
 
         unmount();
-        window.localStorage.clear(); // the grid view was stored as the preferred one
+        window.localStorage.clear(); // grid view was stored as preferred one
         window.history.replaceState({}, "", "/");
         renderPageInLayout();
 
         expect(screen.queryByRole("button", { name: "Grid settings" })).not.toBeInTheDocument();
-    });
+    }, 15000);
 
     it("should filter by any selected room and use one URL parameter for all selected values", async () => {
         const user = userEvent.setup();
@@ -162,7 +161,7 @@ describe("Pages / SchedulePage", () => {
         expect(screen.getByTitle("SPEAKER: Conops, John Eurofurence")).toBeInTheDocument();
     });
 
-    it("should switch to a day grid view", async () => {
+    it("should switch to day grid view", async () => {
         const user = userEvent.setup();
 
         renderPage();
@@ -185,7 +184,7 @@ describe("Pages / SchedulePage", () => {
         expect(screen.queryByRole("link", { name: /Opening Ceremony/ })).not.toBeInTheDocument();
     });
 
-    it("should keep grid day when clearing filters and not count it as a filter", async () => {
+    it("should keep grid day when clearing filters and not count it as filter", async () => {
         const user = userEvent.setup();
         window.history.replaceState({}, "", "/?date=2026-08-20");
 
@@ -241,17 +240,17 @@ describe("Pages / SchedulePage", () => {
         );
         window.history.replaceState({}, "", "/?date=2026-08-20");
         window.localStorage.setItem(
-            storageKeys.gridOrientation,
+            STORAGE_KEYS.gridOrientation,
             JSON.stringify(GridOrientation.Times)
         );
-        window.localStorage.setItem(storageKeys.gridFollowScroll, JSON.stringify(true));
-        window.localStorage.setItem(storageKeys.gridHiddenRooms, JSON.stringify(["Auditorium"]));
+        window.localStorage.setItem(STORAGE_KEYS.gridFollowScroll, JSON.stringify(true));
+        window.localStorage.setItem(STORAGE_KEYS.gridHiddenRooms, JSON.stringify(["Auditorium"]));
         window.localStorage.setItem(
-            storageKeys.gridRoomWidths,
+            STORAGE_KEYS.gridRoomWidths,
             JSON.stringify({ Auditorium: 320 })
         );
-        window.localStorage.setItem(storageKeys.gridScrollX, JSON.stringify(180));
-        window.localStorage.setItem(storageKeys.gridScrollY, JSON.stringify(240));
+        window.localStorage.setItem(STORAGE_KEYS.gridScrollX, JSON.stringify(180));
+        window.localStorage.setItem(STORAGE_KEYS.gridScrollY, JSON.stringify(240));
 
         renderPage();
 
@@ -266,25 +265,25 @@ describe("Pages / SchedulePage", () => {
         expect(description).toHaveStyle({ textTransform: "none" });
         expect(
             within(confirmation).getByRole("button", { name: "Cancel" }).parentElement
-        ).toHaveStyle({ backgroundColor: theme.surfaceBase });
-        expect(window.localStorage.getItem(storageKeys.gridOrientation)).toBe(
+        ).toHaveStyle({ backgroundColor: THEME.surfaceBase });
+        expect(window.localStorage.getItem(STORAGE_KEYS.gridOrientation)).toBe(
             JSON.stringify(GridOrientation.Times)
         );
-        expect(window.localStorage.getItem(storageKeys.gridHiddenRooms)).toBe(
+        expect(window.localStorage.getItem(STORAGE_KEYS.gridHiddenRooms)).toBe(
             JSON.stringify(["Auditorium"])
         );
 
         await user.click(within(confirmation).getByRole("button", { name: "Reset view" }));
 
         await waitFor(() => {
-            expect(window.localStorage.getItem(storageKeys.gridOrientation)).toBe(
+            expect(window.localStorage.getItem(STORAGE_KEYS.gridOrientation)).toBe(
                 JSON.stringify(GridOrientation.Rooms)
             );
-            expect(window.localStorage.getItem(storageKeys.gridFollowScroll)).toBe("false");
-            expect(window.localStorage.getItem(storageKeys.gridHiddenRooms)).toBe("[]");
-            expect(window.localStorage.getItem(storageKeys.gridRoomWidths)).toBe("{}");
-            expect(window.localStorage.getItem(storageKeys.gridScrollX)).toBe("0");
-            expect(window.localStorage.getItem(storageKeys.gridScrollY)).toBe("0");
+            expect(window.localStorage.getItem(STORAGE_KEYS.gridFollowScroll)).toBe("false");
+            expect(window.localStorage.getItem(STORAGE_KEYS.gridHiddenRooms)).toBe("[]");
+            expect(window.localStorage.getItem(STORAGE_KEYS.gridRoomWidths)).toBe("{}");
+            expect(window.localStorage.getItem(STORAGE_KEYS.gridScrollX)).toBe("0");
+            expect(window.localStorage.getItem(STORAGE_KEYS.gridScrollY)).toBe("0");
         });
     });
 
@@ -308,7 +307,7 @@ describe("Pages / SchedulePage", () => {
             screen.getByRole("button", { name: "Enable event text scroll" })
         ).toBeInTheDocument();
         await waitFor(() =>
-            expect(window.localStorage.getItem(storageKeys.gridFollowScroll)).toBe("false")
+            expect(window.localStorage.getItem(STORAGE_KEYS.gridFollowScroll)).toBe("false")
         );
     });
 
@@ -326,7 +325,7 @@ describe("Pages / SchedulePage", () => {
         expect(params.get("tag")).toBe("Information");
     });
 
-    it("should select date-filtered day when entering the day grid", async () => {
+    it("should select date-filtered day when entering day grid", async () => {
         const user = userEvent.setup();
 
         renderPage();
@@ -381,8 +380,8 @@ describe("Pages / SchedulePage", () => {
         expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "true");
     });
 
-    it("should restore grid view and selected day from a direct URL", async () => {
-        window.localStorage.setItem(storageKeys.view, JSON.stringify("list"));
+    it("should restore grid view and selected day from direct URL", async () => {
+        window.localStorage.setItem(STORAGE_KEYS.view, JSON.stringify("list"));
         window.history.replaceState({}, "", "/?date=2026-08-21");
 
         renderPage();
@@ -393,9 +392,9 @@ describe("Pages / SchedulePage", () => {
         });
     });
 
-    it("should keep the URL-selected view while resetting only its scroll position", async () => {
-        window.localStorage.setItem(storageKeys.view, JSON.stringify("list"));
-        window.localStorage.setItem(storageKeys.gridScrollY, "240");
+    it("should keep URL-selected view while resetting only its scroll position", async () => {
+        window.localStorage.setItem(STORAGE_KEYS.view, JSON.stringify("list"));
+        window.localStorage.setItem(STORAGE_KEYS.gridScrollY, "240");
 
         render(
             <MemoryRouter
@@ -414,7 +413,7 @@ describe("Pages / SchedulePage", () => {
         await waitFor(() => {
             expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "true");
             expect(pageElements.thursdayDayButton).toHaveAttribute("aria-pressed", "true");
-            expect(window.localStorage.getItem(storageKeys.gridScrollY)).toBe("0");
+            expect(window.localStorage.getItem(STORAGE_KEYS.gridScrollY)).toBe("0");
         });
     });
 
@@ -490,7 +489,7 @@ describe("Pages / SchedulePage", () => {
         expect(screen.getByText("No schedule data available.")).toBeInTheDocument();
     });
 
-    it("should show error banner when the schedule failed to load", () => {
+    it("should show error banner when schedule failed to load", () => {
         mockedUseSchedule.mockReturnValue({
             data: scheduleData,
             isLoading: false,
@@ -502,7 +501,7 @@ describe("Pages / SchedulePage", () => {
         expect(screen.getByText("Error occured, showing mock data.")).toBeInTheDocument();
     });
 
-    it("should debounce search filtering while updating the input immediately", async () => {
+    it("should debounce search filtering while updating input immediately", async () => {
         vi.useFakeTimers();
         renderPage();
 

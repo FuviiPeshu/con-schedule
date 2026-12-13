@@ -1,12 +1,12 @@
 import { styled } from "styled-components";
 
 import { field } from "../../styles/mixins";
-import { borderWidth } from "../../styles/stylePrimitives";
-import { theme } from "../../styles/theme";
+import { BORDER_WIDTH } from "../../styles/stylePrimitives";
+import { THEME } from "../../styles/theme";
 import { textStyle, type FontSize } from "../../styles/typography";
 import type { InputSize } from "./Input.component";
 
-const minSizes: Record<
+const MIN_SIZES: Record<
     InputSize,
     { width: string; height: string; padding: string; fontSize: FontSize }
 > = {
@@ -17,23 +17,23 @@ const minSizes: Record<
 
 export const StyledInput = styled.input<{ $size: InputSize }>`
     ${field}
-    min-width: ${({ $size }) => minSizes[$size].width};
-    min-height: ${({ $size }) => minSizes[$size].height};
-    padding: ${({ $size }) => minSizes[$size].padding};
-    ${({ $size }) => textStyle({ size: minSizes[$size].fontSize, lineHeight: "none" })}
+    min-width: ${({ $size }) => MIN_SIZES[$size].width};
+    min-height: ${({ $size }) => MIN_SIZES[$size].height};
+    padding: ${({ $size }) => MIN_SIZES[$size].padding};
+    ${({ $size }) => textStyle({ size: MIN_SIZES[$size].fontSize, lineHeight: "none" })}
 
     &.fill-space {
         position: relative;
         z-index: 1;
         border: none;
-        box-shadow: 0 0 0 ${borderWidth.base} ${theme.primary};
+        box-shadow: 0 0 0 ${BORDER_WIDTH.base} ${THEME.primary};
 
         &:focus {
-            box-shadow: 0 0 0 ${borderWidth.base} ${theme.primaryAccent};
+            box-shadow: 0 0 0 ${BORDER_WIDTH.base} ${THEME.primaryAccent};
         }
     }
 
     &::placeholder {
-        color: ${theme.textSubtle};
+        color: ${THEME.textSubtle};
     }
 `;
