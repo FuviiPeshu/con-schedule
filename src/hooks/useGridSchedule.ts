@@ -19,18 +19,29 @@ export const useGridSchedule = ({
     selectedDay,
     updateSearchParams,
 }: UseGridScheduleParams) => {
-    const gridDays = useMemo(() => getGridDays(events), [events]);
+    const allGridDays = useMemo(() => getGridDays(events), [events]);
     const matchingGridDays = useMemo(() => getGridDays(filteredEvents), [filteredEvents]);
+    const gridDays = useMemo(() => {
+        const matchingCountsByDay = new Map<string, number>();
+        matchingGridDays.forEach(({ value, eventsCount }) => {
+            matchingCountsByDay.set(value, eventsCount);
+        });
+
+        return allGridDays.map((day) => ({
+            ...day,
+            eventsCount: matchingCountsByDay.get(day.value) ?? 0,
+        }));
+    }, [allGridDays, matchingGridDays]);
     const disabledGridDays = useMemo(() => {
         const matchingDays = new Set(matchingGridDays.map((day) => day.value));
 
         return new Set(
-            gridDays.filter((day) => !matchingDays.has(day.value)).map((day) => day.value)
+            allGridDays.filter((day) => !matchingDays.has(day.value)).map((day) => day.value)
         );
-    }, [gridDays, matchingGridDays]);
+    }, [allGridDays, matchingGridDays]);
 
-    // A shared day stays selected even when filters leave it empty; only unknown days fall back
-    const activeDay = gridDays.some((day) => day.value === selectedDay)
+    // Shared day stays selected even when filters leave it empty (only unknown days fall back)
+    const activeDay = allGridDays.some((day) => day.value === selectedDay)
         ? selectedDay
         : (matchingGridDays[0]?.value ?? gridDays[0]?.value ?? "");
 

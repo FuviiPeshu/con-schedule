@@ -201,6 +201,26 @@ describe("Pages / SchedulePage", () => {
         expect(screen.queryByRole("link", { name: /Opening Ceremony/ })).not.toBeInTheDocument();
     });
 
+    it("should update grid day counts when filters are applied", async () => {
+        const user = userEvent.setup();
+        window.history.replaceState({}, "", "/?date=2026-08-20");
+
+        renderPage();
+
+        await waitFor(() =>
+            expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "true")
+        );
+        expect(pageElements.thursdayDayButton.getAttribute("aria-label")).toContain("1 events");
+        expect(pageElements.fridayDayButton.getAttribute("aria-label")).toContain("1 events");
+
+        await user.click(pageElements.tagFilter);
+        await user.click(screen.getByRole("checkbox", { name: "Information" }));
+
+        expect(pageElements.thursdayDayButton.getAttribute("aria-label")).toContain("1 events");
+        expect(pageElements.fridayDayButton.getAttribute("aria-label")).toContain("0 events");
+        expect(pageElements.fridayDayButton).toBeDisabled();
+    });
+
     it("should keep grid day when clearing filters and not count it as filter", async () => {
         const user = userEvent.setup();
         window.history.replaceState({}, "", "/?date=2026-08-20");

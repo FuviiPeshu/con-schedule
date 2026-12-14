@@ -184,7 +184,9 @@ describe("Components / GridView", () => {
     it("should disable days without matching events but keep them visible", () => {
         renderGrid({ filteredEvents: [lounge], entry: "/?date=2026-08-21" });
 
-        expect(pageElements.thursdayButton).toBeDisabled();
+        expect(
+            screen.getByRole("button", { name: "Thursday (20th\u00A0August) (0 events)" })
+        ).toBeDisabled();
         expect(pageElements.fridayButton).toBeEnabled();
     });
 

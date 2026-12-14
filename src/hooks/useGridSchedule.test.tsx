@@ -61,11 +61,16 @@ describe("Hooks / useGridSchedule", () => {
         expect(params.get("tag")).toBe("Information");
     });
 
-    it("should disable days without matching events but keep them listed", () => {
+    it("should show filtered day counts and disable days without matches", () => {
         const { result } = setup("2026-08-21", { filteredEvents: [lounge] });
 
         expect([...result.current.disabledGridDays]).toEqual(["2026-08-20"]);
-        expect(result.current.gridDays).toHaveLength(2);
+        expect(
+            result.current.gridDays.map(({ value, eventsCount }) => ({ value, eventsCount }))
+        ).toEqual([
+            { value: "2026-08-20", eventsCount: 0 },
+            { value: "2026-08-21", eventsCount: 1 },
+        ]);
     });
 
     it("should keep a shared day selected even when the filters leave it empty", () => {
