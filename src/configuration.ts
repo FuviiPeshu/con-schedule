@@ -39,8 +39,9 @@ export const DEFAULT_PAGE_SIZE: PageSize = 10;
 export const SCHEDULE_QUERY_KEYS = {
     room: "room",
     date: "date",
-    tag: "tag",
     speaker: "speaker",
+    track: "track",
+    tag: "tag",
     search: "search",
     page: "page",
     overlap: "overlap",
@@ -53,13 +54,15 @@ export const FILTER_INPUT_CONFIG: FilterUIConfig = {
 export const FILTER_SELECT_CONFIGS: SelectFilterUIConfig[] = [
     { label: "Date", filterKey: SCHEDULE_QUERY_KEYS.date, emptyLabel: "All dates" },
     { label: "Room", filterKey: SCHEDULE_QUERY_KEYS.room, emptyLabel: "All rooms" },
-    { label: "Tag", filterKey: SCHEDULE_QUERY_KEYS.tag, emptyLabel: "All tags" },
     { label: "Speaker", filterKey: SCHEDULE_QUERY_KEYS.speaker, emptyLabel: "All speakers" },
+    { label: "Track", filterKey: SCHEDULE_QUERY_KEYS.track, emptyLabel: "All tracks" },
+    { label: "Tag", filterKey: SCHEDULE_QUERY_KEYS.tag, emptyLabel: "All tags" },
 ] as const;
 export const APPLIED_FILTER_CONFIGS: FilterAppliedConfig[] = [
     { label: "QUERY", filterKey: SCHEDULE_QUERY_KEYS.search },
     { label: "DATE", filterKey: SCHEDULE_QUERY_KEYS.date },
     { label: "ROOM", filterKey: SCHEDULE_QUERY_KEYS.room },
-    { label: "TAG", filterKey: SCHEDULE_QUERY_KEYS.tag },
     { label: "SPEAKER", filterKey: SCHEDULE_QUERY_KEYS.speaker },
+    { label: "TRACK", filterKey: SCHEDULE_QUERY_KEYS.track },
+    { label: "TAG", filterKey: SCHEDULE_QUERY_KEYS.tag },
 ] as const;

@@ -3,7 +3,7 @@ import { css, styled } from "styled-components";
 
 import { EventState } from "../../schedule.types";
 import { MEDIA } from "../../styles/media";
-import { scrollbar } from "../../styles/mixins";
+import { scrollbar, slashPrefix } from "../../styles/mixins";
 import { BORDER_WIDTH, TEXT_BLOCK_MAX_WIDTH, transition } from "../../styles/stylePrimitives";
 import { THEME } from "../../styles/theme";
 import { FONT_SIZE, textStyle, TYPOGRAPHY } from "../../styles/typography";
@@ -273,12 +273,12 @@ export const DetailsHeaderBar = styled.div`
     flex: 1 1 0;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 8px 16px;
     min-width: 0;
     min-height: var(--bar-height);
     margin: var(--tab-depth) 0 0 calc(-1 * var(--tab-bevel));
-    padding: 4px 64px 4px calc(var(--tab-bevel) + 16px);
+    padding: 4px 16px 4px calc(var(--tab-bevel) + 16px);
     border-bottom: ${BORDER_WIDTH.thin} solid ${THEME.primary};
     background: ${THEME.surfaceDark};
 
@@ -287,50 +287,42 @@ export const DetailsHeaderBar = styled.div`
     }
 
     ${MEDIA.mobile} {
-        padding-right: 32px;
+        padding: 8px 16px;
     }
 `;
 
-export const EventRecordLabel = styled.span`
+export const HeaderBarItem = styled.span`
+    display: inline-flex;
+    gap: 8px;
     min-width: 0;
     pointer-events: auto;
     ${textStyle({ size: "base", weight: "bold", spacing: "m", uppercase: true })}
-
-    &::before {
-        content: "Event record / ";
-
-        ${MEDIA.mobile} {
-            content: "";
-        }
-    }
 
     ${MEDIA.tablet} {
         ${TYPOGRAPHY.captionLabel}
     }
 `;
 
-export const StatusPill = styled.span<{ $state: EventState }>`
-    display: inline-flex;
-    align-items: center;
-    padding: 8px 10px;
-    border-width: ${BORDER_WIDTH.base};
-    pointer-events: auto;
+export const HeaderBarStatus = styled(HeaderBarItem)`
+    margin-left: auto;
+`;
+
+export const HeaderBarItemLabel = styled.span`
+    ${MEDIA.smallMobile} {
+        display: none;
+    }
+`;
+
+export const HeaderBarItemValue = styled.span`
+    ${slashPrefix({ gap: "8px" })}
+
+    &::before {
+        color: ${THEME.primaryAccent};
+    }
+`;
+
+export const StatusValue = styled(HeaderBarItemValue)<{ $state: EventState }>`
     color: ${({ $state }) => ($state === EventState.Live ? THEME.statusGood : THEME.textSubtle)};
-    ${textStyle({ size: "base", weight: "semibold" })}
-
-    ${MEDIA.tablet} {
-        min-height: 28px;
-        padding: 6px 8px;
-        border-width: ${BORDER_WIDTH.base};
-        ${textStyle({ size: "s", weight: "semibold", lineHeight: "none" })}
-    }
-
-    ${MEDIA.mobile} {
-        width: 100%;
-        min-height: 0;
-        padding: 0;
-        justify-content: flex-end;
-    }
 `;
 
 export const DetailsTitle = styled.h1`
@@ -486,50 +478,50 @@ export const MetaList = styled.ul`
     list-style: none;
 `;
 
-export const SpeakerList = styled.ul`
-    display: grid;
-    gap: 4px;
-    margin: 0;
-    padding: 0;
-    color: ${THEME.text};
-    ${textStyle({ size: "base", weight: "medium", spacing: "s" })}
-    list-style: none;
-`;
-
-export const Tag = styled.li`
+export const MetaItem = styled.li`
     width: fit-content;
 `;
 
 export const FilterLink = styled(Link)`
     display: inline-flex;
     width: fit-content;
+    padding: 6px 8px;
+    border: ${BORDER_WIDTH.base} solid ${THEME.primaryAccent};
     color: ${THEME.text};
     text-decoration: none;
-    ${textStyle({ size: "base", weight: "medium", spacing: "s" })}
+    ${textStyle({ size: "m", weight: "medium", spacing: "l" })}
     ${transition({ properties: ["border-color", "color"], duration: "fast" })}
 
     &:hover,
     &:focus-visible {
+        border-color: ${THEME.primaryAction};
         color: ${THEME.primaryAction};
     }
 `;
 
-export const TagLink = styled(FilterLink)`
-    padding: 6px 8px;
-    border: ${BORDER_WIDTH.base} solid ${THEME.primaryAccent};
-    color: ${THEME.primaryAccent};
-    ${textStyle({ size: "m", spacing: "l" })}
+export const TrackLink = styled(FilterLink)<{ $trackColor: string }>`
+    position: relative;
 
-    &:hover,
-    &:focus-visible {
-        border-color: ${THEME.primaryAction};
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        width: 8px;
+        height: 8px;
+        border: solid ${({ $trackColor }) => $trackColor};
+        pointer-events: none;
     }
-`;
 
-export const TrackMark = styled.span<{ $trackColor: string }>`
-    flex: 0 0 auto;
-    width: 8px;
-    height: 8px;
-    padding-bottom: ${FONT_SIZE.s};
-    background: ${({ $trackColor }) => $trackColor};
+    &::before {
+        top: -${BORDER_WIDTH.base};
+        right: -${BORDER_WIDTH.base};
+        border-width: ${BORDER_WIDTH.base} ${BORDER_WIDTH.base} 0 0;
+    }
+
+    &::after {
+        bottom: -${BORDER_WIDTH.base};
+        left: -${BORDER_WIDTH.base};
+        border-width: 0 0 ${BORDER_WIDTH.base} ${BORDER_WIDTH.base};
+    }
 `;

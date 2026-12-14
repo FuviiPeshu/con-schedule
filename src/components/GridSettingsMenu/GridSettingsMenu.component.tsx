@@ -90,8 +90,8 @@ export const GridSettingsMenuComponent = ({
             <GridSettingsList>
                 <GridSettingsItem
                     type="button"
-                    data-popover-item
                     onClick={handleAction(onSwapOrientation)}
+                    data-popover-item
                 >
                     <GridSettingsItemIcon aria-hidden="true">
                         <TfiControlShuffle aria-hidden="true" focusable="false" />
@@ -100,8 +100,8 @@ export const GridSettingsMenuComponent = ({
                 </GridSettingsItem>
                 <GridSettingsItem
                     type="button"
-                    data-popover-item
                     onClick={handleAction(() => onFollowScrollChange(!followScroll))}
+                    data-popover-item
                 >
                     <GridSettingsItemIcon aria-hidden="true">
                         <TfiLayoutSlider aria-hidden="true" focusable="false" />
@@ -110,8 +110,8 @@ export const GridSettingsMenuComponent = ({
                 </GridSettingsItem>
                 <GridSettingsItem
                     type="button"
-                    data-popover-item
                     onClick={handleAction(onManageRooms)}
+                    data-popover-item
                 >
                     <GridSettingsItemIcon aria-hidden="true">
                         <TfiLayoutSidebar2 aria-hidden="true" focusable="false" />
@@ -120,8 +120,8 @@ export const GridSettingsMenuComponent = ({
                 </GridSettingsItem>
                 <GridSettingsItem
                     type="button"
-                    data-popover-item
                     onClick={handleAction(onResetView)}
+                    data-popover-item
                 >
                     <GridSettingsItemIcon aria-hidden="true">
                         <TfiBackLeft aria-hidden="true" focusable="false" />

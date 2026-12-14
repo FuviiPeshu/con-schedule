@@ -19,6 +19,8 @@ ruleTester.run("transient-props-last", transientPropsLast, {
         { code: '<Button type="button" aria-pressed={active} $active={active} />' },
         { code: "<Button $active />" },
         { code: "<Button {...props} $active={active} />" },
+        { code: '<Button type="button" onClick={handleClick} data-morph-tab $active />' },
+        { code: "<Button {...props} data-morph-tab $active />" },
         { code: '<div title="$active" />' },
     ],
     invalid: [
@@ -29,6 +31,14 @@ ruleTester.run("transient-props-last", transientPropsLast, {
         {
             code: "<Button $active {...props} />",
             errors: [{ messageId: "transientPropsLast" }],
+        },
+        {
+            code: '<Button data-morph-tab type="button" />',
+            errors: [{ messageId: "valuelessPropsAfterRegular" }],
+        },
+        {
+            code: "<Button data-morph-tab {...props} />",
+            errors: [{ messageId: "valuelessPropsAfterRegular" }],
         },
     ],
 });

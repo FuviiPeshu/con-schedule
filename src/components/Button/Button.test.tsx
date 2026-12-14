@@ -30,7 +30,7 @@ describe("Components / Button", () => {
     it("should not report clicks when disabled", () => {
         const onClick = vi.fn();
         render(
-            <ButtonComponent variant="primary" disabled onClick={onClick}>
+            <ButtonComponent variant="primary" onClick={onClick} disabled>
                 Clear
             </ButtonComponent>
         );

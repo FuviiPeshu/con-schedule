@@ -149,8 +149,8 @@ export const PagePickerComponent = ({
                                 type="button"
                                 title={title}
                                 aria-current={page === currentPage ? "page" : undefined}
-                                data-popover-item
                                 onClick={() => selectPage(page)}
+                                data-popover-item
                             >
                                 {page === currentPage && (
                                     <PopoverSelectedIcon aria-hidden="true">

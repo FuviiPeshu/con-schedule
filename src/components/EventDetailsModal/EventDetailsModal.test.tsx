@@ -1,5 +1,5 @@
 import { MemoryRouter, useLocation } from "react-router-dom";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -96,6 +96,7 @@ describe("Components / EventDetailsModal", () => {
         expect(screen.getByText(EXAMPLE_EVENT_MOCK_DATA.track.name)).toBeInTheDocument();
         expect(screen.getByText(EXAMPLE_EVENT_MOCK_DATA.tags[0].tag)).toBeInTheDocument();
         expect(backLink.parentElement).toContainElement(eventRecord);
+        expect(within(eventRecord.parentElement!).getByText("Event record")).toBeInTheDocument();
         expect(screen.getByRole("article")).not.toContainElement(backLink); // it stays while the content scrolls
         expect(backLink).toHaveAttribute("data-morph-tab"); // the frame steps down beside it
         expect(backLink).toHaveAttribute("href", "/?page=1");
@@ -387,6 +388,10 @@ describe("Components / EventDetailsModal", () => {
                 "href",
                 "/?room=Auditorium&page=1"
             );
+            expect(screen.getByRole("link", { name: "Performance" })).toHaveAttribute(
+                "href",
+                "/?track=6&page=1"
+            );
         });
 
         it("should link values to the grid view if event was opened from it", () => {
@@ -395,6 +400,10 @@ describe("Components / EventDetailsModal", () => {
             expect(screen.getByRole("link", { name: "Information" })).toHaveAttribute(
                 "href",
                 "/?tag=Information&date=2026-08-20"
+            );
+            expect(screen.getByRole("link", { name: "Performance" })).toHaveAttribute(
+                "href",
+                "/?track=6&date=2026-08-20"
             );
         });
 
@@ -433,7 +442,9 @@ describe("Components / EventDetailsModal", () => {
 
             expect(screen.getByText("Unscheduled")).toBeInTheDocument();
             expect(screen.getByText("Open window")).toBeInTheDocument();
-            expect(screen.getAllByText("Unknown")).toHaveLength(2); // status pill and duration
+            expect(
+                within(screen.getByText("Status").parentElement!).getByText("Unknown")
+            ).toBeInTheDocument();
             expect(screen.getByText("No tags assigned")).toBeInTheDocument();
             expect(screen.getByText("No event abstract available.")).toBeInTheDocument();
             expect(screen.getByText("No description available.")).toBeInTheDocument();

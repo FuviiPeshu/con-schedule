@@ -128,8 +128,8 @@ describe("Components / Select", () => {
                 aria-label="Mock Item"
                 options={options}
                 value="mockValue1"
-                searchable
                 onChange={vi.fn()}
+                searchable
             />
         );
 

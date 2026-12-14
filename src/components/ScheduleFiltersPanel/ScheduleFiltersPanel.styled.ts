@@ -108,8 +108,12 @@ export const CollapsedFilterCount = styled.span`
 export const CollapsedFilterPanel = styled.div`
     display: flex;
     flex-direction: column;
-    padding-top: 8px;
     gap: 8px;
+`;
+
+export const CollapsedFilterCategories = styled.div`
+    display: flex;
+    margin: 8px 0;
 `;
 
 export const CollapseButton = styled(ButtonComponent)`

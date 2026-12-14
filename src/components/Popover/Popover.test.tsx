@@ -26,7 +26,7 @@ const Harness = ({ panelWidth }: { panelWidth?: number } = {}) => {
                 <button type="button" data-popover-item>
                     One
                 </button>
-                <button type="button" data-popover-item onClick={() => setOpen(false)}>
+                <button type="button" onClick={() => setOpen(false)} data-popover-item>
                     Two
                 </button>
             </PopoverComponent>

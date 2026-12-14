@@ -95,6 +95,7 @@ export const SchedulePage = () => {
             tag: searchParams.get(SCHEDULE_QUERY_KEYS.tag)?.split(",").filter(Boolean) ?? [],
             speaker:
                 searchParams.get(SCHEDULE_QUERY_KEYS.speaker)?.split(",").filter(Boolean) ?? [],
+            track: searchParams.get(SCHEDULE_QUERY_KEYS.track)?.split(",").filter(Boolean) ?? [],
             search: searchParams.get(SCHEDULE_QUERY_KEYS.search) ?? "",
         }),
         [searchParams]
@@ -138,9 +139,10 @@ export const SchedulePage = () => {
             date: "",
             tag: filters.tag,
             speaker: filters.speaker,
+            track: filters.track,
             search: searchForFiltering,
         }),
-        [filters.room, filters.tag, filters.speaker, searchForFiltering]
+        [filters.room, filters.tag, filters.speaker, filters.track, searchForFiltering]
     );
     const filteredEvents = useMemo(
         () => events.filter((event) => eventMatchesFilters(event, appliedFilters)),

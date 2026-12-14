@@ -15,7 +15,7 @@ const Harness = ({ withTab }: { withTab: boolean }) => {
     return (
         <div ref={frameRef} data-testid="frame">
             {withTab && (
-                <a data-morph-tab style={tabStyle}>
+                <a style={tabStyle} data-morph-tab>
                     Mock Tab
                 </a>
             )}

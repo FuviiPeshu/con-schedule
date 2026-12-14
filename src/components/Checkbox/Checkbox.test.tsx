@@ -11,7 +11,7 @@ const pageElements = {
 
 describe("Components / Checkbox", () => {
     it("should reflect checked state", () => {
-        render(<CheckboxComponent label="Compact view" checked onChange={vi.fn()} />);
+        render(<CheckboxComponent label="Compact view" onChange={vi.fn()} checked />);
 
         expect(pageElements.checkbox).toBeChecked();
         expect(screen.getByText("Compact view").closest("label")).toHaveStyle({
@@ -28,7 +28,7 @@ describe("Components / Checkbox", () => {
     });
 
     it("should keep compact checkbox accessible without visible label text", () => {
-        render(<CheckboxComponent label="Compact view" compact checked onChange={vi.fn()} />);
+        render(<CheckboxComponent label="Compact view" onChange={vi.fn()} compact checked />);
 
         expect(pageElements.checkbox).toBeChecked();
         expect(screen.queryByText("Compact view")).not.toBeInTheDocument();

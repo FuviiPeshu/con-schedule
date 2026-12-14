@@ -29,6 +29,9 @@ const pageElements = {
     get speakerFilter() {
         return screen.getByRole("button", { name: "Filter by speaker" });
     },
+    get trackFilter() {
+        return screen.getByRole("button", { name: "Filter by track" });
+    },
     get searchInput() {
         return screen.getByRole("searchbox", { name: "Search events" });
     },
@@ -107,12 +110,26 @@ describe("Pages / SchedulePage", () => {
         expect(screen.getByText("Fursuit Lounge - Fri")).toBeInTheDocument();
     }, 15000);
 
+    it("should filter by track id and share selected track in the URL", async () => {
+        const user = userEvent.setup();
+
+        renderPage();
+
+        await user.click(pageElements.trackFilter);
+        expect(screen.getByRole("img", { name: "Performance track color" })).toBeInTheDocument();
+        await user.click(screen.getByRole("checkbox", { name: "Performance" }));
+
+        expect(screen.getByText("Opening Ceremony")).toBeInTheDocument();
+        expect(screen.queryByText("Fursuit Lounge - Fri")).not.toBeInTheDocument();
+        expect(new URLSearchParams(window.location.search).get("track")).toBe("6");
+    });
+
     it("should put grid settings into app-level corner only in grid view", async () => {
         window.history.replaceState({}, "", "/?date=2026-08-20");
         const { unmount } = renderPageInLayout();
 
-        await waitFor(() => // sidebar entry and corner button
-            expect(screen.getAllByRole("button", { name: "Grid settings" })).toHaveLength(2)
+        await waitFor(
+            () => expect(screen.getAllByRole("button", { name: "Grid settings" })).toHaveLength(2) // sidebar entry and corner button
         );
 
         unmount();

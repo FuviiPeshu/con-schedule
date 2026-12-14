@@ -42,22 +42,23 @@ import {
     EventAbstract,
     EventImage,
     EventImageFrame,
-    EventRecordLabel,
     FilterLink,
+    HeaderBarItem,
+    HeaderBarItemLabel,
+    HeaderBarItemValue,
+    HeaderBarStatus,
     ImageCorner,
     InfoBlock,
     InfoBlockGrid,
     InfoLabel,
     InfoValue,
+    MetaItem,
     MetaList,
     MetaPanel,
     ModalStatus,
     Panel,
-    SpeakerList,
-    StatusPill,
-    Tag,
-    TagLink,
-    TrackMark,
+    StatusValue,
+    TrackLink,
 } from "./EventDetailsModal.styled";
 import { EVENT_IMAGE_DIALOG_ID, EventImageViewer } from "./EventImageViewer.component";
 
@@ -97,7 +98,6 @@ export const EventDetailsModal = ({ eventId, closing = false }: EventDetailsModa
     const portraitImage =
         imageUrl !== "" && imageOrientation?.image === imageUrl && imageOrientation.portrait;
     const eventState = event ? getEventState(event.start, event.end) : EventState.Unknown;
-    // the image viewer stays on screen while it closes
     const { value: viewerImage, exiting: viewerClosing } = usePresence(
         imageOpen && imageUrl ? imageUrl : null,
         prefersReducedMotion() ? 0 : MODAL_ANIMATION_MS
@@ -124,7 +124,7 @@ export const EventDetailsModal = ({ eventId, closing = false }: EventDetailsModa
         }
     };
 
-    const getFilterLinkProps = (filter: "room" | "tag" | "speaker", value: string) =>
+    const getFilterLinkProps = (filter: "room" | "tag" | "speaker" | "track", value: string) =>
         getScheduleFilterLinkProps({
             view: scheduleView,
             filter,
@@ -145,12 +145,12 @@ export const EventDetailsModal = ({ eventId, closing = false }: EventDetailsModa
 
     return (
         <ModalComponent
-            open
             onClose={closeToSchedule}
             fadeMs={MODAL_ANIMATION_MS}
             closing={closing}
             label={event ? `${event.title} details` : "Event details"}
             showCloseButton={false}
+            open
         >
             <MorphFrameComponent maxWidth={MAX_FRAME_WIDTH} ready={!isLoading} closing={closing}>
                 {isLoading ? (
@@ -165,8 +165,8 @@ export const EventDetailsModal = ({ eventId, closing = false }: EventDetailsModa
                                     {...scheduleLinkProps}
                                     variant="primary"
                                     size="l"
-                                    data-morph-tab
                                     onClick={handleBackClick}
+                                    data-morph-tab
                                 >
                                     <DetailsHeaderTabIcon aria-hidden="true">
                                         <TfiBackLeft aria-hidden="true" focusable="false" />
@@ -174,10 +174,14 @@ export const EventDetailsModal = ({ eventId, closing = false }: EventDetailsModa
                                     Back to schedule
                                 </DetailsHeaderTab>
                                 <DetailsHeaderBar>
-                                    <EventRecordLabel>{event.code}</EventRecordLabel>
-                                    <StatusPill $state={eventState}>
-                                        {eventState === EventState.Live ? "Live now" : eventState}
-                                    </StatusPill>
+                                    <HeaderBarItem>
+                                        <HeaderBarItemLabel>Event record</HeaderBarItemLabel>
+                                        <HeaderBarItemValue>{event.code}</HeaderBarItemValue>
+                                    </HeaderBarItem>
+                                    <HeaderBarStatus>
+                                        <HeaderBarItemLabel>Status</HeaderBarItemLabel>
+                                        <StatusValue $state={eventState}>{eventState}</StatusValue>
+                                    </HeaderBarStatus>
                                 </DetailsHeaderBar>
                             </DetailsHeaderTopPanel>
                         )}
@@ -192,8 +196,8 @@ export const EventDetailsModal = ({ eventId, closing = false }: EventDetailsModa
                                                     aria-label={`Open full-screen image for ${event.title}`}
                                                     aria-haspopup="dialog"
                                                     aria-controls={EVENT_IMAGE_DIALOG_ID}
-                                                    data-morph-origin
                                                     onClick={() => setImageOpen(true)}
+                                                    data-morph-origin
                                                     $portrait={portraitImage}
                                                 >
                                                     <EventImage
@@ -301,9 +305,9 @@ export const EventDetailsModal = ({ eventId, closing = false }: EventDetailsModa
                                             {event.speakers.length > 0 && (
                                                 <MetaPanel>
                                                     <InfoLabel>Speakers</InfoLabel>
-                                                    <SpeakerList>
+                                                    <MetaList>
                                                         {event.speakers.map((speaker) => (
-                                                            <li key={speaker.code}>
+                                                            <MetaItem key={speaker.code}>
                                                                 <FilterLink
                                                                     {...getFilterLinkProps(
                                                                         "speaker",
@@ -312,19 +316,23 @@ export const EventDetailsModal = ({ eventId, closing = false }: EventDetailsModa
                                                                 >
                                                                     {speaker.name}
                                                                 </FilterLink>
-                                                            </li>
+                                                            </MetaItem>
                                                         ))}
-                                                    </SpeakerList>
+                                                    </MetaList>
                                                 </MetaPanel>
                                             )}
                                             <MetaPanel>
                                                 <InfoLabel>Track</InfoLabel>
                                                 <InfoValue>
-                                                    <TrackMark
-                                                        aria-hidden="true"
+                                                    <TrackLink
+                                                        {...getFilterLinkProps(
+                                                            "track",
+                                                            String(event.track.id)
+                                                        )}
                                                         $trackColor={event.track.color}
-                                                    />
-                                                    {event.track.name}
+                                                    >
+                                                        {event.track.name}
+                                                    </TrackLink>
                                                 </InfoValue>
                                             </MetaPanel>
                                             <MetaPanel>
@@ -332,16 +340,16 @@ export const EventDetailsModal = ({ eventId, closing = false }: EventDetailsModa
                                                 {event.tags.length > 0 ? (
                                                     <MetaList>
                                                         {event.tags.map((tag) => (
-                                                            <Tag key={tag.id}>
-                                                                <TagLink
+                                                            <MetaItem key={tag.id}>
+                                                                <FilterLink
                                                                     {...getFilterLinkProps(
                                                                         "tag",
                                                                         tag.tag
                                                                     )}
                                                                 >
                                                                     {tag.tag}
-                                                                </TagLink>
-                                                            </Tag>
+                                                                </FilterLink>
+                                                            </MetaItem>
                                                         ))}
                                                     </MetaList>
                                                 ) : (

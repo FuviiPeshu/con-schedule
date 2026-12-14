@@ -10,6 +10,7 @@ const filterOptions: FilterOptions = {
     date: [{ value: "2026-08-20", label: "2026-08-20" }],
     tag: [{ value: "Information", label: "Information" }],
     speaker: [{ value: "SPEAK1", label: "Conops" }],
+    track: [{ value: "6", label: "Performance", color: "#42d4f4" }],
 };
 
 const pageElements = {
@@ -18,6 +19,9 @@ const pageElements = {
     },
     get speakerFilter() {
         return screen.getByRole("button", { name: "Filter by speaker" });
+    },
+    get trackFilter() {
+        return screen.getByRole("button", { name: "Filter by track" });
     },
     get tagFilter() {
         return screen.getByRole("button", { name: "Filter by tag" });
@@ -55,7 +59,7 @@ const setup = (props: Partial<Parameters<typeof ScheduleFiltersPanel>[0]> = {}) 
         <ScheduleFiltersPanel
             filters={EMPTY_FILTERS}
             filterOptions={filterOptions}
-            filtersOpen
+            filtersOpen={true}
             hasActiveFilters={false}
             view={ScheduleView.List}
             listDisplayMode={ListDisplayMode.Full}
@@ -90,7 +94,7 @@ describe("Components / ScheduleFiltersPanel", () => {
         );
     });
 
-    it("should report picked values for room, tag, and speaker multiselects", () => {
+    it("should report picked values for room, tag, speaker and track multiselects", () => {
         const { onFilterChange } = setup();
 
         fireEvent.click(pageElements.roomFilter);
@@ -99,10 +103,75 @@ describe("Components / ScheduleFiltersPanel", () => {
         fireEvent.click(screen.getByRole("checkbox", { name: "Conops" }));
         fireEvent.click(pageElements.tagFilter);
         fireEvent.click(screen.getByRole("checkbox", { name: "Information" }));
+        fireEvent.click(pageElements.trackFilter);
+        fireEvent.click(screen.getByRole("checkbox", { name: "Performance" }));
 
         expect(onFilterChange).toHaveBeenCalledWith("room", ["Auditorium"]);
         expect(onFilterChange).toHaveBeenCalledWith("speaker", ["SPEAK1"]);
         expect(onFilterChange).toHaveBeenCalledWith("tag", ["Information"]);
+        expect(onFilterChange).toHaveBeenCalledWith("track", ["6"]);
+        expect(screen.queryByText("#42D4F4")).not.toBeInTheDocument();
+        expect(screen.getByRole("img", { name: "Performance track color" })).toHaveStyle({
+            backgroundColor: "#42d4f4",
+        });
+        const trackLabel = screen.getByRole("checkbox", { name: "Performance" }).closest("label");
+        const trackName = within(trackLabel!).getByText("Performance");
+        const topRightCorner = trackLabel?.querySelector('[data-corner="tr"]');
+        const bottomLeftCorner = trackLabel?.querySelector('[data-corner="bl"]');
+        const trackSwatch = within(trackLabel!).getByRole("img", {
+            name: "Performance track color",
+        });
+
+        expect(topRightCorner).toBeInTheDocument();
+        expect(topRightCorner).toHaveStyle({ position: "absolute", width: "8px", height: "8px" });
+        expect(bottomLeftCorner).toBeInTheDocument();
+        expect(bottomLeftCorner).toHaveStyle({
+            position: "absolute",
+            width: "8px",
+            height: "8px",
+            bottom: "0px",
+            left: "0px",
+            borderBottomColor: "#42d4f4",
+            borderLeftColor: "#42d4f4",
+        });
+        expect(trackName.compareDocumentPosition(topRightCorner!)).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING
+        );
+        expect(trackName.compareDocumentPosition(bottomLeftCorner!)).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING
+        );
+        expect(bottomLeftCorner?.compareDocumentPosition(trackSwatch)).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING
+        );
+    });
+
+    it("should show track color swatches in collapsed filter options", () => {
+        setup({ filtersOpen: false });
+
+        fireEvent.click(pageElements.collapsedFiltersButton);
+        fireEvent.click(screen.getByRole("button", { name: "Track" }));
+
+        expect(screen.getByRole("checkbox", { name: "Performance" })).toBeInTheDocument();
+        expect(screen.getByRole("img", { name: "Performance track color" })).toHaveStyle({
+            backgroundColor: "#42d4f4",
+        });
+        expect(screen.queryByText("#42D4F4")).not.toBeInTheDocument();
+    });
+
+    it("should list speaker between room and track in the open panel", () => {
+        setup();
+
+        expect(
+            screen
+                .getAllByRole("button", { name: /^Filter by / })
+                .map((button) => button.getAttribute("aria-label"))
+        ).toEqual([
+            "Filter by date",
+            "Filter by room",
+            "Filter by speaker",
+            "Filter by track",
+            "Filter by tag",
+        ]);
     });
 
     it("should report search text", () => {
@@ -215,16 +284,21 @@ describe("Components / ScheduleFiltersPanel", () => {
         expect(screen.getByRole("option", { name: "All dates" })).toBeEnabled();
     });
 
-    it("should show Search tab first and search events from the collapsed panel", () => {
+    it("should keep search above the category tabs in the collapsed panel", () => {
         const { onFilterChange } = setup({ filtersOpen: false });
 
         fireEvent.click(pageElements.collapsedFiltersButton);
 
-        const searchTab = screen.getByRole("button", { name: "Search" });
         const dateTab = screen.getByRole("button", { name: "Date" });
 
-        expect(searchTab).toHaveAttribute("aria-pressed", "true");
-        expect(searchTab.compareDocumentPosition(dateTab)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+        expect(screen.queryByRole("button", { name: "Search" })).not.toBeInTheDocument();
+        expect(dateTab).toHaveAttribute("aria-pressed", "true");
+        expect(pageElements.searchInput.compareDocumentPosition(dateTab)).toBe(
+            Node.DOCUMENT_POSITION_FOLLOWING
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: "Track" }));
+        expect(pageElements.searchInput).toBeInTheDocument();
 
         fireEvent.change(pageElements.searchInput, {
             target: { value: "conops" },

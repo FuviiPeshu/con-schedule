@@ -77,6 +77,10 @@ describe("Utils / Schedule Filters", () => {
             { value: "SPEAK1", label: "Conops" },
             { value: "SPEAK2", label: "John Eurofurence" },
         ]);
+        expect(options.track).toEqual([
+            { value: "1", label: "EF-Services", color: "#ffe4c4" },
+            { value: "6", label: "Performance", color: "#42d4f4" },
+        ]);
     });
 
     it("should omit null search values instead of indexing the word null", () => {
@@ -129,6 +133,11 @@ describe("Utils / Schedule Filters", () => {
     it("should filter by speaker", () => {
         expect(eventMatchesFilters(openingEvent, withFilters({ speaker: ["SPEAK2"] }))).toBe(true);
         expect(eventMatchesFilters(loungeEvent, withFilters({ speaker: ["SPEAK2"] }))).toBe(false);
+    });
+
+    it("should filter by track id", () => {
+        expect(eventMatchesFilters(openingEvent, withFilters({ track: ["6"] }))).toBe(true);
+        expect(eventMatchesFilters(loungeEvent, withFilters({ track: ["6"] }))).toBe(false);
     });
 
     it("should match any selected tags", () => {

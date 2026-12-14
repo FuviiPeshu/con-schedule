@@ -6,6 +6,7 @@ import type { FilterOptions, ScheduleFilters, SelectFilterKey } from "../../sche
 import { normalizeText } from "../../utils/text.utils";
 import { ButtonComponent } from "../Button";
 import { CheckboxComponent } from "../Checkbox";
+import { FilterOptionLabelComponent } from "../FilterOptionLabel";
 import { InputComponent } from "../Input";
 import { MultiSelectFooter, MultiSelectOptions } from "../MultiSelect/MultiSelect.styled";
 import { PopoverComponent } from "../Popover";
@@ -14,6 +15,7 @@ import { SegmentedButtonGroupComponent } from "../SegmentedButtonGroup";
 import { SelectItem, SelectList } from "../Select/Select.styled";
 import {
     CollapsedFilterButton,
+    CollapsedFilterCategories,
     CollapsedFilterCount,
     CollapsedFilterIcon,
     CollapsedFilterPanel,
@@ -21,7 +23,6 @@ import {
 } from "./ScheduleFiltersPanel.styled";
 
 type MultiFilterKey = Exclude<SelectFilterKey, "date">;
-type CollapsedFilterKey = "search" | SelectFilterKey;
 
 interface CollapsedFilterControlsProps {
     filters: ScheduleFilters;
@@ -45,30 +46,27 @@ export const CollapsedFilterControls = ({
     onFilterChange,
 }: CollapsedFilterControlsProps) => {
     const [filtersOpen, setFiltersOpen] = useState(false);
-    const [activeFilter, setActiveFilter] = useState<CollapsedFilterKey>("search");
+    const [activeFilter, setActiveFilter] = useState<SelectFilterKey>(
+        FILTER_SELECT_CONFIGS[0].filterKey
+    );
     const [optionQuery, setOptionQuery] = useState("");
 
-    const activeFilterConfig =
-        activeFilter === "search"
-            ? undefined
-            : FILTER_SELECT_CONFIGS.find(({ filterKey }) => filterKey === activeFilter);
-    const activeFilterLabel =
-        activeFilter === "search" ? "Search" : (activeFilterConfig?.label ?? activeFilter);
-    const selectedValues =
-        activeFilter === "search" ? [] : getSelectedValues(filters[activeFilter]);
+    const activeFilterConfig = FILTER_SELECT_CONFIGS.find(
+        ({ filterKey }) => filterKey === activeFilter
+    );
+    const activeFilterLabel = activeFilterConfig?.label ?? activeFilter;
+    const selectedValues = getSelectedValues(filters[activeFilter]);
     const activeFilterOptions =
-        activeFilter === "search"
-            ? []
-            : activeFilter === "date"
-              ? [
-                    {
-                        value: "",
-                        label: activeFilterConfig?.emptyLabel ?? "All dates",
-                        disabled: disableAllDates,
-                    },
-                    ...filterOptions.date,
-                ]
-              : filterOptions[activeFilter];
+        activeFilter === "date"
+            ? [
+                  {
+                      value: "",
+                      label: activeFilterConfig?.emptyLabel ?? "All dates",
+                      disabled: disableAllDates,
+                  },
+                  ...filterOptions.date,
+              ]
+            : filterOptions[activeFilter];
     const normalizedQuery = normalizeText(optionQuery);
     const visibleOptions = normalizedQuery
         ? activeFilterOptions.filter((option) =>
@@ -81,7 +79,7 @@ export const CollapsedFilterControls = ({
             (count, value) => count + (Array.isArray(value) ? value.length : value ? 1 : 0),
             0
         ) + Number(Boolean(searchQuery.trim()));
-    const multiFilter = activeFilter !== "search" && activeFilter !== "date";
+    const multiFilter = activeFilter !== "date";
 
     const selectMultiValue = (value: string, checked: boolean) => {
         const key = activeFilter as MultiFilterKey;
@@ -136,108 +134,105 @@ export const CollapsedFilterControls = ({
                 }
             >
                 <CollapsedFilterPanel>
-                    <SegmentedButtonGroupComponent
-                        aria-label="Filter category"
-                        options={[
-                            { value: "search" as const, content: "Search" },
-                            ...FILTER_SELECT_CONFIGS.map(({ label, filterKey }) => ({
+                    <InputComponent
+                        className="fill-space"
+                        type="search"
+                        size="l"
+                        aria-label="Search events"
+                        placeholder="Search events"
+                        value={filters.search}
+                        onChange={(value) => onFilterChange("search", value)}
+                    />
+                    <CollapsedFilterCategories>
+                        <SegmentedButtonGroupComponent
+                            aria-label="Filter category"
+                            options={FILTER_SELECT_CONFIGS.map(({ label, filterKey }) => ({
                                 value: filterKey,
                                 content: label,
-                            })),
-                        ]}
-                        value={activeFilter}
-                        onChange={(filterKey) => {
-                            setActiveFilter(filterKey);
-                            setOptionQuery("");
-                        }}
-                    />
-                    {activeFilter === "search" ? (
-                        <InputComponent
-                            className="fill-space"
-                            type="search"
-                            size="l"
-                            aria-label="Search events"
-                            placeholder="Search events"
-                            value={filters.search}
-                            onChange={(value) => onFilterChange("search", value)}
+                            }))}
+                            value={activeFilter}
+                            onChange={(filterKey) => {
+                                setActiveFilter(filterKey);
+                                setOptionQuery("");
+                            }}
                         />
-                    ) : (
+                    </CollapsedFilterCategories>
+                    <InputComponent
+                        className="fill-space"
+                        type="search"
+                        size="s"
+                        aria-label={`Search ${activeFilterLabel.toLocaleLowerCase()} options`}
+                        placeholder={`Search ${activeFilterLabel.toLocaleLowerCase()}`}
+                        value={optionQuery}
+                        onChange={setOptionQuery}
+                    />
+                    {multiFilter ? (
                         <>
-                            <InputComponent
-                                className="fill-space"
-                                type="search"
-                                size="s"
-                                aria-label={`Search ${activeFilterLabel.toLocaleLowerCase()} options`}
-                                placeholder={`Search ${activeFilterLabel.toLocaleLowerCase()}`}
-                                value={optionQuery}
-                                onChange={setOptionQuery}
-                            />
-                            {multiFilter ? (
-                                <>
-                                    <MultiSelectOptions
-                                        role="group"
-                                        aria-label={`${activeFilterLabel} options`}
-                                    >
-                                        {visibleOptions.map((option) => (
-                                            <CheckboxComponent
-                                                key={option.value}
-                                                label={option.label}
-                                                checked={selectedValues.includes(option.value)}
-                                                data-popover-item
-                                                onChange={(checked) =>
-                                                    selectMultiValue(option.value, checked)
-                                                }
-                                            />
-                                        ))}
-                                        {visibleOptions.length === 0 && (
-                                            <PopoverEmpty>No matching options.</PopoverEmpty>
-                                        )}
-                                    </MultiSelectOptions>
-                                    <MultiSelectFooter>
-                                        <span>{selectedValues.length} selected</span>
-                                        <ButtonComponent
-                                            variant="secondary"
-                                            size="s"
-                                            disabled={selectedValues.length === 0}
-                                            onClick={clearActiveFilter}
-                                        >
-                                            Clear
-                                        </ButtonComponent>
-                                    </MultiSelectFooter>
-                                </>
-                            ) : (
-                                <SelectList
-                                    role="listbox"
-                                    aria-label={`${activeFilterLabel} options`}
+                            <MultiSelectOptions
+                                role="group"
+                                aria-label={`${activeFilterLabel} options`}
+                            >
+                                {visibleOptions.map((option) => (
+                                    <CheckboxComponent
+                                        key={option.value}
+                                        label={option.label}
+                                        labelContent={
+                                            option.color ? (
+                                                <FilterOptionLabelComponent
+                                                    label={option.label}
+                                                    color={option.color}
+                                                />
+                                            ) : undefined
+                                        }
+                                        aria-label={option.label}
+                                        checked={selectedValues.includes(option.value)}
+                                        onChange={(checked) =>
+                                            selectMultiValue(option.value, checked)
+                                        }
+                                        data-popover-item
+                                    />
+                                ))}
+                                {visibleOptions.length === 0 && (
+                                    <PopoverEmpty>No matching options.</PopoverEmpty>
+                                )}
+                            </MultiSelectOptions>
+                            <MultiSelectFooter>
+                                <span>{selectedValues.length} selected</span>
+                                <ButtonComponent
+                                    variant="secondary"
+                                    size="s"
+                                    disabled={selectedValues.length === 0}
+                                    onClick={clearActiveFilter}
                                 >
-                                    {visibleOptions.map((option) => (
-                                        <SelectItem
-                                            key={option.value}
-                                            type="button"
-                                            role="option"
-                                            aria-selected={filters.date === option.value}
-                                            title={option.title}
-                                            disabled={option.disabled}
-                                            data-popover-item
-                                            onClick={() => onFilterChange("date", option.value)}
-                                        >
-                                            {filters.date === option.value && (
-                                                <PopoverSelectedIcon aria-hidden="true">
-                                                    <TfiAngleRight
-                                                        aria-hidden="true"
-                                                        focusable="false"
-                                                    />
-                                                </PopoverSelectedIcon>
-                                            )}
-                                            {option.label}
-                                        </SelectItem>
-                                    ))}
-                                    {visibleOptions.length === 0 && (
-                                        <PopoverEmpty>No matching options.</PopoverEmpty>
-                                    )}
-                                </SelectList>
-                            )}
+                                    Clear
+                                </ButtonComponent>
+                            </MultiSelectFooter>
                         </>
+                    ) : (
+                        <SelectList role="listbox" aria-label={`${activeFilterLabel} options`}>
+                            {visibleOptions.map((option) => (
+                                <SelectItem
+                                    key={option.value}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={filters.date === option.value}
+                                    title={option.title}
+                                    disabled={option.disabled}
+                                    onClick={() => onFilterChange("date", option.value)}
+                                    data-popover-item
+                                >
+                                    {filters.date === option.value && (
+                                        <PopoverSelectedIcon aria-hidden="true">
+                                            <TfiAngleRight aria-hidden="true" focusable="false" />
+                                        </PopoverSelectedIcon>
+                                    )}
+                                    {option.label}
+                                </SelectItem>
+                            ))}
+                            {visibleOptions.length === 0 && (
+                                <PopoverEmpty>No matching options.</PopoverEmpty>
+                            )}
+                        </SelectList>
                     )}
                 </CollapsedFilterPanel>
             </PopoverComponent>

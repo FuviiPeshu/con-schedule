@@ -44,7 +44,7 @@ describe("Components / Modal", () => {
 
     it("should stay open and keep its content while backdrop fades out", () => {
         render(
-            <ModalComponent open onClose={vi.fn()} label="Preview" closing fadeMs={900}>
+            <ModalComponent onClose={vi.fn()} label="Preview" fadeMs={900} open closing>
                 <p>Modal content</p>
             </ModalComponent>
         );
@@ -68,11 +68,11 @@ describe("Components / Modal", () => {
 
         render(
             <ModalComponent
-                open
                 onClose={onClose}
                 label="Preview"
                 closeLabel="Close preview"
                 showCloseButton={false}
+                open
             >
                 <p>Modal content</p>
             </ModalComponent>

@@ -49,7 +49,6 @@ export const GridEventClusterComponent = ({
                 aria-label={`${cluster.events.length} overlapping events, ${timeRange}`}
                 aria-expanded={expanded}
                 aria-controls={controlsId}
-                data-morph-origin
                 onMouseEnter={() => onHoverChange(true)}
                 onMouseLeave={() => onHoverChange(false)}
                 onFocus={(focusEvent) =>
@@ -57,6 +56,7 @@ export const GridEventClusterComponent = ({
                 }
                 onBlur={() => onFocusChange(false)}
                 onClick={() => onOpen(cluster)}
+                data-morph-origin
             >
                 <GridEventClusterMap
                     aria-hidden="true"

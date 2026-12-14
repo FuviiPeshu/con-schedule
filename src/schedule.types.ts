@@ -12,6 +12,7 @@ export interface ScheduleFilters {
     date: string;
     tag: string[];
     speaker: string[];
+    track: string[];
     search: string;
 }
 
@@ -19,6 +20,7 @@ export type FilterOption = {
     value: string;
     label: string;
     title?: string;
+    color?: string;
     disabled?: boolean;
 };
 

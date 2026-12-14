@@ -8,6 +8,7 @@ export const EMPTY_FILTERS: ScheduleFilters = {
     date: "",
     tag: [],
     speaker: [],
+    track: [],
     search: "",
 };
 
@@ -17,17 +18,17 @@ export const uniqueValues = (values: string[]) =>
 
 /** Removes empty values, deduplicates by value, and sorts by label */
 export const uniqueOptions = (options: FilterOption[]) => {
-    const optionsByValue = new Map<string, string>();
+    const optionsByValue = new Map<string, FilterOption>();
 
-    options.forEach(({ value, label }) => {
-        if (value) {
-            optionsByValue.set(value, label);
+    options.forEach((option) => {
+        if (option.value) {
+            optionsByValue.set(option.value, option);
         }
     });
 
-    return [...optionsByValue.entries()]
-        .map(([value, label]) => ({ value, label }))
-        .sort((first, second) => first.label.localeCompare(second.label));
+    return [...optionsByValue.values()].sort((first, second) =>
+        first.label.localeCompare(second.label)
+    );
 };
 
 const valuesToOptions = (values: string[]): FilterOption[] =>
@@ -56,6 +57,13 @@ export const getFilterOptions = (events: EventSlot[]): FilterOptions => ({
         events.flatMap((event) =>
             event.speakers.map((speaker) => ({ value: speaker.code, label: speaker.name }))
         )
+    ),
+    track: uniqueOptions(
+        events.map((event) => ({
+            value: String(event.track.id),
+            label: event.track.name,
+            color: event.track.color,
+        }))
     ),
 });
 
@@ -98,6 +106,7 @@ export const eventMatchesFilters = (event: EventSlot, filters: ScheduleFilters) 
         (filters.tag.length === 0 || event.tags.some((tag) => filters.tag.includes(tag.tag))) &&
         (filters.speaker.length === 0 ||
             event.speakers.some((speaker) => filters.speaker.includes(speaker.code))) &&
+        (filters.track.length === 0 || filters.track.includes(String(event.track.id))) &&
         (!searchQuery || getEventSearchText(event).includes(searchQuery))
     );
 };

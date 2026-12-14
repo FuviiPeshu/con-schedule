@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 import type { IconType } from "react-icons/lib";
 import { TfiClose } from "react-icons/tfi";
 
@@ -15,6 +15,7 @@ export interface CheckboxProps extends Omit<
     "type" | "onChange"
 > {
     label: string;
+    labelContent?: ReactNode;
     onChange: (checked: boolean) => void;
     icon?: React.ReactElement<IconType>;
     bold?: boolean;
@@ -24,6 +25,7 @@ export interface CheckboxProps extends Omit<
 
 export const CheckboxComponent = ({
     label,
+    labelContent,
     onChange,
     icon,
     bold,
@@ -48,7 +50,7 @@ export const CheckboxComponent = ({
                 <TfiClose aria-hidden="true" focusable="false" />
             </CheckboxMark>
         </CheckboxControl>
-        {!compact && label}
+        {!compact && (labelContent ?? label)}
         {icon && <CheckboxIcon aria-hidden="true">{icon}</CheckboxIcon>}
     </CheckboxLabel>
 );

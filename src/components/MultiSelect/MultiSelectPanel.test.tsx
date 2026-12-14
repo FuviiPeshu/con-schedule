@@ -27,9 +27,9 @@ const Harness = ({
             options={options}
             value={value}
             onChange={setValue}
-            searchable
             fill={fill}
             showSelectAll={showSelectAll}
+            searchable
         />
     );
 };

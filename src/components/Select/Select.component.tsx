@@ -15,6 +15,7 @@ export interface SelectOption {
     value: string;
     label: string;
     title?: string;
+    color?: string;
 }
 
 export interface SelectProps {
@@ -119,8 +120,8 @@ export const SelectComponent = ({
                         aria-selected={choice.value === value}
                         title={choice.title}
                         disabled={emptyDisabled && choice.value === ""}
-                        data-popover-item
                         onClick={() => selectValue(choice.value)}
+                        data-popover-item
                     >
                         {choice.value === value && (
                             <PopoverSelectedIcon aria-hidden="true">

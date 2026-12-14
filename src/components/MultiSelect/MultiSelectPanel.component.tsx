@@ -3,6 +3,7 @@ import { useState } from "react";
 import { normalizeText } from "../../utils/text.utils";
 import { ButtonComponent } from "../Button";
 import { CheckboxComponent } from "../Checkbox";
+import { FilterOptionLabelComponent } from "../FilterOptionLabel";
 import { InputComponent } from "../Input";
 import { PopoverEmpty } from "../Popover/Popover.styled";
 import type { SelectOption } from "../Select/Select.component";
@@ -67,10 +68,19 @@ export const MultiSelectPanelComponent = ({
                     <CheckboxComponent
                         key={option.value}
                         label={option.label}
+                        labelContent={
+                            option.color ? (
+                                <FilterOptionLabelComponent
+                                    label={option.label}
+                                    color={option.color}
+                                />
+                            ) : undefined
+                        }
+                        aria-label={option.label}
                         checked={value.includes(option.value)}
                         highlighted={highlightedValues?.includes(option.value)}
-                        data-popover-item
                         onChange={(checked) => toggleOption(option.value, checked)}
+                        data-popover-item
                     />
                 ))}
                 {visibleOptions.length === 0 && <PopoverEmpty>No matching options.</PopoverEmpty>}
