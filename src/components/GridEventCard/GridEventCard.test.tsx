@@ -3,21 +3,29 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EXAMPLE_EVENT_MOCK_DATA } from "../../__mocks__/schedule.mocks";
+import type { EventSlot } from "../../api";
 import { GridOrientation } from "../../schedule.types";
 import { flushLayoutJobs } from "../../utils/layoutBatch.utils";
 import { GridEventCardComponent } from "./GridEventCard.component";
+
+const eventWithOneSpeaker: EventSlot = {
+    ...EXAMPLE_EVENT_MOCK_DATA,
+    speakers: EXAMPLE_EVENT_MOCK_DATA.speakers.slice(0, 1),
+    tags: [],
+};
 
 const renderCard = (
     width: number,
     height: number,
     overlapping = false,
     orientation: GridOrientation = GridOrientation.Rooms,
-    followScroll = true
+    followScroll = true,
+    event: EventSlot = EXAMPLE_EVENT_MOCK_DATA
 ) => {
     const view = render(
         <MemoryRouter initialEntries={["/?date=2026-08-20&room=Auditorium"]}>
             <GridEventCardComponent
-                event={EXAMPLE_EVENT_MOCK_DATA}
+                event={event}
                 layout={{ top: 4, left: 8, width, height }}
                 orientation={orientation}
                 followScroll={followScroll}
@@ -50,7 +58,11 @@ describe("Components / GridEventCard", () => {
 
     it("should let text of tall card slide through its free space while scrolling", () => {
         vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(416);
-        vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(120);
+        vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (
+            this: HTMLElement
+        ) {
+            return this.closest("[data-measuring]") ? 0 : 120;
+        });
 
         renderCard(240, 420);
 
@@ -236,15 +248,164 @@ describe("Components / GridEventCard", () => {
         vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (
             this: HTMLElement
         ) {
+            if (this.closest("[data-measuring]")) {
+                return 0; // no room left for footer
+            }
+
             return this.tagName === "DIV" ? 100 : 20;
         });
 
-        renderCard(288, 200, false, GridOrientation.Rooms);
+        renderCard(288, 200);
 
         const content = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.title).parentElement!;
         expect(content.style.getPropertyValue("--abstract-lines")).toBe("5");
         expect(content.style.getPropertyValue("--content-slack")).toBe("100px");
         expect(content).not.toHaveAttribute("data-fit");
+    });
+
+    describe("speakers and tags", () => {
+        const GAP = 10;
+        const ROW_HEIGHT = 20;
+        const PADDING = 4; // padding of footer around its rows
+
+        const getFooter = () => screen.getByRole("link").lastElementChild as HTMLElement;
+        const getOverflowRow = () => getFooter().firstElementChild!.firstElementChild!;
+        const isHidden = (label: string) => screen.getByText(label).hasAttribute("hidden");
+
+        const mockLayout = (cardHeight: number, contentHeight: number, itemWidth = 100) => {
+            vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(cardHeight);
+            vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (
+                this: Element
+            ) {
+                return this.tagName === "A" ? 288 : 240;
+            });
+            vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (
+                this: HTMLElement
+            ) {
+                if (this.hasAttribute("data-measuring")) {
+                    return ROW_HEIGHT + PADDING;
+                }
+
+                return this.parentElement?.parentElement?.hasAttribute("data-measuring")
+                    ? ROW_HEIGHT
+                    : contentHeight;
+            });
+            vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (
+                this: HTMLElement
+            ) {
+                if (this.tagName !== "SPAN") {
+                    return 0;
+                }
+
+                return this.textContent === "..." ? 10 : itemWidth;
+            });
+            vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (
+                this: HTMLElement
+            ) {
+                return Array.from(this.parentElement!.children).indexOf(this) * (itemWidth + GAP);
+            });
+        };
+
+        it("should show them when card has some room left", () => {
+            mockLayout(200, 100);
+
+            renderCard(288, 204);
+
+            expect(getFooter()).not.toHaveAttribute("hidden");
+            expect(getFooter()).not.toHaveAttribute("data-measuring");
+            expect(screen.getByText("Information")).toBeInTheDocument();
+        });
+
+        it("should put them in one row when a single row is left", () => {
+            mockLayout(130, 100);
+
+            renderCard(288, 134);
+
+            expect(isHidden("Performance")).toBe(false);
+            expect(isHidden("Conops")).toBe(false);
+            expect(isHidden("John Eurofurence")).toBe(true);
+            expect(isHidden("Information")).toBe(true);
+            expect(getOverflowRow()).not.toHaveAttribute("data-wrap");
+            expect(getOverflowRow()).toHaveAttribute("title", "John Eurofurence, Information");
+        });
+
+        it("should share rows when there is no room for more", () => {
+            mockLayout(160, 100);
+
+            renderCard(288, 164);
+
+            ["Performance", "Conops", "John Eurofurence", "Information"].forEach((label) =>
+                expect(isHidden(label)).toBe(false)
+            );
+            expect(getOverflowRow()).toHaveAttribute("data-wrap");
+            expect(getOverflowRow()).not.toHaveAttribute("data-split");
+            expect(getOverflowRow()).not.toHaveAttribute("title");
+        });
+
+        it("should put each group on their own rows when there is enough room", () => {
+            mockLayout(200, 100);
+
+            renderCard(288, 204);
+
+            expect(getOverflowRow()).toHaveAttribute("data-split");
+            expect(getOverflowRow()).toHaveAttribute("data-wrap");
+            expect(getOverflowRow()).not.toHaveAttribute("title");
+        });
+
+        it("should keep groups in one row when there is room for only one", () => {
+            mockLayout(130, 100);
+
+            renderCard(288, 134, false, GridOrientation.Rooms, true, eventWithOneSpeaker);
+
+            expect(getOverflowRow()).not.toHaveAttribute("data-split");
+            expect(isHidden("Performance")).toBe(false);
+            expect(isHidden("Conops")).toBe(false);
+        });
+
+        it("should not split a single group", () => {
+            mockLayout(160, 100);
+
+            renderCard(288, 164, false, GridOrientation.Rooms, true, {
+                ...EXAMPLE_EVENT_MOCK_DATA,
+                speakers: [],
+                tags: [],
+            });
+
+            expect(isHidden("Performance")).toBe(false);
+            expect(getOverflowRow()).not.toHaveAttribute("data-split");
+        });
+
+        it("should slide sideways for timeline mode", () => {
+            vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (
+                this: Element
+            ) {
+                return this.tagName === "A" ? 640 : 0;
+            });
+            vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (
+                this: HTMLElement
+            ) {
+                return this.textContent === "PerformanceConopsJohn EurofurenceInformation..."
+                    ? 200
+                    : 0;
+            });
+
+            renderCard(640, 112, false, GridOrientation.Times);
+
+            const metaRow = getFooter().firstElementChild as HTMLElement;
+            expect(metaRow.style.getPropertyValue("--content-width")).toBe("216px");
+            expect(metaRow.style.getPropertyValue("--content-slack-x")).toBe("424px");
+            expect(getFooter().style.getPropertyValue("--card-left")).toBe("8px");
+        });
+
+        it("should not show them when there is not enough room left", () => {
+            mockLayout(110, 100);
+
+            renderCard(288, 114);
+
+            expect(getFooter()).toHaveAttribute("hidden");
+            expect(getFooter()).not.toHaveAttribute("data-measuring");
+            expect(getOverflowRow()).not.toHaveAttribute("title");
+        });
     });
 
     it("should clamp abstract to whole lines and space content evenly when it is cut", () => {
@@ -269,7 +430,7 @@ describe("Components / GridEventCard", () => {
         expect(content).toHaveAttribute("data-fit", "cut");
     });
 
-    it("should leave line counts unset while the card has no layout", () => {
+    it("should leave line counts unset while card has no layout", () => {
         renderCard(240, 140);
 
         const abstract = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.raw_abstract);

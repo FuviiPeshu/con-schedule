@@ -10,7 +10,7 @@ const filterOptions: FilterOptions = {
     date: [{ value: "2026-08-20", label: "2026-08-20" }],
     tag: [{ value: "Information", label: "Information" }],
     speaker: [{ value: "SPEAK1", label: "Conops" }],
-    track: [{ value: "6", label: "Performance", color: "#42d4f4" }],
+    track: [{ value: "6", label: "Performance", color: "#6932DD" }],
 };
 
 const pageElements = {
@@ -110,9 +110,9 @@ describe("Components / ScheduleFiltersPanel", () => {
         expect(onFilterChange).toHaveBeenCalledWith("speaker", ["SPEAK1"]);
         expect(onFilterChange).toHaveBeenCalledWith("tag", ["Information"]);
         expect(onFilterChange).toHaveBeenCalledWith("track", ["6"]);
-        expect(screen.queryByText("#42D4F4")).not.toBeInTheDocument();
+        expect(screen.queryByText("#6932DD")).not.toBeInTheDocument();
         expect(screen.getByRole("img", { name: "Performance track color" })).toHaveStyle({
-            backgroundColor: "#42d4f4",
+            backgroundColor: "#6932DD",
         });
         const trackLabel = screen.getByRole("checkbox", { name: "Performance" }).closest("label");
         const trackName = within(trackLabel!).getByText("Performance");
@@ -131,8 +131,8 @@ describe("Components / ScheduleFiltersPanel", () => {
             height: "8px",
             bottom: "0px",
             left: "0px",
-            borderBottomColor: "#42d4f4",
-            borderLeftColor: "#42d4f4",
+            borderBottomColor: "#6932DD",
+            borderLeftColor: "#6932DD",
         });
         expect(trackName.compareDocumentPosition(topRightCorner!)).toBe(
             Node.DOCUMENT_POSITION_FOLLOWING
@@ -153,9 +153,9 @@ describe("Components / ScheduleFiltersPanel", () => {
 
         expect(screen.getByRole("checkbox", { name: "Performance" })).toBeInTheDocument();
         expect(screen.getByRole("img", { name: "Performance track color" })).toHaveStyle({
-            backgroundColor: "#42d4f4",
+            backgroundColor: "#6932DD",
         });
-        expect(screen.queryByText("#42D4F4")).not.toBeInTheDocument();
+        expect(screen.queryByText("#6932DD")).not.toBeInTheDocument();
     });
 
     it("should list speaker between room and track in the open panel", () => {

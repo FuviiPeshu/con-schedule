@@ -403,6 +403,32 @@ describe("Hooks / useGridGridInteractions", () => {
         );
     });
 
+    it("should publish where bottom of the screen is", async () => {
+        render(<Harness />);
+        const content = screen.getByTestId("content");
+        const canvas = screen.getByTestId("viewport").firstElementChild as HTMLElement;
+
+        vi.spyOn(screen.getByTestId("header"), "getBoundingClientRect").mockReturnValue({
+            bottom: 64,
+        } as DOMRect);
+        vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({ top: -236 } as DOMRect);
+        vi.spyOn(content, "getBoundingClientRect").mockReturnValue({ bottom: 700 } as DOMRect);
+        fireEvent.scroll(content);
+
+        await waitFor(() =>
+            expect(canvas.style.getPropertyValue("--grid-visible-bottom")).toBe("936px")
+        );
+
+        vi.spyOn(content, "getBoundingClientRect").mockReturnValue({ bottom: 5000 } as DOMRect);
+        fireEvent.scroll(content);
+
+        await waitFor(() =>
+            expect(canvas.style.getPropertyValue("--grid-visible-bottom")).toBe(
+                `${window.innerHeight + 236}px`
+            )
+        );
+    });
+
     it("should restore stored horizontal position and persist later changes", async () => {
         window.localStorage.setItem(scrollKey, "150");
         render(<Harness />);

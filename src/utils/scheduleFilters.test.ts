@@ -79,7 +79,7 @@ describe("Utils / Schedule Filters", () => {
         ]);
         expect(options.track).toEqual([
             { value: "1", label: "EF-Services", color: "#ffe4c4" },
-            { value: "6", label: "Performance", color: "#42d4f4" },
+            { value: "6", label: "Performance", color: "#6932DD" },
         ]);
     });
 

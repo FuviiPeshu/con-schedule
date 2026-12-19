@@ -64,7 +64,8 @@ describe("Components / GridEventClusterDialog", () => {
         expect(within(dialog).getByText("Overlapping event 4")).toBeInTheDocument();
         expect(within(dialog).getAllByText(EXAMPLE_EVENT_MOCK_DATA.raw_abstract)).toHaveLength(4);
         expect(within(dialog).getAllByText(EXAMPLE_EVENT_MOCK_DATA.room.name)).toHaveLength(5); // 4 cards + header
-        expect(within(dialog).getAllByText("Conops, John Eurofurence")).toHaveLength(4);
+        expect(within(dialog).getAllByText("Conops")).toHaveLength(4);
+        expect(within(dialog).getAllByText("John Eurofurence")).toHaveLength(4);
     });
 
     it("should keep dialog query in event links so Back restores it", () => {

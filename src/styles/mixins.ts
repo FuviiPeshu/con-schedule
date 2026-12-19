@@ -56,13 +56,14 @@ export const scrollbar = ({
 interface SlashPrefixParams {
     gap: string;
     size?: FontSize;
+    color?: string;
 }
 
-export const slashPrefix = ({ gap, size }: SlashPrefixParams) => css`
+export const slashPrefix = ({ gap, size, color = THEME.primary }: SlashPrefixParams) => css`
     &::before {
         ${size ? `font-size: ${FONT_SIZE[size]};` : ""}
         margin-right: ${gap};
-        color: ${THEME.primary};
+        color: ${color};
         content: "/";
     }
 `;

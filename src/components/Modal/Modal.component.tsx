@@ -27,7 +27,7 @@ const openDialog = (dialog: HTMLDialogElement) => {
         dialog.showModal();
     } else {
         // for tests
-        dialog.setAttribute("open", "");
+        dialog.toggleAttribute("open", true);
     }
 };
 
@@ -40,7 +40,7 @@ const closeDialog = (dialog: HTMLDialogElement) => {
         dialog.close();
     } else {
         // for tests
-        dialog.removeAttribute("open");
+        dialog.toggleAttribute("open", false);
     }
 };
 

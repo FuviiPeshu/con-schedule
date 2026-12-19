@@ -29,7 +29,7 @@ export const syncTruncationTitle = (target: EventTarget | null) => {
 
             if (text) {
                 element.setAttribute("title", text);
-                element.setAttribute(AUTO_TITLE_ATTRIBUTE, "");
+                element.toggleAttribute(AUTO_TITLE_ATTRIBUTE, true);
             }
 
             return;
@@ -37,7 +37,7 @@ export const syncTruncationTitle = (target: EventTarget | null) => {
 
         if (hasAutoTitle) {
             element.removeAttribute("title");
-            element.removeAttribute(AUTO_TITLE_ATTRIBUTE);
+            element.toggleAttribute(AUTO_TITLE_ATTRIBUTE, false);
         }
 
         element = element.parentElement;

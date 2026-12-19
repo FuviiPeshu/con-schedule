@@ -30,7 +30,7 @@ const filterOptions: FilterOptions = {
         { value: "SPEAK1", label: "Conops" },
         { value: "SPEAK2", label: "John Eurofurence" },
     ],
-    track: [{ value: "6", label: "Performance", color: "#42d4f4" }],
+    track: [{ value: "6", label: "Performance", color: "#6932DD" }],
 };
 
 const pageElements = {

@@ -8,6 +8,7 @@ import {
     eventOverlapsScheduleDay,
     getAllGridRooms,
     getCompactEventRows,
+    getEventMetaItems,
     getGridDays,
     getGridEvents,
     getGridEventTimeRange,
@@ -20,6 +21,23 @@ const lounge = OTHER_EXAMPLE_EVENT_MOCK_DATA;
 describe("Utils / getGridEventTimeRange", () => {
     it("should include end time and formatted duration", () => {
         expect(getGridEventTimeRange(opening)).toBe("16:50 - 17:20 (30m)");
+    });
+});
+
+describe("Utils / getEventMetaItems", () => {
+    it("should list metadata in groups: track, speakers, tags", () => {
+        expect(getEventMetaItems(opening)).toEqual([
+            { key: "track", label: "Performance", group: "track", slashColor: "#6932DD" },
+            { key: "speaker-SPEAK1", label: "Conops", group: "speakers" },
+            { key: "speaker-SPEAK2", label: "John Eurofurence", group: "speakers" },
+            { key: "tag-22", label: "Information", group: "tags" },
+        ]);
+    });
+
+    it("should only list track for event without speakers and tags", () => {
+        expect(getEventMetaItems({ ...opening, speakers: [], tags: [] })).toEqual([
+            { key: "track", label: "Performance", group: "track", slashColor: "#6932DD" },
+        ]);
     });
 });
 

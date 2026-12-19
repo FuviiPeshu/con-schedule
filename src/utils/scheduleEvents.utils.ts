@@ -14,7 +14,7 @@ import {
     TIME_TBD,
 } from "./dateTime.utils";
 
-/** Uses duration + start to calculatr when no end is provided */
+/** Uses duration and start to calculatr when end is not provided */
 const getEventEndIso = (event: EventSlot): string | null => {
     if (event.end) {
         return event.end;
@@ -24,7 +24,7 @@ const getEventEndIso = (event: EventSlot): string | null => {
     return new Date(Date.parse(event.start) + event.duration * 60_000).toISOString();
 };
 
-/** Formats time range shown in a grid event card */
+/** Formats time range shown in grid event card */
 export const getGridEventTimeRange = (event: EventSlot): string => {
     const duration = formatEventDuration(event.duration);
 
@@ -37,6 +37,29 @@ export const getGridEventTimeRange = (event: EventSlot): string => {
 
     return end ? `${start} - ${formatEventTime(end)} (${duration})` : `${start} (${duration})`;
 };
+
+export interface EventMetaItem {
+    key: string;
+    label: string;
+    group: string;
+    slashColor?: string;
+}
+
+/** Gets event metadata groups: track, speakers, tags */
+export const getEventMetaItems = (event: EventSlot): EventMetaItem[] => [
+    {
+        key: "track",
+        label: event.track.name,
+        group: "track",
+        slashColor: event.track.color,
+    },
+    ...event.speakers.map((speaker) => ({
+        key: `speaker-${speaker.code}`,
+        label: speaker.name,
+        group: "speakers",
+    })),
+    ...event.tags.map((tag) => ({ key: `tag-${tag.id}`, label: tag.tag, group: "tags" })),
+];
 
 /** Formats union of connected array of overlapping events */
 export const getGridEventGroupTimeRange = (events: PositionedEvent[]): string => {

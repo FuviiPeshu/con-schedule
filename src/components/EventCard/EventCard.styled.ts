@@ -7,12 +7,13 @@ import { BORDER_WIDTH, transition } from "../../styles/stylePrimitives";
 import { THEME } from "../../styles/theme";
 import { FONT_SIZE, textStyle } from "../../styles/typography";
 import { floatingActionAvoid } from "../FloatingActionCorner";
+import { ITEM_GAP, OverflowBreak, OverflowItem } from "../OverflowItems/OverflowItems.styled";
 
 export const CardWrapper = styled(Link)<{ $trackColor: string }>`
     position: relative;
     display: grid;
     grid-template-columns: 80px minmax(0, 1fr) max-content;
-    gap: 16px;
+    column-gap: 16px;
     align-items: start;
     min-width: 0;
     overflow: hidden;
@@ -73,7 +74,7 @@ export const CardWrapper = styled(Link)<{ $trackColor: string }>`
 
     ${MEDIA.mobile} {
         grid-template-columns: 72px minmax(0, 1fr) max-content;
-        gap: 14px;
+        column-gap: 14px;
         padding: 16px 16px 16px 12px;
     }
 `;
@@ -83,6 +84,7 @@ export const EventCardLink = styled(CardWrapper)`
 `;
 
 export const TimeBlock = styled.div`
+    grid-row: 1 / span 2;
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -120,6 +122,8 @@ export const Duration = styled.span`
 `;
 
 export const CardContent = styled.div`
+    grid-column: 2;
+    grid-row: 1;
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -159,7 +163,7 @@ export const Location = styled.span`
     text-align: left;
     text-transform: uppercase;
 
-    ${slashPrefix({ gap: "8px", size: "base" })}
+    ${slashPrefix({ gap: "8px", size: "base", color: THEME.primaryAccent })}
 
     ${MEDIA.mobile} {
         margin-left: 0;
@@ -175,22 +179,22 @@ export const Description = styled.p`
 `;
 
 export const CardMeta = styled.div`
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 4px 16px;
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    min-width: 0;
     margin-top: 8px;
     color: ${THEME.textAccent};
     ${textStyle({ size: "s", spacing: "xs" })}
-`;
 
-export const MetaItem = styled.span`
-    max-width: 100%;
-    ${ellipsis}
-
-    ${slashPrefix({ gap: "4px" })}
+    ${OverflowBreak} + ${OverflowItem} {
+        padding-left: calc(16px - ${ITEM_GAP});
+    }
 `;
 
 export const CardArrow = styled.span`
+    grid-column: 3;
+    grid-row: 1 / span 2;
     display: flex;
     flex-direction: column;
     align-items: center;

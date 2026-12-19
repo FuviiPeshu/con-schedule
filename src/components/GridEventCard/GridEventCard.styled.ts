@@ -12,6 +12,22 @@ export type GridEventCardDensity = "full" | "compact" | "micro";
 
 const STICKY_MARGIN = `${GRID_STICKY_MARGIN}px`;
 const UNMEASURED_LINES = 2; // just a fallback until actual measurement is available
+// How far text block moves down to stay in view below room header
+const CONTENT_SHIFT = `clamp(
+    0px,
+    calc(var(--grid-visible-top, 0px) + ${STICKY_MARGIN} - var(--card-top, 0px)),
+    var(--content-slack, 0px)
+)`;
+// How far footer moves up to stay in view above bottom of the screen
+const FOOTER_LIFT = `clamp(
+    0px,
+    calc(
+        var(--card-bottom, 0px) -
+            (var(--grid-visible-bottom, 1000000px) - var(--grid-scrollbar-height, 0px)) +
+            ${STICKY_MARGIN}
+    ),
+    calc(var(--content-slack, 0px) - ${CONTENT_SHIFT})
+)`;
 const FOLLOW_SCROLL_X = `translateX(
     clamp(
         0px,
@@ -26,6 +42,13 @@ const FOLLOW_SCROLL_X = `translateX(
         var(--content-slack-x, 0px)
     )
 )`;
+const followRows = css`
+    > * {
+        align-self: flex-start;
+        max-width: min(100%, ${TEXT_BLOCK_MAX_WIDTH});
+        transform: ${FOLLOW_SCROLL_X};
+    }
+`;
 
 export const GridEventCardLink = styled(Link)<{ $trackColor: string }>`
     --track-color: ${({ $trackColor }) => $trackColor};
@@ -108,24 +131,13 @@ export const GridEventCardContent = styled.div<{
     min-height: 0;
     overflow: hidden;
     padding: 4px 8px;
-    transform: translateY(
-        clamp(
-            0px,
-            calc(var(--grid-visible-top, 0px) + ${STICKY_MARGIN} - var(--card-top, 0px)),
-            var(--content-slack, 0px)
-        )
-    );
+    transform: translateY(${CONTENT_SHIFT});
 
     ${({ $followHorizontal }) =>
         $followHorizontal &&
         css`
             overflow: visible;
-
-            > * {
-                align-self: flex-start;
-                max-width: min(100%, ${TEXT_BLOCK_MAX_WIDTH});
-                transform: ${FOLLOW_SCROLL_X};
-            }
+            ${followRows}
         `}
 
     ${({ $density }) =>
@@ -194,5 +206,44 @@ export const GridEventCardAbstract = styled.span`
 
     &[hidden] {
         display: none;
+    }
+`;
+
+export const GridEventCardMeta = styled.div`
+    min-width: 0;
+    color: ${THEME.textMuted};
+    ${textStyle({ size: "xs", spacing: "xs", lineHeight: "relaxed" })}
+`;
+
+/** Footer that follows the vertical scroll (or horizontal in timeline mode) */
+export const GridEventCardFooter = styled.div<{
+    $density: GridEventCardDensity;
+    $followHorizontal: boolean;
+}>`
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    min-width: 0;
+    margin-top: auto;
+    padding: 4px 8px;
+    transform: translateY(calc(-1 * ${FOOTER_LIFT}));
+
+    ${({ $density }) =>
+        $density === "compact" &&
+        css`
+            padding: 4px 6px;
+        `}
+
+    ${({ $followHorizontal }) => $followHorizontal && followRows}
+
+    &[hidden] {
+        display: none;
+    }
+
+    &[data-measuring] {
+        position: absolute;
+        right: 0;
+        left: 0;
+        visibility: hidden;
     }
 `;

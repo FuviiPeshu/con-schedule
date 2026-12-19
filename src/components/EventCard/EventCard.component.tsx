@@ -4,6 +4,8 @@ import { TfiMore } from "react-icons/tfi";
 import type { EventSlot } from "../../api";
 import { formatEventDuration, formatEventStart, formatEventTime } from "../../utils/dateTime.utils";
 import { getEventLinkProps } from "../../utils/navigation.utils";
+import { getEventMetaItems } from "../../utils/scheduleEvents.utils";
+import { OverflowItemsComponent } from "../OverflowItems";
 import {
     CardArrow,
     CardArrowIcon,
@@ -14,7 +16,6 @@ import {
     Duration,
     EventCardLink,
     Location,
-    MetaItem,
     TimeBlock,
     TimeEnd,
     TimeStart,
@@ -28,6 +29,12 @@ interface EventCardProps {
 
 export const EventCardComponent = ({ event }: EventCardProps) => {
     const location = useLocation();
+    const metaItems = [
+        ...getEventMetaItems(event),
+        ...(event.submission_type
+            ? [{ key: "type", label: event.submission_type, group: "type" }]
+            : []),
+    ];
 
     return (
         <EventCardLink
@@ -47,18 +54,10 @@ export const EventCardComponent = ({ event }: EventCardProps) => {
                 <Description>
                     {event.raw_abstract || event.raw_description || "No description available."}
                 </Description>
-                <CardMeta>
-                    <MetaItem>{event.submission_type}</MetaItem>
-                    {event.speakers.length > 0 && (
-                        <MetaItem>
-                            {event.speakers.map((speaker) => speaker.name).join(", ")}
-                        </MetaItem>
-                    )}
-                    {event.tags.map((tag) => (
-                        <MetaItem key={tag.id}>{tag.tag}</MetaItem>
-                    ))}
-                </CardMeta>
             </CardContent>
+            <CardMeta>
+                <OverflowItemsComponent items={metaItems} />
+            </CardMeta>
             <CardArrow aria-hidden="true">
                 <CardArrowLabel>Inspect</CardArrowLabel>
                 <CardArrowIcon>

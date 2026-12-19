@@ -222,7 +222,7 @@ export const useGridInteractions = ({
     };
 
     useEffect(() => {
-        // A new day, width or orientation changes the content, so the same offset is applied afresh
+        // New day, width or orientation changes the content so same offset is applied again
         lastScrollLeftRef.current = null;
         syncHorizontalScroll(readStoredValue(STORAGE_KEYS.gridScrollX, 0));
     }, [activeDay, availableWidth, orientation, syncHorizontalScroll]);
@@ -293,11 +293,20 @@ export const useGridInteractions = ({
 
         const update = () => {
             frame = 0;
-            const hiddenHeight =
-                header.getBoundingClientRect().bottom - canvas.getBoundingClientRect().top;
+            const canvasTop = canvas.getBoundingClientRect().top;
+            const hiddenHeight = header.getBoundingClientRect().bottom - canvasTop;
+            const screenBottom = Math.min(
+                window.innerHeight,
+                scheduleContentRef.current?.getBoundingClientRect().bottom ?? window.innerHeight
+            );
+
             canvas.style.setProperty(
                 "--grid-visible-top",
                 `${Math.max(0, Math.round(hiddenHeight))}px`
+            );
+            canvas.style.setProperty(
+                "--grid-visible-bottom",
+                `${Math.round(screenBottom - canvasTop)}px`
             );
         };
 
@@ -327,7 +336,7 @@ export const useGridInteractions = ({
             document.removeEventListener("scroll", scheduleUpdate, { capture: true });
             window.removeEventListener("resize", scheduleUpdate);
         };
-    }, [activeDay, eventCount, followText, orientation]);
+    }, [activeDay, eventCount, followText, orientation, scheduleContentRef]);
 
     return {
         availableWidth,

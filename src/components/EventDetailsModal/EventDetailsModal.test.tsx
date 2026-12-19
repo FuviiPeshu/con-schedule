@@ -63,7 +63,7 @@ describe("Components / EventDetailsModal", () => {
             data: buildScheduleData({
                 event: { name: "Eurofurence 30", slug: "eurofurence-30" },
                 schedule_version: "0.1",
-                tags: EXAMPLE_EVENT_MOCK_DATA.tags.map((tag) => ({ ...tag, color: "#42d4f4" })),
+                tags: EXAMPLE_EVENT_MOCK_DATA.tags.map((tag) => ({ ...tag, color: "#6932DD" })),
                 tracks: [EXAMPLE_EVENT_MOCK_DATA.track],
                 rooms: [{ id: 1, name: "Auditorium", position: 0 }],
                 speakers: EXAMPLE_EVENT_MOCK_DATA.speakers.map((speaker) => ({

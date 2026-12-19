@@ -16,7 +16,7 @@ export const EXAMPLE_EVENT_MOCK_DATA: EventSlot = {
     image: null,
     submission_type: "Talk",
     room: { id: 1, name: "Auditorium" },
-    track: { id: 6, name: "Performance", color: "#42d4f4" },
+    track: { id: 6, name: "Performance", color: "#6932DD" },
     speakers: [
         { code: "SPEAK1", name: "Conops", avatar: null },
         { code: "SPEAK2", name: "John Eurofurence", avatar: null },
@@ -57,7 +57,7 @@ export const SCHEDULE_MOCK_DATA: ScheduleResponse = {
     tags: [{ id: 22, tag: "Information", color: "#42d4f4" }],
     tracks: [
         { id: 1, name: "EF-Services", color: "#ffe4c4" },
-        { id: 6, name: "Performance", color: "#42d4f4" },
+        { id: 6, name: "Performance", color: "#6932DD" },
     ],
     rooms: [
         { id: 1, name: "Auditorium", position: 0 },

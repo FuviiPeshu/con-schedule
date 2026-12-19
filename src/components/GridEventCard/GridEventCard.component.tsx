@@ -2,15 +2,28 @@ import { useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 
 import type { EventSlot } from "../../api";
+import {
+    prepareOverflowRow,
+    readOverflowRow,
+    writeOverflowRow,
+} from "../../hooks/useOverflowItems";
 import { GridOrientation } from "../../schedule.types";
 import type { GridEventLayout } from "../../utils/gridLayout.utils";
 import { scheduleLayoutJob } from "../../utils/layoutBatch.utils";
 import { getEventLinkProps } from "../../utils/navigation.utils";
-import { getGridEventTimeRange } from "../../utils/scheduleEvents.utils";
+import {
+    getRowsNeeded,
+    getSplitRowsNeeded,
+    getVisibleItemCount,
+} from "../../utils/overflowItems.utils";
+import { getEventMetaItems, getGridEventTimeRange } from "../../utils/scheduleEvents.utils";
+import { OverflowItemsComponent } from "../OverflowItems";
 import {
     GridEventCardAbstract,
     GridEventCardContent,
+    GridEventCardFooter,
     GridEventCardLink,
+    GridEventCardMeta,
     GridEventCardTime,
     GridEventCardTitle,
 } from "./GridEventCard.styled";
@@ -30,6 +43,7 @@ interface GridEventCardProps {
 const STICKY_CONTENT_MIN_HEIGHT = 160;
 const STICKY_CONTENT_MIN_WIDTH = 240;
 const LINE_HEIGHT_ROUNDING_TOLERANCE_PX = 0.2; // tolerance for minor differences between computed line-height and measured row height
+const META_MAX_ROWS = 3;
 
 /** full: everything fits, cut: abstract clamped or hidden, overflow: even the title does not fit */
 type ContentFit = "full" | "cut" | "overflow";
@@ -56,12 +70,15 @@ export const GridEventCardComponent = ({
 }: GridEventCardProps) => {
     const location = useLocation();
     const contentRef = useRef<HTMLDivElement>(null);
+    const footerRef = useRef<HTMLDivElement>(null);
 
     const density = getDensity(layout);
     const timeRange = getGridEventTimeRange(event);
     const followHorizontal = followScroll && orientation === GridOrientation.Times;
     const abstract = event.raw_abstract || event.raw_description;
     const showAbstract = density !== "micro" && Boolean(abstract);
+    const metaItems = getEventMetaItems(event);
+    const showMeta = density !== "micro";
 
     /**
      * Measures the card and shares results to the styles:
@@ -80,6 +97,11 @@ export const GridEventCardComponent = ({
 
         const rows = Array.from(content.children, (row) => row as HTMLElement);
         const abstractRow = showAbstract ? rows[2] : undefined;
+        const footer = showMeta ? footerRef.current : null;
+        const overflowRow = footer?.firstElementChild?.firstElementChild as HTMLElement | undefined;
+        const slidingRows = footer?.firstElementChild
+            ? [...rows, footer.firstElementChild as HTMLElement]
+            : rows;
         const slideVertically = followScroll && layout.height >= STICKY_CONTENT_MIN_HEIGHT;
         const followRows = followHorizontal && layout.width >= STICKY_CONTENT_MIN_WIDTH;
 
@@ -90,6 +112,15 @@ export const GridEventCardComponent = ({
             if (abstractRow) {
                 content.style.setProperty("--abstract-lines", `${Number.MAX_SAFE_INTEGER}`);
                 abstractRow.hidden = false;
+            }
+
+            if (footer) {
+                footer.hidden = false;
+                footer.toggleAttribute("data-measuring", true);
+
+                if (overflowRow) {
+                    prepareOverflowRow(overflowRow);
+                }
             }
         };
 
@@ -127,30 +158,86 @@ export const GridEventCardComponent = ({
                 content.scrollHeight - hiddenAbstractHeight > content.clientHeight;
             const fit: ContentFit = titleOverflows ? "overflow" : abstractCut ? "cut" : "full";
 
+            // Speakers and tags - render only when everything fits
+            let metaRows = 0;
+            let metaCount = 0;
+            let metaSplit = false;
+            let footerHeight = 0;
+
+            if (footer && overflowRow && fit === "full") {
+                const metrics = readOverflowRow(overflowRow);
+                const rowHeight = overflowRow.offsetHeight; // measured in one line
+                const chrome = footer.offsetHeight - rowHeight;
+                const widths = { ...metrics, available: metrics.available - 1 };
+                const rowsFit = rowHeight > 0 ? Math.floor((freeHeight - chrome) / rowHeight) : 0;
+                const maxRows = Math.min(rowsFit, META_MAX_ROWS);
+                const splitRows = getSplitRowsNeeded(widths);
+
+                metaSplit = metrics.groups.length > 1 && splitRows <= maxRows;
+                metaRows = metaSplit ? splitRows : Math.min(getRowsNeeded(widths), maxRows);
+                metaCount = metaSplit
+                    ? metrics.widths.length
+                    : getVisibleItemCount({ ...widths, maxRows: Math.max(metaRows, 1) });
+                footerHeight = chrome + metaRows * rowHeight;
+            }
+
+            const metaFits = metaRows >= 1;
+
             return {
+                clientHeight,
                 clientLeft,
                 clientTop,
                 clientWidth,
                 fit,
                 abstractLines,
-                slackY: slideVertically && fit === "full" ? freeHeight : 0,
+                metaFits,
+                metaRows,
+                metaCount,
+                metaSplit,
+                slackY:
+                    slideVertically && fit === "full"
+                        ? freeHeight - (metaFits ? footerHeight : 0)
+                        : 0,
                 paddingX: followRows
                     ? Number.parseFloat(getComputedStyle(content).paddingLeft) || 0
                     : 0,
-                rowWidths: followRows ? rows.map((row) => row.offsetWidth) : [],
+                rowWidths: followRows ? slidingRows.map((row) => row.offsetWidth) : [],
             };
         };
 
         // Shares measurements to styles
         const publish = (measured: ReturnType<typeof measure>) => {
+            if (footer) {
+                footer.toggleAttribute("data-measuring", false);
+                footer.hidden = measured ? !measured.metaFits : false;
+
+                if (overflowRow) {
+                    writeOverflowRow(
+                        overflowRow,
+                        measured?.metaFits ? measured.metaCount : metaItems.length,
+                        {
+                            rows: measured?.metaFits ? measured.metaRows : 1,
+                            split: measured?.metaSplit,
+                        }
+                    );
+                }
+            }
+
             if (!measured) {
                 content.style.removeProperty("--abstract-lines");
                 return;
             }
 
-            content.style.setProperty("--card-top", `${layout.top + measured.clientTop}px`);
+            const cardTop = layout.top + measured.clientTop;
+
+            content.style.setProperty("--card-top", `${cardTop}px`);
             content.style.setProperty("--card-left", `${layout.left + measured.clientLeft}px`);
             content.style.setProperty("--content-slack", `${measured.slackY}px`);
+
+            footer?.style.setProperty("--card-top", `${cardTop}px`);
+            footer?.style.setProperty("--card-bottom", `${cardTop + measured.clientHeight}px`);
+            footer?.style.setProperty("--card-left", `${layout.left + measured.clientLeft}px`);
+            footer?.style.setProperty("--content-slack", `${measured.slackY}px`);
 
             if (measured.fit !== "full") {
                 content.dataset.fit = measured.fit;
@@ -165,7 +252,7 @@ export const GridEventCardComponent = ({
             }
 
             // Timeline mode (each row slides sideways)
-            rows.forEach((row, index) => {
+            slidingRows.forEach((row, index) => {
                 if (!followRows) {
                     row.style.removeProperty("--content-width");
                     row.style.removeProperty("--content-slack-x");
@@ -190,6 +277,7 @@ export const GridEventCardComponent = ({
         followScroll,
         overlapping,
         showAbstract,
+        showMeta,
         timeRange,
         layout.height,
         layout.left,
@@ -223,6 +311,17 @@ export const GridEventCardComponent = ({
                 <GridEventCardTitle $density={density}>{event.title}</GridEventCardTitle>
                 {showAbstract && <GridEventCardAbstract>{abstract}</GridEventCardAbstract>}
             </GridEventCardContent>
+            {showMeta && (
+                <GridEventCardFooter
+                    ref={footerRef}
+                    $density={density}
+                    $followHorizontal={followHorizontal}
+                >
+                    <GridEventCardMeta>
+                        <OverflowItemsComponent items={metaItems} managed />
+                    </GridEventCardMeta>
+                </GridEventCardFooter>
+            )}
         </GridEventCardLink>
     );
 };
