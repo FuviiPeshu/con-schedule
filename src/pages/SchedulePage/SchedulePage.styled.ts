@@ -6,6 +6,7 @@ import {
 } from "../../components/FloatingActionCorner";
 import { MEDIA } from "../../styles/media";
 import { scrollbar } from "../../styles/mixins";
+import { DURATION, EASING } from "../../styles/stylePrimitives";
 import { THEME } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
 
@@ -16,20 +17,23 @@ export const SchedulePageShell = styled.div<{ $filtersOpen: boolean }>`
     --schedule-scrollbar-width: 0px;
 
     display: grid;
-    grid-template-columns: ${({ $filtersOpen }) =>
-        $filtersOpen ? "360px minmax(0, 1fr)" : "80px minmax(0, 1fr)"};
+    grid-template-columns: var(--schedule-sidebar-width) minmax(0, 1fr);
     grid-template-areas: "aside content";
     flex: 1 1 auto;
     min-width: 0;
     min-height: 0;
     height: 100%;
     background: ${THEME.surfaceBase};
+    transition: --schedule-sidebar-width ${DURATION.base} ${EASING.inOut};
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
 
     ${MEDIA.tablet} {
         --schedule-sidebar-width: ${({ $filtersOpen }) => ($filtersOpen ? "256px" : "80px")};
 
-        grid-template-columns: ${({ $filtersOpen }) =>
-            $filtersOpen ? "256px minmax(0, 1fr)" : "80px minmax(0, 1fr)"};
+        grid-template-columns: var(--schedule-sidebar-width) minmax(0, 1fr);
     }
 
     ${MEDIA.mobile} {

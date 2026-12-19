@@ -1,7 +1,7 @@
 import { css, styled } from "styled-components";
 
 import { MEDIA } from "../../styles/media";
-import { BORDER_WIDTH } from "../../styles/stylePrimitives";
+import { BORDER_WIDTH, DURATION, EASING } from "../../styles/stylePrimitives";
 import { THEME } from "../../styles/theme";
 import { textStyle, TYPOGRAPHY } from "../../styles/typography";
 import { ButtonComponent } from "../Button";
@@ -14,11 +14,15 @@ export const FilterAside = styled.aside<{ $collapsed: boolean }>`
     color: ${THEME.text};
     background: ${THEME.surfaceDark};
     padding: 20px;
+    transition: padding ${DURATION.base} ${EASING.inOut};
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
 
     ${({ $collapsed }) =>
         $collapsed &&
         css`
-            width: 80px;
             padding-right: 8px;
             padding-left: 8px;
         `}
@@ -41,25 +45,50 @@ export const FilterBody = styled.div`
 `;
 
 export const FilterHeader = styled.div<{ $collapsed: boolean }>`
-    display: flex;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42px;
     align-items: center;
-    justify-content: space-between;
+    gap: 8px;
+    transition: grid-template-columns ${DURATION.base} ${EASING.inOut};
 
     ${({ $collapsed }) =>
         $collapsed &&
         css`
+            grid-template-columns: 0 42px;
+            gap: 0;
             justify-content: center;
         `}
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
 `;
 
-export const FilterPanelTitle = styled.h2`
-    display: block;
+export const FilterPanelTitle = styled.h2<{ $collapsed: boolean }>`
+    position: absolute;
+    left: 0;
+    max-width: calc(100% - 50px);
     margin: 0;
+    overflow: hidden;
     color: ${THEME.primaryAction};
+    opacity: ${({ $collapsed }) => ($collapsed ? 0 : 1)};
+    text-overflow: ellipsis;
+    transform: translateX(${({ $collapsed }) => ($collapsed ? -8 : 0)}px);
+    visibility: ${({ $collapsed }) => ($collapsed ? "hidden" : "visible")};
+    white-space: nowrap;
+    transition:
+        opacity ${DURATION.base} ${EASING.inOut},
+        transform ${DURATION.base} ${EASING.inOut},
+        visibility 0s linear ${({ $collapsed }) => ($collapsed ? DURATION.base : "0ms")};
     ${textStyle({ size: "display", weight: "bold", spacing: "l", uppercase: true })}
 
     ${MEDIA.tablet} {
         ${textStyle({ size: "xl", spacing: "s" })}
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
     }
 `;
 
@@ -117,6 +146,8 @@ export const CollapsedFilterCategories = styled.div`
 `;
 
 export const CollapseButton = styled(ButtonComponent)`
+    grid-column: 2;
+    justify-self: center;
     width: 42px;
     height: 42px;
 
@@ -131,6 +162,11 @@ export const CollapseIcon = styled.div<{ $collapsed: boolean }>`
     width: 38px;
     height: 38px;
     transform: translateX(${({ $collapsed }) => ($collapsed ? -4 : 4)}px);
+    transition: transform ${DURATION.base} ${EASING.inOut};
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
 `;
 
 export const FilterControls = styled.div`

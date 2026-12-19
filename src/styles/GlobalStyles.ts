@@ -33,7 +33,7 @@ export const GlobalStyles = createGlobalStyle`
         color: ${THEME.textAction};
     }
 
-    /* registered number can be animated by the scroll, which floatingActionAvoid depends on */
+    /* floatingActionAvoid depends on this number driven by scroll position */
     @property --floating-action-reveal {
         syntax: "<number>";
         inherits: true;
@@ -45,5 +45,12 @@ export const GlobalStyles = createGlobalStyle`
         syntax: "<length-percentage>";
         inherits: false;
         initial-value: 50%;
+    }
+
+    /** dynamic width of controls sidebar */
+    @property --schedule-sidebar-width {
+        syntax: "<length>";
+        inherits: true;
+        initial-value: 360px;
     }
 `;

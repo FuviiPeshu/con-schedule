@@ -61,7 +61,7 @@ export const ScheduleFiltersPanel = ({
     return (
         <FilterAside aria-label="Schedule filters" $collapsed={!filtersOpen}>
             <FilterHeader $collapsed={!filtersOpen}>
-                {filtersOpen && <FilterPanelTitle>Control panel</FilterPanelTitle>}
+                <FilterPanelTitle $collapsed={!filtersOpen}>Control panel</FilterPanelTitle>
                 <CollapseButton
                     variant="icon"
                     aria-label={filtersOpen ? "Collapse filters" : "Expand filters"}
