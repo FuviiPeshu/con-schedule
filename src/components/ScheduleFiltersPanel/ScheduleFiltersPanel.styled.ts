@@ -14,7 +14,7 @@ export const FilterAside = styled.aside<{ $collapsed: boolean }>`
     color: ${THEME.text};
     background: ${THEME.surfaceDark};
     padding: 20px;
-    transition: padding ${DURATION.base} ${EASING.inOut};
+    transition: padding ${DURATION.base}ms ${EASING.inOut};
 
     @media (prefers-reduced-motion: reduce) {
         transition: none;
@@ -50,7 +50,7 @@ export const FilterHeader = styled.div<{ $collapsed: boolean }>`
     grid-template-columns: minmax(0, 1fr) 42px;
     align-items: center;
     gap: 8px;
-    transition: grid-template-columns ${DURATION.base} ${EASING.inOut};
+    transition: grid-template-columns ${DURATION.base}ms ${EASING.inOut};
 
     ${({ $collapsed }) =>
         $collapsed &&
@@ -78,9 +78,9 @@ export const FilterPanelTitle = styled.h2<{ $collapsed: boolean }>`
     visibility: ${({ $collapsed }) => ($collapsed ? "hidden" : "visible")};
     white-space: nowrap;
     transition:
-        opacity ${DURATION.base} ${EASING.inOut},
-        transform ${DURATION.base} ${EASING.inOut},
-        visibility 0s linear ${({ $collapsed }) => ($collapsed ? DURATION.base : "0ms")};
+        opacity ${DURATION.base}ms ${EASING.inOut},
+        transform ${DURATION.base}ms ${EASING.inOut},
+        visibility 0s linear ${({ $collapsed }) => ($collapsed ? `${DURATION.base}ms` : "0ms")};
     ${textStyle({ size: "display", weight: "bold", spacing: "l", uppercase: true })}
 
     ${MEDIA.tablet} {
@@ -162,7 +162,7 @@ export const CollapseIcon = styled.div<{ $collapsed: boolean }>`
     width: 38px;
     height: 38px;
     transform: translateX(${({ $collapsed }) => ($collapsed ? -4 : 4)}px);
-    transition: transform ${DURATION.base} ${EASING.inOut};
+    transition: transform ${DURATION.base}ms ${EASING.inOut};
 
     @media (prefers-reduced-motion: reduce) {
         transition: none;

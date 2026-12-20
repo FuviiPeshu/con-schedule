@@ -149,7 +149,7 @@ export const ExpandedAppliedFilterWrapper = styled.div<{ $visible: boolean }>`
     ${({ $visible }) =>
         $visible
             ? css`
-                  animation: ${appliedFilterFadeIn} ${DURATION.slow} ${EASING.standard} both;
+                  animation: ${appliedFilterFadeIn} ${DURATION.slow}ms ${EASING.standard} both;
               `
             : css`
                   animation: none;

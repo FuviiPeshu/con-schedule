@@ -1,5 +1,5 @@
-import { MODAL_ANIMATION_MS } from "../../configuration";
 import { usePresence } from "../../hooks/usePresence";
+import { DURATION } from "../../styles/stylePrimitives";
 import { THEME } from "../../styles/theme";
 import { prefersReducedMotion } from "../../utils/dom.utils";
 import type { GridEventCluster } from "../../utils/gridLayout.utils";
@@ -27,7 +27,7 @@ export const GridEventClusterDialogComponent = ({
 }: GridEventClusterDialogProps) => {
     const { value: shownCluster, exiting } = usePresence(
         cluster,
-        prefersReducedMotion() ? 0 : MODAL_ANIMATION_MS
+        prefersReducedMotion() ? 0 : DURATION.slow
     );
 
     const countLabel = shownCluster ? `${shownCluster.events.length} overlapping events` : "";
@@ -39,7 +39,7 @@ export const GridEventClusterDialogComponent = ({
             label={countLabel}
             closeLabel="Close overlapping events"
             onClose={() => !exiting && onClose()}
-            fadeMs={MODAL_ANIMATION_MS}
+            fadeMs={DURATION.slow}
             closing={exiting}
         >
             {shownCluster && (

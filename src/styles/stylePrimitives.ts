@@ -15,10 +15,9 @@ export const BORDER_WIDTH = {
 export type BorderWidth = keyof typeof BORDER_WIDTH;
 
 export const DURATION = {
-    fast: "150ms",
-    base: "256ms",
-    slow: "500ms",
-    pulse: "2s",
+    fast: 150,
+    base: 256,
+    slow: 621,
 } as const;
 export type Duration = keyof typeof DURATION;
 
@@ -42,5 +41,5 @@ export const transition = ({
 }: TransitionParams) =>
     `transition: ${[properties]
         .flat()
-        .map((property) => `${property} ${DURATION[speed]} ${EASING[curve]}`)
+        .map((property) => `${property} ${DURATION[speed]}ms ${EASING[curve]}`)
         .join(", ")};`;

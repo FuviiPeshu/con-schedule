@@ -2,7 +2,7 @@ import { act } from "react";
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { MODAL_ANIMATION_MS } from "../configuration";
+import { DURATION } from "../styles/stylePrimitives";
 import { useMorphFrame } from "./useMorphFrame";
 import type { MorphGrow } from "./useMorphFrame";
 
@@ -158,7 +158,7 @@ describe("Hooks / useMorphFrame", () => {
             expect(animate).toHaveBeenCalledTimes(11);
             expect(animatedParts().filter((part) => part === "piece")).toHaveLength(8);
             expect(animate.mock.calls[0][1]).toMatchObject({
-                duration: MODAL_ANIMATION_MS,
+                duration: DURATION.slow,
                 direction: "normal",
             });
         });

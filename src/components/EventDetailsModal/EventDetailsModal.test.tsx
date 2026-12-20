@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EXAMPLE_EVENT_MOCK_DATA } from "../../__mocks__/schedule.mocks";
 import { buildScheduleData } from "../../api";
-import { MODAL_ANIMATION_MS } from "../../configuration";
 import { useSchedule } from "../../hooks/useSchedule";
+import { DURATION } from "../../styles/stylePrimitives";
 import { STORAGE_KEYS } from "../../utils/storage.utils";
 import { EventDetailsModal } from "./EventDetailsModal.component";
 
@@ -306,7 +306,7 @@ describe("Components / EventDetailsModal", () => {
             expect(dialog).toHaveAttribute("open");
 
             act(() => {
-                vi.advanceTimersByTime(MODAL_ANIMATION_MS);
+                vi.advanceTimersByTime(DURATION.slow);
             });
 
             expect(dialog).not.toHaveAttribute("open");
@@ -348,7 +348,7 @@ describe("Components / EventDetailsModal", () => {
             corners().forEach((corner) => expect(corner).toHaveAttribute("data-hidden")); // until it is gone
 
             act(() => {
-                vi.advanceTimersByTime(MODAL_ANIMATION_MS);
+                vi.advanceTimersByTime(DURATION.slow);
             });
 
             corners().forEach((corner) => expect(corner).not.toHaveAttribute("data-hidden"));

@@ -51,7 +51,7 @@ export const ModalComponent = ({
     closeLabel = "Close",
     showCloseButton = true,
     id,
-    fadeMs = Number.parseInt(DURATION.base, 10),
+    fadeMs = DURATION.base,
     closing = false,
     children,
 }: ModalProps) => {

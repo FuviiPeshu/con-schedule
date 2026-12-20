@@ -3,10 +3,10 @@ import type { MouseEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { TfiBackLeft } from "react-icons/tfi";
 
-import { MODAL_ANIMATION_MS } from "../../configuration";
 import { usePresence } from "../../hooks/usePresence";
 import { useSchedule } from "../../hooks/useSchedule";
 import { EventState } from "../../schedule.types";
+import { DURATION } from "../../styles/stylePrimitives";
 import {
     formatEventDate,
     formatEventDateTooltip,
@@ -100,7 +100,7 @@ export const EventDetailsModal = ({ eventId, closing = false }: EventDetailsModa
     const eventState = event ? getEventState(event.start, event.end) : EventState.Unknown;
     const { value: viewerImage, exiting: viewerClosing } = usePresence(
         imageOpen && imageUrl ? imageUrl : null,
-        prefersReducedMotion() ? 0 : MODAL_ANIMATION_MS
+        prefersReducedMotion() ? 0 : DURATION.slow
     );
 
     const closeToSchedule = () => {
@@ -146,7 +146,7 @@ export const EventDetailsModal = ({ eventId, closing = false }: EventDetailsModa
     return (
         <ModalComponent
             onClose={closeToSchedule}
-            fadeMs={MODAL_ANIMATION_MS}
+            fadeMs={DURATION.slow}
             closing={closing}
             label={event ? `${event.title} details` : "Event details"}
             showCloseButton={false}

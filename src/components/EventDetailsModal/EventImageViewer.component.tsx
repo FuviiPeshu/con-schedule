@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-import { MODAL_ANIMATION_MS } from "../../configuration";
+import { DURATION } from "../../styles/stylePrimitives";
 import { ModalComponent } from "../Modal";
 import { MorphFrameComponent } from "../MorphFrame";
 import { EventFullscreenImage } from "./EventDetailsModal.styled";
@@ -37,7 +37,7 @@ export const EventImageViewer = ({
             id={EVENT_IMAGE_DIALOG_ID}
             label={`${title} image viewer`}
             closeLabel="Close image"
-            fadeMs={MODAL_ANIMATION_MS}
+            fadeMs={DURATION.slow}
             closing={closing}
         >
             {imageUrl && (

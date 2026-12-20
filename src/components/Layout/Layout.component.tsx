@@ -33,7 +33,6 @@ import {
     HeaderStatus,
     Main,
     Shell,
-    StatusDot,
 } from "./Layout.styled";
 
 export const LayoutComponent: FC<PropsWithChildren> = ({ children }) => {
@@ -70,7 +69,6 @@ export const LayoutComponent: FC<PropsWithChildren> = ({ children }) => {
                         </Brand>
                         <HeaderMeta>
                             <HeaderStatus $state={feedState}>
-                                <StatusDot aria-hidden="true" $state={feedState} />
                                 <HeaderColumn>
                                     <HeaderColumnLabel>
                                         {feedState === FeedState.Countdown ? "Starts in" : "Status"}

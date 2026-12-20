@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { RefObject } from "react";
 
-import { MODAL_ANIMATION_MS } from "../configuration";
+import { DURATION } from "../styles/stylePrimitives";
 import { getElementBoxOrFallback, prefersReducedMotion } from "../utils/dom.utils";
 import type { ViewportBox } from "../utils/dom.utils";
 import { getBracketCornerClip, getGrownCornerClip } from "../utils/frameShape.utils";
@@ -92,7 +92,7 @@ const playMorph = (
     const target = frame.getBoundingClientRect();
     const source = getElementBoxOrFallback({ element: origin, fallbackSize: FALLBACK_SIZE });
     const options: KeyframeAnimationOptions = {
-        duration: MODAL_ANIMATION_MS,
+        duration: DURATION.slow,
         fill: "both",
         direction,
     };

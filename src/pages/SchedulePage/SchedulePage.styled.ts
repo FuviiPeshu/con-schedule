@@ -24,7 +24,7 @@ export const SchedulePageShell = styled.div<{ $filtersOpen: boolean }>`
     min-height: 0;
     height: 100%;
     background: ${THEME.surfaceBase};
-    transition: --schedule-sidebar-width ${DURATION.base} ${EASING.inOut};
+    transition: --schedule-sidebar-width ${DURATION.base}ms ${EASING.inOut};
 
     @media (prefers-reduced-motion: reduce) {
         transition: none;

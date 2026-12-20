@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SCHEDULE_MOCK_DATA } from "./__mocks__/schedule.mocks";
 import { buildScheduleData } from "./api";
 import App from "./App";
-import { MODAL_ANIMATION_MS } from "./configuration";
 import { useSchedule } from "./hooks/useSchedule";
+import { DURATION } from "./styles/stylePrimitives";
 
 vi.mock("./hooks/useSchedule", () => ({
     useSchedule: vi.fn(),
@@ -106,7 +106,7 @@ describe("App", () => {
         expect(pageElements.eventDialog).toHaveAttribute("open");
 
         act(() => {
-            vi.advanceTimersByTime(MODAL_ANIMATION_MS);
+            vi.advanceTimersByTime(DURATION.slow);
         });
 
         expect(pageElements.eventDialog).not.toBeInTheDocument();

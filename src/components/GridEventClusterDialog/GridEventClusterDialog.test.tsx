@@ -4,8 +4,8 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EXAMPLE_EVENT_MOCK_DATA } from "../../__mocks__/schedule.mocks";
-import { MODAL_ANIMATION_MS } from "../../configuration";
 import type { PositionedEvent } from "../../schedule.types";
+import { DURATION } from "../../styles/stylePrimitives";
 import type { GridEventCluster } from "../../utils/gridLayout.utils";
 import { GridEventClusterDialogComponent } from "./GridEventClusterDialog.component";
 
@@ -116,7 +116,7 @@ describe("Components / GridEventClusterDialog", () => {
         expect(onClose).not.toHaveBeenCalled();
 
         act(() => {
-            vi.advanceTimersByTime(MODAL_ANIMATION_MS);
+            vi.advanceTimersByTime(DURATION.slow);
         });
 
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

@@ -26,7 +26,6 @@ export const INPUT_DEBOUNCE_MS = 128;
 export const FILTER_CHIP_COLLAPSE_DELAY_MS = 500; // how long expanded applied-filter chip stays open after unfocus
 export const HORIZONTAL_SCROLL_SAVE_DELAY_MS = 500; // how long for grid scroll to be saved once scrolling has paused
 export const SCROLL_ACTION_THRESHOLD_PX = 500;
-export const MODAL_ANIMATION_MS = 621; // how long modal takes to open or close
 export const FLOATING_ACTION_PROXIMITY_RATIO = 0.5; // percentage (decimal) of cursor distance from semi-transparent corner buttons
 export const FLOATING_CONTROL_OPACITY = {
     // opacity values for corner buttons dependning on the cursor distance

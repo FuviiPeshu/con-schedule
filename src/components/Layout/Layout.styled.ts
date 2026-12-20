@@ -1,23 +1,10 @@
-import { css, keyframes, styled } from "styled-components";
+import { styled } from "styled-components";
 
 import { FeedState } from "../../schedule.types";
 import { MEDIA } from "../../styles/media";
-import { DURATION, EASING } from "../../styles/stylePrimitives";
 import { THEME } from "../../styles/theme";
 import { textStyle, TYPOGRAPHY } from "../../styles/typography";
 import { scrollTimeline } from "../FloatingActionCorner";
-
-const feedPulse = keyframes`
-    0%, 100% {
-        opacity: 0.64;
-        transform: scale(0.8);
-    }
-
-    50% {
-        opacity: 1;
-        transform: scale(1);
-    }
-`;
 
 export const Shell = styled.div`
     height: 100vh;
@@ -124,7 +111,6 @@ export const HeaderStatus = styled.span<{
 }>`
     display: inline-flex;
     align-items: center;
-    gap: 8px;
     color: ${({ $state }) => ($state === FeedState.Countdown ? THEME.primaryAction : THEME.text)};
 `;
 
@@ -136,25 +122,6 @@ export const HeaderColumn = styled.span`
 export const HeaderColumnLabel = styled.span`
     color: ${THEME.primaryAccent};
     ${TYPOGRAPHY.uppercaseLabel}
-`;
-
-export const StatusDot = styled.span<{
-    $state: FeedState;
-}>`
-    position: relative;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: ${THEME.statusGood};
-
-    ${({ $state }) =>
-        $state === FeedState.Live
-            ? css`
-                  animation: ${feedPulse} ${DURATION.pulse} ${EASING.inOut} infinite;
-              `
-            : css`
-                  display: none;
-              `}
 `;
 
 export const HeaderMetaDivider = styled.span`
