@@ -1,7 +1,8 @@
 ﻿import { styled } from "styled-components";
 
-import { ellipsis, textSoftShadow } from "../../styles/mixins";
-import { BORDER_WIDTH, transition } from "../../styles/stylePrimitives";
+import { crossfade, ellipsis, textSoftShadow } from "../../styles/mixins";
+import type { Crossfade } from "../../styles/mixins";
+import { BORDER_WIDTH, DURATION, transition } from "../../styles/stylePrimitives";
 import { THEME } from "../../styles/theme";
 import { textStyle } from "../../styles/typography";
 
@@ -43,12 +44,6 @@ export const GridEventClusterButton = styled.button`
     position: absolute;
     z-index: 1;
     inset: 4px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-width: 0;
-    padding: 4px;
     border: ${BORDER_WIDTH.medium} solid ${THEME.statusWarning};
     outline: 0;
     background: ${THEME.surfaceRaised};
@@ -61,6 +56,18 @@ export const GridEventClusterButton = styled.button`
         border-color: ${THEME.primaryAction};
         background: ${THEME.surfaceHover};
     }
+`;
+
+export const GridEventClusterContent = styled.div<{ $crossfade?: Crossfade }>`
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 4px;
+    ${({ $crossfade }) => $crossfade && crossfade($crossfade, DURATION.slow)}
 `;
 
 export const GridEventClusterMap = styled.svg`

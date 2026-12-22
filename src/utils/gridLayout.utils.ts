@@ -21,6 +21,11 @@ export type GridEventLayout = {
     width: number;
 };
 
+export type GridItemGhost = {
+    layout: GridEventLayout;
+    orientation: GridOrientation;
+};
+
 export type GridEventCluster = {
     id: number;
     events: PositionedEvent[];

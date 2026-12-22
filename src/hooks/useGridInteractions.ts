@@ -227,7 +227,13 @@ export const useGridInteractions = ({
         syncHorizontalScroll(readStoredValue(STORAGE_KEYS.gridScrollX, 0));
     }, [activeDay, availableWidth, orientation, syncHorizontalScroll]);
 
-    useEffect(() => () => cancelAnimationFrame(visibleLeftFrameRef.current), []);
+    useEffect(
+        () => () => {
+            cancelAnimationFrame(visibleLeftFrameRef.current);
+            visibleLeftFrameRef.current = 0; // cancelled frame must not block new ones
+        },
+        []
+    );
 
     useEffect(() => {
         const viewport = viewportRef.current;

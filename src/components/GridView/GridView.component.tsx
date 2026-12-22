@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import type { CSSProperties, FC } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
@@ -9,6 +9,7 @@ import { SCHEDULE_QUERY_KEYS } from "../../configuration";
 import { useGridActiveItem } from "../../hooks/useGridActiveItem";
 import { useGridInteractions } from "../../hooks/useGridInteractions";
 import { useGridOverlapCluster } from "../../hooks/useGridOverlapCluster";
+import { useGridReflow } from "../../hooks/useGridReflow";
 import { useGridRoomPreferences } from "../../hooks/useGridRoomPreferences";
 import { useGridSchedule } from "../../hooks/useGridSchedule";
 import { GridOrientation } from "../../schedule.types";
@@ -185,10 +186,14 @@ export const GridViewComponent: FC<GridViewProps> = ({
         () => getGridTimelineLayout(positionedEvents),
         [positionedEvents]
     );
-    const gridLayout = useMemo(
-        () =>
-            getGridLayout({
-                orientation,
+    const gridDisplayItems = useMemo(
+        () => getGridDisplayItems(positionedEvents),
+        [positionedEvents]
+    );
+    const getGridFrame = useCallback(
+        (frameOrientation: GridOrientation) => {
+            const layout = getGridLayout({
+                orientation: frameOrientation,
                 gridRooms,
                 rooms,
                 positionedEvents,
@@ -196,40 +201,8 @@ export const GridViewComponent: FC<GridViewProps> = ({
                 availableHeight: isEmpty ? 0 : availableHeight,
                 roomWidthOverrides,
                 timelineHalfHours,
-            }),
-        [
-            availableHeight,
-            availableWidth,
-            gridRooms,
-            isEmpty,
-            orientation,
-            positionedEvents,
-            roomWidthOverrides,
-            rooms,
-            timelineHalfHours,
-        ]
-    );
-    const {
-        roomColumnWidths,
-        roomColumnOffsets,
-        resolvedRoomColumns,
-        timelineWidth,
-        horizontalGridWidth,
-        gridRows,
-        gridRowHeights,
-        gridRowOffsets,
-        gridBodyWidth,
-        gridBodyHeight,
-        gridLaneOffsetWidth,
-        gridLaneWidth,
-    } = gridLayout;
-    const gridDisplayItems = useMemo(
-        () => getGridDisplayItems(positionedEvents),
-        [positionedEvents]
-    );
-    const positionedItemLayouts = useMemo(
-        () =>
-            gridDisplayItems.map((item) => {
+            });
+            const items = gridDisplayItems.map((item) => {
                 const positionedEvent =
                     item.kind === "event"
                         ? item.value
@@ -254,15 +227,58 @@ export const GridViewComponent: FC<GridViewProps> = ({
                     item,
                     layout: getGridEventLayout(
                         positionedEvent,
-                        orientation,
+                        frameOrientation,
                         timelineStartMinute,
-                        gridLayout
+                        layout
                     ),
                     bounds,
                 };
-            }),
-        [gridDisplayItems, gridLayout, orientation, timelineStartMinute]
+            });
+
+            return { layout, laneLeft: layout.gridLaneOffsetWidth, items };
+        },
+        [
+            availableHeight,
+            availableWidth,
+            gridDisplayItems,
+            gridRooms,
+            isEmpty,
+            positionedEvents,
+            roomWidthOverrides,
+            rooms,
+            timelineHalfHours,
+            timelineStartMinute,
+        ]
     );
+    const gridItemsRef = useRef<HTMLDivElement>(null);
+    const ghostOrientation = useGridReflow({
+        containerRef: gridItemsRef,
+        orientation,
+        getFrame: getGridFrame,
+    });
+    const gridFrame = useMemo(() => getGridFrame(orientation), [getGridFrame, orientation]);
+    const ghostFrame = useMemo(
+        () =>
+            ghostOrientation === null
+                ? null
+                : { orientation: ghostOrientation, items: getGridFrame(ghostOrientation).items },
+        [getGridFrame, ghostOrientation]
+    );
+    const positionedItemLayouts = gridFrame.items;
+    const {
+        roomColumnWidths,
+        roomColumnOffsets,
+        resolvedRoomColumns,
+        timelineWidth,
+        horizontalGridWidth,
+        gridRows,
+        gridRowHeights,
+        gridRowOffsets,
+        gridBodyWidth,
+        gridBodyHeight,
+        gridLaneOffsetWidth,
+        gridLaneWidth,
+    } = gridFrame.layout;
     const overlap = useGridOverlapCluster({
         eventId: searchParams.get(SCHEDULE_QUERY_KEYS.overlap),
         events,
@@ -507,14 +523,25 @@ export const GridViewComponent: FC<GridViewProps> = ({
                                     ))}
                                 </>
                             )}
-                            <GridItems data-has-active={activeBounds !== null || undefined}>
-                                {positionedItemLayouts.map(({ item, layout, bounds }) =>
-                                    item.kind === "event" ? (
+                            <GridItems
+                                ref={gridItemsRef}
+                                data-has-active={activeBounds !== null || undefined}
+                            >
+                                {positionedItemLayouts.map(({ item, layout, bounds }, index) => {
+                                    const ghost = ghostFrame
+                                        ? {
+                                              layout: ghostFrame.items[index].layout,
+                                              orientation: ghostFrame.orientation,
+                                          }
+                                        : undefined;
+
+                                    return item.kind === "event" ? (
                                         <GridEventCardComponent
                                             key={item.value.event.id}
                                             event={item.value.event}
                                             layout={layout}
                                             orientation={orientation}
+                                            ghost={ghost}
                                             followScroll={followScroll}
                                             overlapping={item.value.laneCount > 1}
                                             {...getItemProps(bounds.id)}
@@ -525,13 +552,14 @@ export const GridViewComponent: FC<GridViewProps> = ({
                                             cluster={item.value}
                                             layout={layout}
                                             orientation={orientation}
+                                            ghost={ghost}
                                             expanded={overlap.isOpen(item.value)}
                                             controlsId={gridEventClusterDialogId}
                                             onOpen={overlap.open}
                                             {...getItemProps(bounds.id)}
                                         />
-                                    )
-                                )}
+                                    );
+                                })}
                             </GridItems>
                         </GridLane>
                         {isEmpty && (

@@ -143,4 +143,32 @@ describe("Components / GridEventCluster", () => {
         expect(bars.every((bar) => bar.getAttribute("height") === "25")).toBe(true);
         expect(bars.every((bar) => bar.getAttribute("width") === "100")).toBe(true);
     });
+
+    it("should fade previous look over new one", () => {
+        render(
+            <GridEventClusterComponent
+                cluster={cluster}
+                layout={{ top: 4, left: 8, width: 240, height: 140 }}
+                orientation={GridOrientation.Times}
+                ghost={{
+                    layout: { top: 4, left: 8, width: 120, height: 200 },
+                    orientation: GridOrientation.Rooms,
+                }}
+                active={false}
+                expanded={false}
+                controlsId="dialog-id"
+                onOpen={vi.fn()}
+                onHoverChange={vi.fn()}
+                onFocusChange={vi.fn()}
+            />
+        );
+
+        const [previous, current] = screen
+            .getAllByText("events overlap")
+            .map((label) => label.parentElement!);
+
+        expect(screen.getAllByRole("button")).toHaveLength(1);
+        expect(previous).toHaveAttribute("aria-hidden", "true");
+        expect(current).not.toHaveAttribute("aria-hidden");
+    });
 });

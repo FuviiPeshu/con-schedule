@@ -1,8 +1,14 @@
 import { Link } from "react-router-dom";
 import { css, styled } from "styled-components";
 
-import { lineClamp } from "../../styles/mixins";
-import { BORDER_WIDTH, TEXT_BLOCK_MAX_WIDTH, transition } from "../../styles/stylePrimitives";
+import { crossfade, lineClamp } from "../../styles/mixins";
+import type { Crossfade } from "../../styles/mixins";
+import {
+    BORDER_WIDTH,
+    DURATION,
+    TEXT_BLOCK_MAX_WIDTH,
+    transition,
+} from "../../styles/stylePrimitives";
 import { THEME } from "../../styles/theme";
 import { FONT_SIZE, textStyle } from "../../styles/typography";
 import type { FontSize } from "../../styles/typography";
@@ -118,6 +124,18 @@ export const GridEventCardLink = styled(Link)<{ $trackColor: string }>`
             transition: none;
         }
     }
+`;
+
+export const GridEventCardLayer = styled.div<{ $crossfade?: Crossfade }>`
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    ${({ $crossfade }) => $crossfade && crossfade($crossfade, DURATION.slow)}
+`;
+
+export const GridEventCardSheet = styled.div`
+    display: flex;
+    flex-direction: column;
 `;
 
 /** Text block that follows the vertical scroll (or horizontal in timeline mode) */

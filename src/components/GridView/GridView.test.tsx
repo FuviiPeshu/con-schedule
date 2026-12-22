@@ -8,6 +8,7 @@ import {
 } from "../../__mocks__/schedule.mocks";
 import type { EventSlot } from "../../api";
 import { GridOrientation } from "../../schedule.types";
+import { DURATION } from "../../styles/stylePrimitives";
 import { STORAGE_KEYS } from "../../utils/storage.utils";
 import { FloatingActionsContext } from "../ScrollToTopCorner";
 import { GridViewComponent } from "./GridView.component";
@@ -78,7 +79,7 @@ describe("Components / GridView", () => {
         onResetView,
     };
 
-    const renderGrid = ({
+    const buildGrid = ({
         events = [opening, secondRoom, lounge],
         filteredEvents = events,
         orientation = GridOrientation.Rooms,
@@ -96,35 +97,44 @@ describe("Components / GridView", () => {
         resetVersion?: number;
         roomsDialogOpen?: boolean;
         entry?: string;
-    } = {}) =>
-        render(
-            <FloatingActionsContext
-                value={{
-                    scrollPanel: null,
-                    setScrollPanel: vi.fn(),
-                    plain: true,
-                    setPlain: vi.fn(),
-                    controlsRow: corner,
-                    setControlsRow: vi.fn(),
-                }}
-            >
-                <MemoryRouter initialEntries={[entry]}>
-                    <GridViewComponent
-                        events={events}
-                        filteredEvents={filteredEvents}
-                        scheduleContentRef={{ current: null }}
-                        updateSearchParams={updateSearchParams}
-                        orientation={orientation}
-                        followScroll={followScroll}
-                        defaultFollowScroll={defaultFollowScroll}
-                        resetVersion={resetVersion}
-                        gridSettings={{ ...gridSettings, followScroll }}
-                        roomsDialogOpen={roomsDialogOpen}
-                        onRoomsDialogClose={onRoomsDialogClose}
-                    />
-                </MemoryRouter>
-            </FloatingActionsContext>
-        );
+    } = {}) => (
+        <FloatingActionsContext
+            value={{
+                scrollPanel: null,
+                setScrollPanel: vi.fn(),
+                plain: true,
+                setPlain: vi.fn(),
+                controlsRow: corner,
+                setControlsRow: vi.fn(),
+            }}
+        >
+            <MemoryRouter initialEntries={[entry]}>
+                <GridViewComponent
+                    events={events}
+                    filteredEvents={filteredEvents}
+                    scheduleContentRef={{ current: null }}
+                    updateSearchParams={updateSearchParams}
+                    orientation={orientation}
+                    followScroll={followScroll}
+                    defaultFollowScroll={defaultFollowScroll}
+                    resetVersion={resetVersion}
+                    gridSettings={{ ...gridSettings, followScroll }}
+                    roomsDialogOpen={roomsDialogOpen}
+                    onRoomsDialogClose={onRoomsDialogClose}
+                />
+            </MemoryRouter>
+        </FloatingActionsContext>
+    );
+
+    const renderGrid = (options: Parameters<typeof buildGrid>[0] = {}) => {
+        const view = render(buildGrid(options));
+
+        return {
+            ...view,
+            switchOrientation: (orientation: GridOrientation) =>
+                view.rerender(buildGrid({ ...options, orientation })),
+        };
+    };
 
     const mockViewportOverflow = (overflowing: boolean) => {
         vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (
@@ -539,6 +549,77 @@ describe("Components / GridView", () => {
         renderGrid({ orientation: GridOrientation.Times });
 
         expect(pageElements.openingEventLink).toBeInTheDocument();
+    });
+
+    describe("orientation change animation", () => {
+        const animate = vi.fn(() => ({ cancel: vi.fn() }));
+
+        beforeEach(() => {
+            vi.useFakeTimers();
+            animate.mockClear();
+            Object.defineProperty(Element.prototype, "animate", {
+                configurable: true,
+                writable: true,
+                value: animate,
+            });
+        });
+
+        afterEach(() => {
+            Reflect.deleteProperty(Element.prototype, "animate");
+            vi.useRealTimers();
+            vi.unstubAllGlobals();
+        });
+
+        it("should morph event cards while their old content transitions", () => {
+            const { switchOrientation } = renderGrid();
+            const { width: roomsWidth } = pageElements.openingEventLink.style;
+
+            switchOrientation(GridOrientation.Times);
+
+            const card = pageElements.openingEventLink;
+
+            expect(animate.mock.contexts).toContain(card);
+            expect(animate.mock.contexts).toContain(pageElements.secondRoomEventLink);
+            expect(card.style.width).not.toBe(roomsWidth);
+            expect(within(card).getAllByText(opening.title)).toHaveLength(2);
+
+            act(() => vi.advanceTimersByTime(DURATION.slow));
+
+            expect(within(card).getAllByText(opening.title)).toHaveLength(1);
+        });
+
+        it("should swap labels and lines at once", () => {
+            const { switchOrientation } = renderGrid();
+
+            expect(
+                screen.getByRole("button", { name: "Resize Auditorium column" })
+            ).toBeInTheDocument();
+
+            switchOrientation(GridOrientation.Times);
+
+            expect(
+                screen.queryByRole("button", { name: "Resize Auditorium column" })
+            ).not.toBeInTheDocument();
+        });
+
+        it("should not animate when orientation stays the same", () => {
+            const { switchOrientation } = renderGrid();
+
+            switchOrientation(GridOrientation.Rooms);
+
+            expect(animate).not.toHaveBeenCalled();
+        });
+
+        it("should take new size at once for reduced motion", () => {
+            vi.stubGlobal("matchMedia", () => ({ matches: true }));
+            const { switchOrientation } = renderGrid();
+            const { width: roomsWidth } = pageElements.openingEventLink.style;
+
+            switchOrientation(GridOrientation.Times);
+
+            expect(animate).not.toHaveBeenCalled();
+            expect(pageElements.openingEventLink.style.width).not.toBe(roomsWidth);
+        });
     });
 
     it("should hide and show rooms from visible rooms dialog", () => {

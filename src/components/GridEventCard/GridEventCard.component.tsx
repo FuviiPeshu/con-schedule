@@ -8,7 +8,9 @@ import {
     writeOverflowRow,
 } from "../../hooks/useOverflowItems";
 import { GridOrientation } from "../../schedule.types";
-import type { GridEventLayout } from "../../utils/gridLayout.utils";
+import type { Crossfade } from "../../styles/mixins";
+import { BORDER_WIDTH } from "../../styles/stylePrimitives";
+import type { GridEventLayout, GridItemGhost } from "../../utils/gridLayout.utils";
 import { scheduleLayoutJob } from "../../utils/layoutBatch.utils";
 import { getEventLinkProps } from "../../utils/navigation.utils";
 import {
@@ -22,8 +24,10 @@ import {
     GridEventCardAbstract,
     GridEventCardContent,
     GridEventCardFooter,
+    GridEventCardLayer,
     GridEventCardLink,
     GridEventCardMeta,
+    GridEventCardSheet,
     GridEventCardTime,
     GridEventCardTitle,
 } from "./GridEventCard.styled";
@@ -33,6 +37,8 @@ interface GridEventCardProps {
     event: EventSlot;
     layout: GridEventLayout;
     orientation: GridOrientation;
+    /** Previous look kept for transition */
+    ghost?: GridItemGhost;
     followScroll: boolean;
     overlapping: boolean;
     active: boolean;
@@ -40,6 +46,16 @@ interface GridEventCardProps {
     onFocusChange?: (active: boolean) => void;
 }
 
+interface GridEventCardBodyProps {
+    event: EventSlot;
+    layout: GridEventLayout;
+    orientation: GridOrientation;
+    followScroll: boolean;
+    overlapping: boolean;
+    crossfade?: Crossfade;
+}
+
+const BORDER_PX = Number.parseInt(BORDER_WIDTH.base, 10);
 const STICKY_CONTENT_MIN_HEIGHT = 160;
 const STICKY_CONTENT_MIN_WIDTH = 240;
 const LINE_HEIGHT_ROUNDING_TOLERANCE_PX = 0.2; // tolerance for minor differences between computed line-height and measured row height
@@ -58,17 +74,14 @@ const getDensity = ({ width, height }: GridEventLayout): GridEventCardDensity =>
     return height < 104 ? "compact" : "full";
 };
 
-export const GridEventCardComponent = ({
+const GridEventCardBody = ({
     event,
     layout,
     orientation,
     followScroll,
     overlapping,
-    active,
-    onHoverChange,
-    onFocusChange,
-}: GridEventCardProps) => {
-    const location = useLocation();
+    crossfade,
+}: GridEventCardBodyProps) => {
     const contentRef = useRef<HTMLDivElement>(null);
     const footerRef = useRef<HTMLDivElement>(null);
 
@@ -89,9 +102,10 @@ export const GridEventCardComponent = ({
      */
     useLayoutEffect(() => {
         const content = contentRef.current;
-        const card = content?.parentElement;
+        const sheet = content?.parentElement;
+        const card = sheet?.parentElement?.parentElement; // text starts at its border
 
-        if (!content || !card) {
+        if (!content || !sheet || !card) {
             return;
         }
 
@@ -126,7 +140,8 @@ export const GridEventCardComponent = ({
 
         // Reads every size or null when the card has no layout (e.g. hidden)
         const measure = () => {
-            const { clientHeight, clientLeft, clientTop, clientWidth } = card;
+            const { clientHeight, clientWidth } = sheet;
+            const { clientLeft, clientTop } = card;
 
             if (clientHeight === 0 && clientWidth === 0) {
                 return null;
@@ -286,6 +301,56 @@ export const GridEventCardComponent = ({
     ]);
 
     return (
+        <GridEventCardLayer aria-hidden={crossfade === "out" || undefined} $crossfade={crossfade}>
+            <GridEventCardSheet
+                style={{
+                    width: layout.width - 2 * BORDER_PX,
+                    height: layout.height - 2 * BORDER_PX,
+                }}
+            >
+                <GridEventCardContent
+                    ref={contentRef}
+                    $density={density}
+                    $followHorizontal={followHorizontal}
+                >
+                    <GridEventCardTime $overlapping={overlapping} $withAbstract={showAbstract}>
+                        {timeRange}
+                    </GridEventCardTime>
+                    <GridEventCardTitle $density={density}>{event.title}</GridEventCardTitle>
+                    {showAbstract && <GridEventCardAbstract>{abstract}</GridEventCardAbstract>}
+                </GridEventCardContent>
+                {showMeta && (
+                    <GridEventCardFooter
+                        ref={footerRef}
+                        $density={density}
+                        $followHorizontal={followHorizontal}
+                    >
+                        <GridEventCardMeta>
+                            <OverflowItemsComponent items={metaItems} managed />
+                        </GridEventCardMeta>
+                    </GridEventCardFooter>
+                )}
+            </GridEventCardSheet>
+        </GridEventCardLayer>
+    );
+};
+
+export const GridEventCardComponent = ({
+    event,
+    layout,
+    orientation,
+    ghost,
+    followScroll,
+    overlapping,
+    active,
+    onHoverChange,
+    onFocusChange,
+}: GridEventCardProps) => {
+    const location = useLocation();
+    const timeRange = getGridEventTimeRange(event);
+    const body = { event, followScroll, overlapping };
+
+    return (
         <GridEventCardLink
             {...getEventLinkProps(event.id, location.search)}
             aria-label={`${timeRange} ${event.title}`}
@@ -300,28 +365,22 @@ export const GridEventCardComponent = ({
             onBlur={() => onFocusChange?.(false)}
             $trackColor={event.track.color}
         >
-            <GridEventCardContent
-                ref={contentRef}
-                $density={density}
-                $followHorizontal={followHorizontal}
-            >
-                <GridEventCardTime $overlapping={overlapping} $withAbstract={showAbstract}>
-                    {timeRange}
-                </GridEventCardTime>
-                <GridEventCardTitle $density={density}>{event.title}</GridEventCardTitle>
-                {showAbstract && <GridEventCardAbstract>{abstract}</GridEventCardAbstract>}
-            </GridEventCardContent>
-            {showMeta && (
-                <GridEventCardFooter
-                    ref={footerRef}
-                    $density={density}
-                    $followHorizontal={followHorizontal}
-                >
-                    <GridEventCardMeta>
-                        <OverflowItemsComponent items={metaItems} managed />
-                    </GridEventCardMeta>
-                </GridEventCardFooter>
+            {ghost && (
+                <GridEventCardBody
+                    key={ghost.orientation}
+                    {...body}
+                    layout={ghost.layout}
+                    orientation={ghost.orientation}
+                    crossfade="out"
+                />
             )}
+            <GridEventCardBody
+                key={orientation}
+                {...body}
+                layout={layout}
+                orientation={orientation}
+                crossfade={ghost ? "in" : undefined}
+            />
         </GridEventCardLink>
     );
 };

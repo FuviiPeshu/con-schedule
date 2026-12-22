@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { StrictMode, useRef } from "react";
 import { act, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -158,6 +158,22 @@ describe("Hooks / useGridGridInteractions", () => {
 
     it("should expose the horizontal scroll offset to timeline cards", async () => {
         render(<Harness orientation={GridOrientation.Times} />);
+
+        fireEvent.click(screen.getByRole("button", { name: "Set horizontal scroll" }));
+
+        await waitFor(() =>
+            expect(
+                screen.getByTestId("grid-lane").style.getPropertyValue("--grid-visible-left")
+            ).toBe("240px")
+        );
+    });
+
+    it("should keep tracking the scroll offset when effects are re-run in strict mode", async () => {
+        render(
+            <StrictMode>
+                <Harness orientation={GridOrientation.Times} />
+            </StrictMode>
+        );
 
         fireEvent.click(screen.getByRole("button", { name: "Set horizontal scroll" }));
 

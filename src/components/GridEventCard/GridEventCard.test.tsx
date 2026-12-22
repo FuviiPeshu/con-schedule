@@ -14,6 +14,8 @@ const eventWithOneSpeaker: EventSlot = {
     tags: [],
 };
 
+const isSheet = (element: Element) => element.parentElement?.parentElement?.tagName === "A";
+
 const renderCard = (
     width: number,
     height: number,
@@ -56,6 +58,69 @@ describe("Components / GridEventCard", () => {
         vi.restoreAllMocks();
     });
 
+    describe("cross-fade of previous look", () => {
+        const renderWithGhost = (withGhost: boolean) => (
+            <MemoryRouter>
+                <GridEventCardComponent
+                    event={EXAMPLE_EVENT_MOCK_DATA}
+                    layout={{ top: 4, left: 8, width: 288, height: 112 }}
+                    orientation={withGhost ? GridOrientation.Times : GridOrientation.Rooms}
+                    ghost={
+                        withGhost
+                            ? {
+                                  layout: { top: 4, left: 8, width: 120, height: 200 },
+                                  orientation: GridOrientation.Rooms,
+                              }
+                            : undefined
+                    }
+                    overlapping={false}
+                    active={false}
+                    followScroll
+                />
+            </MemoryRouter>
+        );
+
+        it("should lay previous look over the new one", () => {
+            render(renderWithGhost(true));
+
+            const [previous, current] = screen
+                .getAllByText(EXAMPLE_EVENT_MOCK_DATA.title)
+                .map((title) => title.closest("[aria-hidden]"));
+
+            expect(previous).toHaveAttribute("aria-hidden", "true");
+            expect(current).toBeNull();
+        });
+
+        it("should keep the same previous content element when it starts fading", () => {
+            const { rerender } = render(renderWithGhost(false));
+            const before = screen.getByText(EXAMPLE_EVENT_MOCK_DATA.title).parentElement;
+
+            rerender(renderWithGhost(true));
+
+            expect(before).toBeInTheDocument();
+            expect(before?.closest("[aria-hidden]")).toHaveAttribute("aria-hidden", "true");
+        });
+
+        it("should leave single look once ghost one is gone", () => {
+            const { rerender } = render(renderWithGhost(true));
+
+            rerender(
+                <MemoryRouter>
+                    <GridEventCardComponent
+                        event={EXAMPLE_EVENT_MOCK_DATA}
+                        layout={{ top: 4, left: 8, width: 288, height: 112 }}
+                        orientation={GridOrientation.Times}
+                        overlapping={false}
+                        active={false}
+                        followScroll
+                    />
+                </MemoryRouter>
+            );
+
+            expect(screen.getAllByText(EXAMPLE_EVENT_MOCK_DATA.title)).toHaveLength(1);
+        });
+    });
+
     it("should let text of tall card slide through its free space while scrolling", () => {
         vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(416);
         vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (
@@ -85,7 +150,7 @@ describe("Components / GridEventCard", () => {
         vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (
             this: Element
         ) {
-            return this.tagName === "A" ? 640 : 0;
+            return isSheet(this) ? 640 : 0;
         });
         vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(130);
 
@@ -114,7 +179,7 @@ describe("Components / GridEventCard", () => {
         vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (
             this: Element
         ) {
-            return this.tagName === "A" ? 640 : 0;
+            return isSheet(this) ? 640 : 0;
         });
         vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (
             this: HTMLElement
@@ -268,7 +333,9 @@ describe("Components / GridEventCard", () => {
         const ROW_HEIGHT = 20;
         const PADDING = 4; // padding of footer around its rows
 
-        const getFooter = () => screen.getByRole("link").lastElementChild as HTMLElement;
+        const getSheet = () =>
+            Array.from(screen.getByRole("link").querySelectorAll("*")).find(isSheet)!;
+        const getFooter = () => getSheet().lastElementChild as HTMLElement;
         const getOverflowRow = () => getFooter().firstElementChild!.firstElementChild!;
         const isHidden = (label: string) => screen.getByText(label).hasAttribute("hidden");
 
@@ -379,7 +446,7 @@ describe("Components / GridEventCard", () => {
             vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (
                 this: Element
             ) {
-                return this.tagName === "A" ? 640 : 0;
+                return isSheet(this) ? 640 : 0;
             });
             vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(function (
                 this: HTMLElement

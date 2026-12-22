@@ -1,10 +1,40 @@
-import { css } from "styled-components";
+import { css, keyframes } from "styled-components";
 
 import { MEDIA } from "./media";
 import { BORDER_WIDTH } from "./stylePrimitives";
 import { THEME } from "./theme";
 import { FONT_SIZE } from "./typography";
 import type { FontSize } from "./typography";
+
+const crossfadeIn = keyframes`
+    0%,
+    25% {
+        opacity: 0;
+    }
+
+    75%,
+    100% {
+        opacity: 1;
+    }
+`;
+
+const crossfadeOut = keyframes`
+    0% {
+        opacity: 1;
+    }
+
+    40%,
+    100% {
+        opacity: 0;
+    }
+`;
+
+export type Crossfade = "in" | "out";
+
+export const crossfade = (role: Crossfade, durationMs: number) => css`
+    animation: ${role === "in" ? crossfadeIn : crossfadeOut} ${durationMs}ms ease-in-out both;
+    ${role === "out" && "pointer-events: none;"}
+`;
 
 export const ellipsis = css`
     overflow: hidden;
