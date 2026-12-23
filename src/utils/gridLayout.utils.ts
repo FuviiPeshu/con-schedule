@@ -45,7 +45,6 @@ export type GridLayout = {
     timelineHeight: number;
     roomColumnWidths: number[];
     roomColumnOffsets: number[];
-    resolvedRoomColumns: string;
     gridWidth: number;
     timelineWidth: number;
     alternateGridWidth: number;
@@ -222,6 +221,7 @@ interface GridLayoutParams {
     availableHeight: number;
     roomWidthOverrides: Record<string, number>;
     timelineHalfHours: number;
+    collapsedRooms?: ReadonlySet<string>;
 }
 
 /** Computes layout for the grid including room column widths and offsets */
@@ -234,10 +234,13 @@ export const getGridLayout = ({
     availableHeight,
     roomWidthOverrides,
     timelineHalfHours,
+    collapsedRooms = new Set(),
 }: GridLayoutParams): GridLayout => {
     const timelineHeight = Math.max(timelineHalfHours * GRID_HALF_CELL_HEIGHT, availableHeight);
-    const baseRoomWidths = gridRooms.map(
-        (room) => roomWidthOverrides[room.value] ?? ROOM_COLUMN_MIN_WIDTH
+    const baseRoomWidths = gridRooms.map((room) =>
+        collapsedRooms.has(room.value)
+            ? 0
+            : (roomWidthOverrides[room.value] ?? ROOM_COLUMN_MIN_WIDTH)
     );
     const realRoomsWidth = baseRoomWidths.reduce(
         (total, width, roomIndex) => (gridRooms[roomIndex].placeholder ? total : total + width),
@@ -272,13 +275,12 @@ export const getGridLayout = ({
         availableWidth - GRID_ROOM_LABEL_WIDTH
     );
     const alternateGridWidth = GRID_ROOM_LABEL_WIDTH + timelineWidth;
-    const minimumRoomRowCount = Math.max(
-        rooms.length,
-        Math.ceil(availableHeight / GRID_ROOM_ROW_HEIGHT)
-    );
+    const openRoomCount = rooms.filter((room) => !collapsedRooms.has(room.value)).length;
+    const placeholderRowCount =
+        Math.max(openRoomCount, Math.ceil(availableHeight / GRID_ROOM_ROW_HEIGHT)) - openRoomCount;
     const gridRows: GridRoomRow[] = [
         ...rooms,
-        ...Array.from({ length: minimumRoomRowCount - rooms.length }, (_, index) => ({
+        ...Array.from({ length: placeholderRowCount }, (_, index) => ({
             value: `__empty-room-row-${index}`,
             label: "",
             placeholder: true,
@@ -294,14 +296,18 @@ export const getGridLayout = ({
             1
         )
     );
-    const minimumGridRowHeights = gridRows.map((_, rowIndex) =>
-        rowIndex < rooms.length
+    const minimumGridRowHeights = gridRows.map((row, rowIndex) => {
+        if (collapsedRooms.has(row.value)) {
+            return 0;
+        }
+
+        return rowIndex < rooms.length
             ? Math.max(
                   GRID_ROOM_ROW_HEIGHT,
                   roomLaneCounts[rowIndex] * GRID_MINIMUM_EVENT_LANE_HEIGHT
               )
-            : GRID_ROOM_ROW_HEIGHT
-    );
+            : GRID_ROOM_ROW_HEIGHT;
+    });
     const minimumGridBodyHeight = minimumGridRowHeights
         .slice(0, rooms.length)
         .reduce((total, height) => total + height, 0);
@@ -336,7 +342,6 @@ export const getGridLayout = ({
         timelineHeight,
         roomColumnWidths,
         roomColumnOffsets,
-        resolvedRoomColumns: `${TIME_COLUMN_WIDTH}px ${roomColumnWidths.map((width) => `${width}px`).join(" ")}`,
         gridWidth,
         timelineWidth,
         alternateGridWidth,
@@ -361,10 +366,10 @@ export const getGridEventLayout = (
     layout: GridLayout
 ): GridEventLayout => {
     const laneCount = Math.max(1, event.laneCount);
+    const laneHeight = layout.gridRowHeights[event.roomIndex] / laneCount;
 
     if (orientation === GridOrientation.Rooms) {
         const laneWidth = layout.roomColumnWidths[event.roomIndex] / laneCount;
-
         return {
             top:
                 ((event.startMinute - timelineStartMinute) / 60) * GRID_CELL_HEIGHT +
@@ -376,18 +381,15 @@ export const getGridEventLayout = (
                 layout.roomColumnOffsets[event.roomIndex] +
                 event.laneIndex * laneWidth +
                 GRID_EVENT_MARGIN,
-            width: laneWidth - GRID_EVENT_MARGIN * 2,
+            width: Math.max(0, laneWidth - GRID_EVENT_MARGIN * 2),
         };
     }
-
-    const laneHeight = layout.gridRowHeights[event.roomIndex] / laneCount;
-
     return {
         top:
             layout.gridRowOffsets[event.roomIndex] +
             event.laneIndex * laneHeight +
             GRID_EVENT_MARGIN,
-        height: laneHeight - GRID_EVENT_MARGIN * 2,
+        height: Math.max(0, laneHeight - GRID_EVENT_MARGIN * 2),
         left:
             ((event.startMinute - timelineStartMinute) / 30) * GRID_HALF_HOUR_WIDTH +
             GRID_EVENT_MARGIN,

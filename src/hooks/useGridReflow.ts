@@ -2,11 +2,9 @@ import { useLayoutEffect, useState } from "react";
 import type { RefObject } from "react";
 
 import type { GridOrientation } from "../schedule.types";
-import { DURATION } from "../styles/stylePrimitives";
+import { DURATION, EASING } from "../styles/stylePrimitives";
 import { prefersReducedMotion } from "../utils/dom.utils";
 import type { GridEventLayout } from "../utils/gridLayout.utils";
-
-const REFLOW_EASING = "cubic-bezier(0.4, 0, 0.2, 1)";
 
 interface GridReflowFrame {
     laneLeft: number;
@@ -58,7 +56,7 @@ const playReflow = (
         animations.push(
             element.animate([getBoxKeyframe(start), getBoxKeyframe(layout)], {
                 duration: DURATION.slow,
-                easing: REFLOW_EASING,
+                easing: EASING.morph,
             })
         );
     });

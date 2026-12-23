@@ -14,7 +14,7 @@ const pageElements = {
     get compactViewCheckbox() {
         return screen.getByRole("checkbox", { name: "Compact" });
     },
-    get compactViewCheckboxIfPresent() {
+    get compactViewCheckboxQuery() {
         return screen.queryByRole("checkbox", { name: "Compact" });
     },
     get gridSettingsButton() {
@@ -92,7 +92,7 @@ describe("Components / ScheduleViewControls", () => {
     it("should swap compact option for grid settings in grid view", () => {
         const { gridSettings } = setup(ScheduleView.Grid);
 
-        expect(pageElements.compactViewCheckboxIfPresent).not.toBeInTheDocument();
+        expect(pageElements.compactViewCheckboxQuery).not.toBeInTheDocument();
         expect(pageElements.gridSettingsButton).toHaveTextContent("Settings");
         expect(pageElements.gridSettingsButton.parentElement).toHaveStyle({
             alignSelf: "flex-end",
@@ -139,7 +139,7 @@ describe("Components / ScheduleViewControls", () => {
     it("should show grid settings without label when panel is collapsed in grid view", () => {
         setup(ScheduleView.Grid, ListDisplayMode.Full, true);
 
-        expect(pageElements.compactViewCheckboxIfPresent).not.toBeInTheDocument();
+        expect(pageElements.compactViewCheckboxQuery).not.toBeInTheDocument();
         expect(pageElements.gridSettingsButton).not.toHaveTextContent("Settings");
         expect(pageElements.gridSettingsButton.parentElement).not.toHaveStyle({
             alignSelf: "flex-end",

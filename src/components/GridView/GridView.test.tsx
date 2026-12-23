@@ -33,7 +33,7 @@ const pageElements = {
             name: "16:50 - 17:20 (30m) Second room event",
         });
     },
-    get secondRoomEventLinkIfPresent() {
+    get secondRoomEventLinkQuery() {
         return screen.queryByRole("link", {
             name: "16:50 - 17:20 (30m) Second room event",
         });
@@ -50,6 +50,35 @@ const pageElements = {
     get hideAuditoriumButton() {
         return screen.getByRole("button", { name: "Hide Auditorium" });
     },
+    get overlapClusterButton() {
+        return screen.getByRole("button", {
+            name: "4 overlapping events, 16:50 - 17:20",
+        });
+    },
+    get overlappingEventsDialog() {
+        return screen.getByRole("dialog", { name: "4 overlapping events" });
+    },
+    get visibleRoomsDialog() {
+        return screen.getByRole("dialog", { name: "Visible rooms" });
+    },
+    get secondRoomVisibilityCheckbox() {
+        return screen.getByRole("checkbox", { name: "Second Room" });
+    },
+    get resizeAuditoriumButton() {
+        return screen.getByRole("button", { name: "Resize Auditorium column" });
+    },
+    get resizeAuditoriumButtonQuery() {
+        return screen.queryByRole("button", { name: "Resize Auditorium column" });
+    },
+    get resetViewButton() {
+        return screen.getByRole("button", { name: "Reset view" });
+    },
+    get scrollGridToLeftButton() {
+        return screen.getByRole("button", { name: "Scroll grid to left" });
+    },
+    get scrollGridToLeftButtonQuery() {
+        return screen.queryByRole("button", { name: "Scroll grid to left" });
+    },
     get gridViewport() {
         return screen.getByTestId("grid-grid-viewport");
     },
@@ -64,6 +93,34 @@ const readUpdateParams = (updateSearchParams: ReturnType<typeof vi.fn>, query = 
 const focusWithKeyboard = (element: HTMLElement) => {
     fireEvent.keyDown(document.body, { key: "Tab" });
     act(() => element.focus());
+};
+
+let animationFrames = new Map<number, FrameRequestCallback>();
+let nextAnimationFrameId = 1;
+
+const mockAnimationFrames = () => {
+    animationFrames = new Map();
+    nextAnimationFrameId = 1;
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+        const id = nextAnimationFrameId++;
+        animationFrames.set(id, callback);
+        return id;
+    });
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id) => {
+        animationFrames.delete(id);
+    });
+};
+
+const runNextAnimationFrame = () => {
+    const callbacks = [...animationFrames.values()];
+    animationFrames.clear();
+
+    act(() => callbacks.forEach((callback) => callback(0)));
+};
+
+const runRoomTransitionFrames = () => {
+    runNextAnimationFrame();
+    runNextAnimationFrame();
 };
 
 describe("Components / GridView", () => {
@@ -201,14 +258,51 @@ describe("Components / GridView", () => {
     });
 
     it("should hide room from its header without listing it on the page", () => {
+        vi.useFakeTimers();
         renderGrid();
+        mockAnimationFrames();
 
         fireEvent.click(pageElements.hideSecondRoomButton);
+        runRoomTransitionFrames();
+        act(() => vi.advanceTimersByTime(DURATION.slow));
 
-        expect(pageElements.secondRoomEventLinkIfPresent).not.toBeInTheDocument();
+        expect(pageElements.secondRoomEventLinkQuery).not.toBeInTheDocument();
         expect(pageElements.openingEventLink).toBeInTheDocument();
         expect(screen.queryByText("Hidden rooms")).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Show Second Room" })).not.toBeInTheDocument();
+        vi.useRealTimers();
+    });
+
+    it("should collapse hidden room before removing it", () => {
+        vi.useFakeTimers();
+        renderGrid();
+        mockAnimationFrames();
+        const link = pageElements.secondRoomEventLink;
+        const header = screen.getByTitle("Second Room");
+
+        fireEvent.click(pageElements.hideSecondRoomButton);
+
+        expect(header).toHaveAttribute("data-changing");
+        expect(header).not.toHaveAttribute("data-collapsing");
+        expect(link).not.toHaveAttribute("data-collapsing");
+
+        runNextAnimationFrame();
+
+        expect(link).not.toHaveAttribute("data-collapsing");
+
+        runNextAnimationFrame();
+
+        expect(link).toHaveAttribute("data-collapsing");
+        expect(link).toHaveAttribute("inert");
+        expect(link.style.width).toBe("0px");
+        expect(header).toHaveStyle({ width: "0px" });
+        expect(pageElements.openingEventLink).not.toHaveAttribute("data-collapsing");
+
+        act(() => vi.advanceTimersByTime(DURATION.slow));
+
+        expect(link).not.toBeInTheDocument();
+        expect(screen.queryByTitle("Second Room")).not.toBeInTheDocument();
+        vi.useRealTimers();
     });
 
     it("should collapse simultaneous events from the same room into overlap cluster", () => {
@@ -221,11 +315,7 @@ describe("Components / GridView", () => {
         renderGrid({ events: denseEvents });
 
         expect(screen.queryByText("Simultaneous event 1")).not.toBeInTheDocument();
-        fireEvent.click(
-            screen.getByRole("button", {
-                name: "4 overlapping events, 16:50 - 17:20",
-            })
-        );
+        fireEvent.click(pageElements.overlapClusterButton);
 
         expect(readUpdateParams(updateSearchParams, "date=2026-08-20").get("overlap")).toBe("800");
     });
@@ -239,11 +329,9 @@ describe("Components / GridView", () => {
 
         renderGrid({ events: denseEvents, entry: "/?date=2026-08-20&overlap=802" });
 
-        const dialog = screen.getByRole("dialog", { name: "4 overlapping events" });
+        const dialog = pageElements.overlappingEventsDialog;
         expect(within(dialog).getAllByRole("link")).toHaveLength(4);
-        expect(
-            screen.getByRole("button", { name: "4 overlapping events, 16:50 - 17:20" })
-        ).toHaveAttribute("aria-expanded", "true");
+        expect(pageElements.overlapClusterButton).toHaveAttribute("aria-expanded", "true");
 
         fireEvent.click(screen.getByRole("button", { name: "Close overlapping events" }));
 
@@ -262,7 +350,7 @@ describe("Components / GridView", () => {
 
         renderGrid({ events: denseEvents, entry: "/?date=2026-08-20&overlap=800" });
 
-        const dialog = screen.getByRole("dialog", { name: "4 overlapping events" });
+        const dialog = pageElements.overlappingEventsDialog;
         expect(within(dialog).getAllByRole("link")).toHaveLength(4);
         expect(within(dialog).getByText("Hidden-room event 4")).toBeInTheDocument();
     });
@@ -280,7 +368,7 @@ describe("Components / GridView", () => {
             entry: "/?date=2026-08-20&overlap=810",
         });
 
-        const dialog = screen.getByRole("dialog", { name: "4 overlapping events" });
+        const dialog = pageElements.overlappingEventsDialog;
         expect(within(dialog).getAllByRole("link")).toHaveLength(4);
         expect(within(dialog).getByText("Filtered event 4")).toBeInTheDocument();
     });
@@ -298,7 +386,7 @@ describe("Components / GridView", () => {
             entry: "/?date=2026-08-20&overlap=821",
         });
 
-        const dialog = screen.getByRole("dialog", { name: "4 overlapping events" });
+        const dialog = pageElements.overlappingEventsDialog;
         expect(within(dialog).getAllByRole("link")).toHaveLength(4);
         expect(within(dialog).getByText("Partially filtered event 4")).toBeInTheDocument();
     });
@@ -311,12 +399,10 @@ describe("Components / GridView", () => {
         }));
         renderGrid({ events: denseEvents });
 
-        const cluster = screen.getByRole("button", {
-            name: "4 overlapping events, 16:50 - 17:20",
-        });
+        const cluster = pageElements.overlapClusterButton;
         fireEvent.mouseEnter(cluster);
 
-        const roomLabel = screen.getByText("Auditorium").closest("div");
+        const roomLabel = screen.getByTitle("Auditorium");
         expect(roomLabel).toHaveAttribute("data-highlighted", "true");
         expect(screen.getByText("16:00")).toHaveAttribute("data-highlighted", "true");
         expect(screen.getByText("18:00")).toHaveAttribute("data-highlighted", "true");
@@ -328,9 +414,14 @@ describe("Components / GridView", () => {
     });
 
     it("should keep empty grid and show correct message when every room of the day is hidden", () => {
+        vi.useFakeTimers();
         renderGrid({ events: [opening], entry: "/?date=2026-08-20" });
+        mockAnimationFrames();
 
         fireEvent.click(pageElements.hideAuditoriumButton);
+        runRoomTransitionFrames();
+        act(() => vi.advanceTimersByTime(DURATION.slow));
+        vi.useRealTimers();
 
         expect(
             screen.getByText("All rooms are hidden. Open Grid settings to show some of them.")
@@ -342,7 +433,7 @@ describe("Components / GridView", () => {
     it("should resize room column from its header handle with the keyboard", () => {
         renderGrid();
 
-        const handle = screen.getByRole("button", { name: "Resize Auditorium column" });
+        const handle = pageElements.resizeAuditoriumButton;
         fireEvent.keyDown(handle, { key: "ArrowRight" });
 
         const storedWidths = JSON.parse(
@@ -368,7 +459,7 @@ describe("Components / GridView", () => {
     it("should highlight event's room and time labels while hovering", () => {
         renderGrid();
 
-        const roomLabel = screen.getByText("Auditorium").closest("div");
+        const roomLabel = screen.getByTitle("Auditorium");
         fireEvent.mouseEnter(pageElements.openingEventLink);
 
         expect(roomLabel).toHaveAttribute("data-highlighted", "true");
@@ -388,10 +479,7 @@ describe("Components / GridView", () => {
         focusWithKeyboard(pageElements.openingEventLink);
         fireEvent.mouseLeave(pageElements.openingEventLink);
 
-        expect(screen.getByText("Auditorium").closest("div")).toHaveAttribute(
-            "data-highlighted",
-            "true"
-        );
+        expect(screen.getByTitle("Auditorium")).toHaveAttribute("data-highlighted", "true");
         expect(screen.getByText("18:00")).toHaveAttribute("data-highlighted", "true");
 
         act(() => pageElements.openingEventLink.blur());
@@ -466,7 +554,7 @@ describe("Components / GridView", () => {
     it("should show reset disabled in the corner at defaults", () => {
         renderGrid();
 
-        const resetButton = screen.getByRole("button", { name: "Reset view" });
+        const resetButton = pageElements.resetViewButton;
         expect(resetButton).toBeDisabled();
         expect(resetButton.parentElement).toHaveStyle({ position: "sticky", left: "0px" });
         expect(resetButton).toHaveTextContent("Reset");
@@ -480,7 +568,7 @@ describe("Components / GridView", () => {
         );
         renderGrid();
 
-        const resetButton = screen.getByRole("button", { name: "Reset view" });
+        const resetButton = pageElements.resetViewButton;
         expect(resetButton).toBeEnabled();
         expect(resetButton.parentElement).toHaveStyle({ position: "sticky", left: "0px" });
 
@@ -492,7 +580,7 @@ describe("Components / GridView", () => {
     it("should enable reset for timeline orientation and pin it in the corner", () => {
         renderGrid({ orientation: GridOrientation.Times });
 
-        const resetButton = screen.getByRole("button", { name: "Reset view" });
+        const resetButton = pageElements.resetViewButton;
         expect(resetButton).toBeEnabled();
         expect(resetButton.parentElement).toHaveStyle({ position: "sticky", left: "0px" });
     });
@@ -507,7 +595,7 @@ describe("Components / GridView", () => {
             value: scrollTo,
         });
 
-        fireEvent.click(screen.getByRole("button", { name: "Scroll grid to left" }));
+        fireEvent.click(pageElements.scrollGridToLeftButton);
 
         expect(scrollTo).toHaveBeenCalledWith({ left: 0, behavior: "smooth" });
     });
@@ -516,9 +604,7 @@ describe("Components / GridView", () => {
         mockViewportOverflow(false);
         renderGrid();
 
-        expect(
-            screen.queryByRole("button", { name: "Scroll grid to left" })
-        ).not.toBeInTheDocument();
+        expect(pageElements.scrollGridToLeftButtonQuery).not.toBeInTheDocument();
     });
 
     it("should show events of named day without times and without time marks", () => {
@@ -591,15 +677,11 @@ describe("Components / GridView", () => {
         it("should swap labels and lines at once", () => {
             const { switchOrientation } = renderGrid();
 
-            expect(
-                screen.getByRole("button", { name: "Resize Auditorium column" })
-            ).toBeInTheDocument();
+            expect(pageElements.resizeAuditoriumButton).toBeInTheDocument();
 
             switchOrientation(GridOrientation.Times);
 
-            expect(
-                screen.queryByRole("button", { name: "Resize Auditorium column" })
-            ).not.toBeInTheDocument();
+            expect(pageElements.resizeAuditoriumButtonQuery).not.toBeInTheDocument();
         });
 
         it("should not animate when orientation stays the same", () => {
@@ -608,6 +690,29 @@ describe("Components / GridView", () => {
             switchOrientation(GridOrientation.Rooms);
 
             expect(animate).not.toHaveBeenCalled();
+        });
+
+        it("should show reset rooms only after orientation morph ends", () => {
+            window.localStorage.setItem(
+                STORAGE_KEYS.gridHiddenRooms,
+                JSON.stringify(["Second Room"])
+            );
+            const options = { orientation: GridOrientation.Times };
+            const { rerender } = renderGrid(options);
+
+            rerender(buildGrid({ resetVersion: 1 }));
+
+            expect(pageElements.secondRoomEventLinkQuery).not.toBeInTheDocument();
+
+            mockAnimationFrames();
+            act(() => vi.advanceTimersByTime(DURATION.slow));
+
+            expect(pageElements.secondRoomEventLink).toBeInTheDocument();
+            expect(pageElements.secondRoomEventLink).toHaveAttribute("data-collapsing");
+
+            runRoomTransitionFrames();
+
+            expect(pageElements.secondRoomEventLink).not.toHaveAttribute("data-collapsing");
         });
 
         it("should take new size at once for reduced motion", () => {
@@ -622,29 +727,84 @@ describe("Components / GridView", () => {
         });
     });
 
+    it("should expand rooms shown back by reset view", () => {
+        vi.useFakeTimers();
+        window.localStorage.setItem(STORAGE_KEYS.gridHiddenRooms, JSON.stringify(["Second Room"]));
+        const { rerender } = renderGrid();
+        mockAnimationFrames();
+
+        rerender(buildGrid({ resetVersion: 1 }));
+
+        const link = pageElements.secondRoomEventLink;
+        const header = screen.getByTitle("Second Room");
+        expect(header).toHaveAttribute("data-changing");
+        expect(header).toHaveAttribute("data-collapsing");
+        expect(link).toHaveAttribute("data-collapsing");
+        expect(link.style.width).toBe("0px");
+
+        runRoomTransitionFrames();
+
+        expect(header).not.toHaveAttribute("data-collapsing");
+        expect(link).not.toHaveAttribute("data-collapsing");
+        expect(link.style.width).not.toBe("0px");
+
+        act(() => vi.advanceTimersByTime(DURATION.slow));
+
+        expect(header).not.toHaveAttribute("data-changing");
+        vi.useRealTimers();
+    });
+
+    it("should not reset rooms again when grid is shown after earlier reset", () => {
+        window.localStorage.setItem(STORAGE_KEYS.gridHiddenRooms, JSON.stringify(["Second Room"]));
+
+        renderGrid({ resetVersion: 1 });
+
+        expect(pageElements.secondRoomEventLinkQuery).not.toBeInTheDocument();
+    });
+
     it("should hide and show rooms from visible rooms dialog", () => {
+        vi.useFakeTimers();
         renderGrid({ roomsDialogOpen: true });
+        mockAnimationFrames();
 
-        const dialog = screen.getByRole("dialog", { name: "Visible rooms" });
+        expect(pageElements.secondRoomVisibilityCheckbox).toBeChecked();
 
-        expect(within(dialog).getByRole("checkbox", { name: "Second Room" })).toBeChecked();
+        fireEvent.click(pageElements.secondRoomVisibilityCheckbox);
 
-        fireEvent.click(within(dialog).getByRole("checkbox", { name: "Second Room" }));
+        expect(pageElements.secondRoomVisibilityCheckbox).not.toBeChecked();
+        expect(screen.getByTitle("Second Room")).toHaveAttribute("data-changing");
+        expect(pageElements.secondRoomEventLink).not.toHaveAttribute("data-collapsing");
 
-        expect(within(dialog).getByRole("checkbox", { name: "Second Room" })).not.toBeChecked();
-        expect(pageElements.secondRoomEventLinkIfPresent).not.toBeInTheDocument();
+        runRoomTransitionFrames();
+
+        expect(pageElements.secondRoomEventLink).toHaveAttribute("data-collapsing");
+
+        act(() => vi.advanceTimersByTime(DURATION.slow));
+
+        expect(pageElements.secondRoomEventLinkQuery).not.toBeInTheDocument();
         expect(pageElements.openingEventLink).toBeInTheDocument();
 
-        fireEvent.click(within(dialog).getByRole("checkbox", { name: "Second Room" }));
+        fireEvent.click(pageElements.secondRoomVisibilityCheckbox);
 
         expect(pageElements.secondRoomEventLink).toBeInTheDocument();
+        expect(pageElements.secondRoomEventLink).toHaveAttribute("data-collapsing");
+
+        runRoomTransitionFrames();
+
+        expect(pageElements.secondRoomEventLink).not.toHaveAttribute("data-collapsing");
+        vi.useRealTimers();
     });
 
     it("should keep dialog open and list every room after all of them are hidden", () => {
+        vi.useFakeTimers();
         renderGrid({ roomsDialogOpen: true });
+        mockAnimationFrames();
 
-        const dialog = screen.getByRole("dialog", { name: "Visible rooms" });
+        const dialog = pageElements.visibleRoomsDialog;
         fireEvent.click(within(dialog).getByRole("button", { name: "Clear" }));
+        runRoomTransitionFrames();
+        act(() => vi.advanceTimersByTime(DURATION.slow));
+        vi.useRealTimers();
 
         expect(screen.getByText(/All rooms are hidden/)).toBeInTheDocument();
         expect(within(dialog).getByRole("checkbox", { name: "Auditorium" })).not.toBeChecked();

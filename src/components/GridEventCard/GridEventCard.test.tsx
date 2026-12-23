@@ -121,6 +121,27 @@ describe("Components / GridEventCard", () => {
         });
     });
 
+    it("should shrink into collapsed box while its room collapses", () => {
+        render(
+            <MemoryRouter>
+                <GridEventCardComponent
+                    event={EXAMPLE_EVENT_MOCK_DATA}
+                    layout={{ top: 4, left: 8, width: 240, height: 140 }}
+                    collapsedBox={{ top: 4, left: 6, width: 0, height: 140 }}
+                    orientation={GridOrientation.Rooms}
+                    followScroll={false}
+                    overlapping={false}
+                    active={false}
+                />
+            </MemoryRouter>
+        );
+
+        const link = screen.getByRole("link");
+        expect(link).toHaveStyle({ left: "6px", width: "0px" });
+        expect(link).toHaveAttribute("data-collapsing", "true");
+        expect(link).toHaveAttribute("inert");
+    });
+
     it("should let text of tall card slide through its free space while scrolling", () => {
         vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(416);
         vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (

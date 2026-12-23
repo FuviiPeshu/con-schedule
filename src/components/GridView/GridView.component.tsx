@@ -10,6 +10,7 @@ import { useGridActiveItem } from "../../hooks/useGridActiveItem";
 import { useGridInteractions } from "../../hooks/useGridInteractions";
 import { useGridOverlapCluster } from "../../hooks/useGridOverlapCluster";
 import { useGridReflow } from "../../hooks/useGridReflow";
+import { NO_ROOMS, useGridRoomCollapse } from "../../hooks/useGridRoomCollapse";
 import { useGridRoomPreferences } from "../../hooks/useGridRoomPreferences";
 import { useGridSchedule } from "../../hooks/useGridSchedule";
 import { GridOrientation } from "../../schedule.types";
@@ -22,7 +23,6 @@ import {
     getGridTimelineLayout,
     GRID_HALF_CELL_HEIGHT,
     GRID_HALF_HOUR_WIDTH,
-    GRID_ROOM_LABEL_WIDTH,
     TIME_COLUMN_WIDTH,
 } from "../../utils/gridLayout.utils";
 import {
@@ -59,6 +59,7 @@ import {
     GridRoomHeaderViewport,
     GridRoomHide,
     GridRoomLabel,
+    GridRoomLabelContent,
     GridRoomResizeHandle,
     GridScrollToLeftSlot,
     GridScrollViewport,
@@ -107,14 +108,12 @@ export const GridViewComponent: FC<GridViewProps> = ({
 }) => {
     const [searchParams] = useSearchParams();
     const floatingControlsRow = useFloatingControlsRow();
-
     const { gridDays, disabledGridDays, activeDay, setSelectedDay } = useGridSchedule({
         events,
         filteredEvents,
         selectedDay: searchParams.get(SCHEDULE_QUERY_KEYS.date) ?? "",
         updateSearchParams,
     });
-
     const {
         hiddenRoomSet,
         roomWidthOverrides,
@@ -126,14 +125,18 @@ export const GridViewComponent: FC<GridViewProps> = ({
         finishRoomResize,
         resizeRoomWithKeyboard,
     } = useGridRoomPreferences();
+    const { changingRooms, collapsedRooms } = useGridRoomCollapse(hiddenRoomSet);
 
     const allRooms = useMemo(
         () => getGridRooms(filteredEvents, activeDay),
         [activeDay, filteredEvents]
     );
     const rooms = useMemo(
-        () => allRooms.filter((room) => !hiddenRoomSet.has(room.value)),
-        [allRooms, hiddenRoomSet]
+        () =>
+            allRooms.filter(
+                (room) => !hiddenRoomSet.has(room.value) || changingRooms.has(room.value)
+            ),
+        [allRooms, changingRooms, hiddenRoomSet]
     );
     const hasCustomizations =
         orientation !== GridOrientation.Rooms ||
@@ -178,20 +181,27 @@ export const GridViewComponent: FC<GridViewProps> = ({
         followText: followScroll,
     });
 
-    const gridRooms = useMemo(
-        () => getGridRoomsWithPlaceholders(rooms, availableWidth),
-        [availableWidth, rooms]
-    );
-    const { timelineStartMinute, timelineHalfHours } = useMemo(
-        () => getGridTimelineLayout(positionedEvents),
-        [positionedEvents]
-    );
+    const gridRooms = useMemo(() => {
+        // placeholders for both ends of transition (spare ones get no width)
+        const stableRooms = rooms.filter((room) => !changingRooms.has(room.value));
+        const filled = getGridRoomsWithPlaceholders(stableRooms, availableWidth);
+
+        return [...rooms, ...filled.slice(stableRooms.length)];
+    }, [availableWidth, changingRooms, rooms]);
+    const { timelineStartMinute, timelineHalfHours } = useMemo(() => {
+        const openEvents = positionedEvents.filter(
+            ({ roomIndex }) => !collapsedRooms.has(rooms[roomIndex].value)
+        );
+
+        return getGridTimelineLayout(openEvents.length > 0 ? openEvents : positionedEvents);
+    }, [collapsedRooms, positionedEvents, rooms]);
     const gridDisplayItems = useMemo(
         () => getGridDisplayItems(positionedEvents),
         [positionedEvents]
     );
+
     const getGridFrame = useCallback(
-        (frameOrientation: GridOrientation) => {
+        (frameOrientation: GridOrientation, collapsed: ReadonlySet<string> = collapsedRooms) => {
             const layout = getGridLayout({
                 orientation: frameOrientation,
                 gridRooms,
@@ -201,6 +211,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
                 availableHeight: isEmpty ? 0 : availableHeight,
                 roomWidthOverrides,
                 timelineHalfHours,
+                collapsedRooms: collapsed,
             });
             const items = gridDisplayItems.map((item) => {
                 const positionedEvent =
@@ -240,6 +251,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
         [
             availableHeight,
             availableWidth,
+            collapsedRooms,
             gridDisplayItems,
             gridRooms,
             isEmpty,
@@ -264,11 +276,15 @@ export const GridViewComponent: FC<GridViewProps> = ({
                 : { orientation: ghostOrientation, items: getGridFrame(ghostOrientation).items },
         [getGridFrame, ghostOrientation]
     );
+    // content keeps its full size while its box shrinks or grows around it
+    const openFrame = useMemo(
+        () => (changingRooms.size > 0 ? getGridFrame(orientation, NO_ROOMS) : null),
+        [changingRooms, getGridFrame, orientation]
+    );
     const positionedItemLayouts = gridFrame.items;
     const {
         roomColumnWidths,
         roomColumnOffsets,
-        resolvedRoomColumns,
         timelineWidth,
         horizontalGridWidth,
         gridRows,
@@ -310,14 +326,18 @@ export const GridViewComponent: FC<GridViewProps> = ({
 
     const scrollGridToLeft = () => viewportRef.current?.scrollTo({ left: 0, behavior: "smooth" });
 
+    const appliedResetRef = useRef(resetVersion);
+    const isMorphing = ghostOrientation !== null;
+
     useEffect(() => {
-        if (resetVersion === 0) {
+        if (resetVersion === appliedResetRef.current || isMorphing) {
             return;
         }
 
+        appliedResetRef.current = resetVersion;
         resetRoomPreferences();
         syncHorizontalScroll(0);
-    }, [resetVersion, resetRoomPreferences, syncHorizontalScroll]);
+    }, [isMorphing, resetVersion, resetRoomPreferences, syncHorizontalScroll]);
 
     useLayoutEffect(() => {
         const scrollbar = horizontalScrollRef.current;
@@ -334,7 +354,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
     }, [hasHorizontalOverflow, horizontalScrollRef]);
 
     return (
-        <GridViewWrapper>
+        <GridViewWrapper data-collapsing={changingRooms.size > 0 || undefined}>
             <GridDayPickerComponent
                 days={gridDays}
                 activeDay={activeDay}
@@ -343,15 +363,8 @@ export const GridViewComponent: FC<GridViewProps> = ({
             />
             <GridViewport>
                 <GridRoomHeaderViewport ref={roomHeaderViewportRef}>
-                    <GridRoomHeader
-                        style={{
-                            gridTemplateColumns:
-                                orientation === GridOrientation.Rooms
-                                    ? resolvedRoomColumns
-                                    : `${GRID_ROOM_LABEL_WIDTH}px ${timelineWidth}px`,
-                        }}
-                    >
-                        <GridHeaderCorner>
+                    <GridRoomHeader>
+                        <GridHeaderCorner style={{ width: gridLaneOffsetWidth }}>
                             <GridResetViewButton
                                 variant="secondary"
                                 size="s"
@@ -369,19 +382,32 @@ export const GridViewComponent: FC<GridViewProps> = ({
                                 <GridRoomLabel
                                     key={room.value}
                                     title={room.label}
+                                    style={
+                                        {
+                                            width: roomColumnWidths[roomIndex],
+                                            "--open-width":
+                                                openFrame &&
+                                                `${openFrame.layout.roomColumnWidths[roomIndex]}px`,
+                                        } as CSSProperties
+                                    }
                                     data-highlighted={isRoomActive(roomIndex) || undefined}
+                                    data-changing={changingRooms.has(room.value) || undefined}
+                                    data-collapsing={roomColumnWidths[roomIndex] === 0 || undefined}
+                                    inert={roomColumnWidths[roomIndex] === 0}
                                 >
-                                    {!room.placeholder && <span>{room.label}</span>}
-                                    {!room.placeholder && (
-                                        <GridRoomHide
-                                            variant="secondary"
-                                            aria-label={`Hide ${room.label}`}
-                                            title={`Hide ${room.label}`}
-                                            onClick={() => toggleRoom(room.value)}
-                                        >
-                                            <TfiClose aria-hidden="true" focusable="false" />
-                                        </GridRoomHide>
-                                    )}
+                                    <GridRoomLabelContent>
+                                        {!room.placeholder && <span>{room.label}</span>}
+                                        {!room.placeholder && (
+                                            <GridRoomHide
+                                                variant="secondary"
+                                                aria-label={`Hide ${room.label}`}
+                                                title={`Hide ${room.label}`}
+                                                onClick={() => toggleRoom(room.value)}
+                                            >
+                                                <TfiClose aria-hidden="true" focusable="false" />
+                                            </GridRoomHide>
+                                        )}
+                                    </GridRoomLabelContent>
                                     {!room.placeholder && (
                                         <GridRoomResizeHandle
                                             type="button"
@@ -412,7 +438,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
                             <GridTimeHeaderTimeline style={{ width: timelineWidth }}>
                                 {hourMarks.map((mark) => (
                                     <GridTimeHeaderLabel
-                                        key={mark.halfHour}
+                                        key={mark.offsetMinutes}
                                         data-highlighted={
                                             isTimeLabelActive(mark.offsetMinutes) || undefined
                                         }
@@ -450,7 +476,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
                             <GridHours $width={TIME_COLUMN_WIDTH} $height={gridBodyHeight}>
                                 {hourMarks.map((mark) => (
                                     <GridHourLabel
-                                        key={mark.halfHour}
+                                        key={mark.offsetMinutes}
                                         data-highlighted={
                                             isTimeLabelActive(mark.offsetMinutes) || undefined
                                         }
@@ -466,6 +492,10 @@ export const GridViewComponent: FC<GridViewProps> = ({
                                     <GridTimelineRoomLabel
                                         key={room.value}
                                         data-highlighted={isRoomActive(roomIndex) || undefined}
+                                        data-collapsing={
+                                            collapsedRooms.has(room.value) || undefined
+                                        }
+                                        inert={collapsedRooms.has(room.value)}
                                         $height={gridRowHeights[roomIndex]}
                                     >
                                         <span>{room.label}</span>
@@ -502,7 +532,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
                                     ))}
                                     {hourMarks.map((mark) => (
                                         <GridHourLine
-                                            key={mark.halfHour}
+                                            key={mark.offsetMinutes}
                                             style={{ top: mark.halfHour * GRID_HALF_CELL_HEIGHT }}
                                         />
                                     ))}
@@ -511,7 +541,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
                                 <>
                                     {hourMarks.map((mark) => (
                                         <GridTimeLine
-                                            key={mark.halfHour}
+                                            key={mark.offsetMinutes}
                                             $left={mark.halfHour * GRID_HALF_HOUR_WIDTH}
                                         />
                                     ))}
@@ -534,12 +564,20 @@ export const GridViewComponent: FC<GridViewProps> = ({
                                               orientation: ghostFrame.orientation,
                                           }
                                         : undefined;
+                                    const collapsed =
+                                        openFrame !== null &&
+                                        collapsedRooms.has(rooms[bounds.roomIndex].value);
+                                    const contentLayout = collapsed
+                                        ? openFrame.items[index].layout
+                                        : layout;
+                                    const collapsedBox = collapsed ? layout : undefined;
 
                                     return item.kind === "event" ? (
                                         <GridEventCardComponent
                                             key={item.value.event.id}
                                             event={item.value.event}
-                                            layout={layout}
+                                            layout={contentLayout}
+                                            collapsedBox={collapsedBox}
                                             orientation={orientation}
                                             ghost={ghost}
                                             followScroll={followScroll}
@@ -550,7 +588,8 @@ export const GridViewComponent: FC<GridViewProps> = ({
                                         <GridEventClusterComponent
                                             key={item.value.id}
                                             cluster={item.value}
-                                            layout={layout}
+                                            layout={contentLayout}
+                                            collapsedBox={collapsedBox}
                                             orientation={orientation}
                                             ghost={ghost}
                                             expanded={overlap.isOpen(item.value)}

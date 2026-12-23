@@ -26,7 +26,7 @@ const pageElements = {
     get tagFilter() {
         return screen.getByRole("button", { name: "Filter by tag" });
     },
-    get roomFilterIfPresent() {
+    get roomFilterQuery() {
         return screen.queryByRole("button", { name: "Filter by room" });
     },
     get searchInput() {
@@ -211,7 +211,7 @@ describe("Components / ScheduleFiltersPanel", () => {
             hasActiveFilters: true,
         });
 
-        expect(pageElements.roomFilterIfPresent).not.toBeInTheDocument();
+        expect(pageElements.roomFilterQuery).not.toBeInTheDocument();
         expect(screen.getByTitle("ROOM: Auditorium")).toBeInTheDocument();
         expect(screen.getByRole("group", { name: "Schedule view" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "List view" })).toBeInTheDocument();

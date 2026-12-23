@@ -256,7 +256,7 @@ describe("Pages / SchedulePage", () => {
         const dialog = screen.getByRole("dialog", { name: "Visible rooms" });
         await user.click(within(dialog).getByRole("button", { name: "Clear" }));
 
-        expect(screen.getByText(/All rooms are hidden/)).toBeInTheDocument();
+        expect(await screen.findByText(/All rooms are hidden/)).toBeInTheDocument();
         expect(screen.getAllByRole("button", { name: "Grid settings" })).toHaveLength(2);
 
         await user.click(within(dialog).getByRole("button", { name: "Select all" }));

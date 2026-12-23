@@ -25,6 +25,7 @@ export const EASING = {
     standard: "ease",
     out: "ease-out",
     inOut: "ease-in-out",
+    morph: "cubic-bezier(0.4, 0, 0.2, 1)",
 } as const;
 export type Easing = keyof typeof EASING;
 

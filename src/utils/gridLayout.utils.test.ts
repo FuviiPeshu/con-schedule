@@ -68,6 +68,39 @@ describe("Utils / Grid layout", () => {
         });
     });
 
+    it("should give collapsed room no space in either orientation", () => {
+        const params = {
+            gridRooms: rooms,
+            rooms,
+            availableWidth: 500,
+            availableHeight: 400,
+            roomWidthOverrides: {},
+            timelineHalfHours: timeline.timelineHalfHours,
+            collapsedRooms: new Set(["Auditorium"]),
+        };
+        const columns = getGridLayout({ ...params, orientation: GridOrientation.Rooms });
+        const rows = getGridLayout({ ...params, orientation: GridOrientation.Times });
+
+        expect(columns.roomColumnWidths[0]).toBe(0);
+        expect(rows.gridRowHeights[0]).toBe(0);
+        expect(
+            getGridEventLayout(
+                positionedEvent,
+                GridOrientation.Rooms,
+                timeline.timelineStartMinute,
+                columns
+            ).width
+        ).toBe(0);
+        expect(
+            getGridEventLayout(
+                positionedEvent,
+                GridOrientation.Times,
+                timeline.timelineStartMinute,
+                rows
+            ).height
+        ).toBe(0);
+    });
+
     it("should split overlapping events across room-column lanes", () => {
         const layout = getGridLayout({
             orientation: GridOrientation.Rooms,

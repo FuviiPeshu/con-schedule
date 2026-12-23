@@ -40,7 +40,7 @@ const pageElements = {
     get roomDetails() {
         return screen.getByRole("group", { name: "ROOM filter details" });
     },
-    get roomDetailsIfPresent() {
+    get roomDetailsQuery() {
         return screen.queryByRole("group", { name: "ROOM filter details" });
     },
     get clearAllButton() {
@@ -155,7 +155,7 @@ describe("Components / AppliedFilters", () => {
             fireEvent.click(pageElements.removeRoomButton);
 
             expect(onRemove).toHaveBeenCalledWith("room");
-            expect(pageElements.roomDetailsIfPresent).not.toBeInTheDocument();
+            expect(pageElements.roomDetailsQuery).not.toBeInTheDocument();
         });
 
         it("should show the speaker name when expanding a compact filter", () => {

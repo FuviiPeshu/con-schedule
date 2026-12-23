@@ -43,7 +43,7 @@ const pageElements = {
     get scrollToTop() {
         return screen.getByRole("button", { name: "Scroll to top" });
     },
-    get scrollToTopIfPresent() {
+    get scrollToTopQuery() {
         return screen.queryByRole("button", { name: "Scroll to top" });
     },
 };
@@ -89,7 +89,7 @@ describe("Components / ScrollToTopCorner", () => {
             </FloatingActionsProvider>
         );
 
-        expect(pageElements.scrollToTopIfPresent).not.toBeInTheDocument();
+        expect(pageElements.scrollToTopQuery).not.toBeInTheDocument();
     });
 
     it("should own the controls of a page with its own with no scroll", async () => {
@@ -103,7 +103,7 @@ describe("Components / ScrollToTopCorner", () => {
         );
 
         expect(await screen.findByRole("button", { name: "Mock Control 1" })).toBeInTheDocument();
-        expect(pageElements.scrollToTopIfPresent).not.toBeInTheDocument();
+        expect(pageElements.scrollToTopQuery).not.toBeInTheDocument();
     });
 
     it("should keep scroll button next to the page's controls when scrolling is possible", async () => {

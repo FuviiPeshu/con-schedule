@@ -23,6 +23,7 @@ import {
 interface GridEventClusterProps {
     cluster: GridEventCluster;
     layout: GridEventLayout;
+    collapsedBox?: GridEventLayout;
     orientation?: GridOrientation;
     /** Previous look kept for transition */
     ghost?: GridItemGhost;
@@ -77,6 +78,7 @@ const GridEventClusterBody = ({
 export const GridEventClusterComponent = ({
     cluster,
     layout,
+    collapsedBox,
     orientation = GridOrientation.Rooms,
     ghost,
     active,
@@ -89,7 +91,12 @@ export const GridEventClusterComponent = ({
     const timeRange = getGridEventGroupTimeRange(cluster.events);
 
     return (
-        <GridEventClusterFrame style={layout} data-active={active || undefined}>
+        <GridEventClusterFrame
+            style={collapsedBox ?? layout}
+            data-active={active || undefined}
+            data-collapsing={collapsedBox ? true : undefined}
+            inert={collapsedBox !== undefined}
+        >
             <GridEventClusterButton
                 type="button"
                 aria-label={`${cluster.events.length} overlapping events, ${timeRange}`}

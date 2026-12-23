@@ -36,6 +36,7 @@ import type { GridEventCardDensity } from "./GridEventCard.styled";
 interface GridEventCardProps {
     event: EventSlot;
     layout: GridEventLayout;
+    collapsedBox?: GridEventLayout;
     orientation: GridOrientation;
     /** Previous look kept for transition */
     ghost?: GridItemGhost;
@@ -338,6 +339,7 @@ const GridEventCardBody = ({
 export const GridEventCardComponent = ({
     event,
     layout,
+    collapsedBox,
     orientation,
     ghost,
     followScroll,
@@ -355,8 +357,10 @@ export const GridEventCardComponent = ({
             {...getEventLinkProps(event.id, location.search)}
             aria-label={`${timeRange} ${event.title}`}
             title={event.title}
-            style={layout}
+            style={collapsedBox ?? layout}
             data-active={active || undefined}
+            data-collapsing={collapsedBox ? true : undefined}
+            inert={collapsedBox !== undefined}
             onMouseEnter={() => onHoverChange?.(true)}
             onMouseLeave={() => onHoverChange?.(false)}
             onFocus={(focusEvent) =>
