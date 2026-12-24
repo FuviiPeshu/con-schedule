@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, FC } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
@@ -14,6 +14,8 @@ import { NO_ROOMS, useGridRoomCollapse } from "../../hooks/useGridRoomCollapse";
 import { useGridRoomPreferences } from "../../hooks/useGridRoomPreferences";
 import { useGridSchedule } from "../../hooks/useGridSchedule";
 import { GridOrientation } from "../../schedule.types";
+import { DURATION } from "../../styles/stylePrimitives";
+import { prefersReducedMotion } from "../../utils/dom.utils";
 import {
     getGridDisplayItems,
     getGridEventLayout,
@@ -106,6 +108,8 @@ export const GridViewComponent: FC<GridViewProps> = ({
     roomsDialogOpen,
     onRoomsDialogClose,
 }) => {
+    const [isResettingWidths, setResettingWidths] = useState(false);
+
     const [searchParams] = useSearchParams();
     const floatingControlsRow = useFloatingControlsRow();
     const { gridDays, disabledGridDays, activeDay, setSelectedDay } = useGridSchedule({
@@ -126,6 +130,8 @@ export const GridViewComponent: FC<GridViewProps> = ({
         resizeRoomWithKeyboard,
     } = useGridRoomPreferences();
     const { changingRooms, collapsedRooms } = useGridRoomCollapse(hiddenRoomSet);
+    const appliedResetRef = useRef(resetVersion);
+    const gridItemsRef = useRef<HTMLDivElement>(null);
 
     const allRooms = useMemo(
         () => getGridRooms(filteredEvents, activeDay),
@@ -156,7 +162,9 @@ export const GridViewComponent: FC<GridViewProps> = ({
         () => getGridEvents(filteredEvents, activeDay, rooms),
         [activeDay, filteredEvents, rooms]
     );
+    const showHourMarks = positionedEvents.some(({ event }) => event.start);
     const isEmpty = positionedEvents.length === 0;
+    const hasWidthOverrides = Object.keys(roomWidthOverrides).length > 0;
 
     const {
         availableWidth,
@@ -199,6 +207,19 @@ export const GridViewComponent: FC<GridViewProps> = ({
         () => getGridDisplayItems(positionedEvents),
         [positionedEvents]
     );
+    const hourMarks = useMemo(
+        () => (showHourMarks ? getGridHourMarks(timelineStartMinute, timelineHalfHours) : []),
+        [showHourMarks, timelineHalfHours, timelineStartMinute]
+    );
+
+    const overlap = useGridOverlapCluster({
+        eventId: searchParams.get(SCHEDULE_QUERY_KEYS.overlap),
+        events,
+        activeDay,
+        displayItems: gridDisplayItems,
+        updateSearchParams,
+    });
+    const { activeId, getItemProps } = useGridActiveItem(`${activeDay}:${orientation}`);
 
     const getGridFrame = useCallback(
         (frameOrientation: GridOrientation, collapsed: ReadonlySet<string> = collapsedRooms) => {
@@ -262,7 +283,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
             timelineStartMinute,
         ]
     );
-    const gridItemsRef = useRef<HTMLDivElement>(null);
+
     const ghostOrientation = useGridReflow({
         containerRef: gridItemsRef,
         orientation,
@@ -281,7 +302,10 @@ export const GridViewComponent: FC<GridViewProps> = ({
         () => (changingRooms.size > 0 ? getGridFrame(orientation, NO_ROOMS) : null),
         [changingRooms, getGridFrame, orientation]
     );
+    const isMorphing = ghostOrientation !== null;
     const positionedItemLayouts = gridFrame.items;
+    const activeBounds =
+        positionedItemLayouts.find(({ bounds }) => bounds.id === activeId)?.bounds ?? null;
     const {
         roomColumnWidths,
         roomColumnOffsets,
@@ -295,27 +319,12 @@ export const GridViewComponent: FC<GridViewProps> = ({
         gridLaneOffsetWidth,
         gridLaneWidth,
     } = gridFrame.layout;
-    const overlap = useGridOverlapCluster({
-        eventId: searchParams.get(SCHEDULE_QUERY_KEYS.overlap),
-        events,
-        activeDay,
-        displayItems: gridDisplayItems,
-        updateSearchParams,
-    });
-    const showHourMarks = positionedEvents.some(({ event }) => event.start);
-    const hourMarks = useMemo(
-        () => (showHourMarks ? getGridHourMarks(timelineStartMinute, timelineHalfHours) : []),
-        [showHourMarks, timelineHalfHours, timelineStartMinute]
-    );
     const laneStyle =
         followScroll && orientation === GridOrientation.Times
             ? ({
                   "--grid-visible-width": `${Math.max(0, availableWidth - gridLaneOffsetWidth)}px`,
               } as CSSProperties)
             : undefined;
-    const { activeId, getItemProps } = useGridActiveItem(`${activeDay}:${orientation}`);
-    const activeBounds =
-        positionedItemLayouts.find(({ bounds }) => bounds.id === activeId)?.bounds ?? null;
 
     const isRoomActive = (roomIndex: number) => roomIndex === activeBounds?.roomIndex;
 
@@ -326,18 +335,26 @@ export const GridViewComponent: FC<GridViewProps> = ({
 
     const scrollGridToLeft = () => viewportRef.current?.scrollTo({ left: 0, behavior: "smooth" });
 
-    const appliedResetRef = useRef(resetVersion);
-    const isMorphing = ghostOrientation !== null;
-
     useEffect(() => {
         if (resetVersion === appliedResetRef.current || isMorphing) {
             return;
         }
 
         appliedResetRef.current = resetVersion;
+        setResettingWidths(hasWidthOverrides && !prefersReducedMotion());
         resetRoomPreferences();
         syncHorizontalScroll(0);
-    }, [isMorphing, resetVersion, resetRoomPreferences, syncHorizontalScroll]);
+    }, [hasWidthOverrides, isMorphing, resetVersion, resetRoomPreferences, syncHorizontalScroll]);
+
+    useEffect(() => {
+        if (!isResettingWidths) {
+            return;
+        }
+
+        const timer = window.setTimeout(() => setResettingWidths(false), DURATION.slow);
+
+        return () => window.clearTimeout(timer);
+    }, [isResettingWidths]);
 
     useLayoutEffect(() => {
         const scrollbar = horizontalScrollRef.current;
@@ -354,7 +371,7 @@ export const GridViewComponent: FC<GridViewProps> = ({
     }, [hasHorizontalOverflow, horizontalScrollRef]);
 
     return (
-        <GridViewWrapper data-collapsing={changingRooms.size > 0 || undefined}>
+        <GridViewWrapper data-collapsing={changingRooms.size > 0 || isResettingWidths || undefined}>
             <GridDayPickerComponent
                 days={gridDays}
                 activeDay={activeDay}

@@ -754,6 +754,26 @@ describe("Components / GridView", () => {
         vi.useRealTimers();
     });
 
+    it("should resize columns smoothly on reset view", () => {
+        vi.useFakeTimers();
+        window.localStorage.setItem(
+            STORAGE_KEYS.gridRoomWidths,
+            JSON.stringify({ Auditorium: 320 })
+        );
+        const { rerender } = renderGrid();
+        const header = screen.getByTitle("Auditorium");
+
+        rerender(buildGrid({ resetVersion: 1 }));
+
+        expect(header).not.toHaveStyle({ width: "320px" });
+        expect(header.closest("[data-collapsing]")).not.toBeNull();
+
+        act(() => vi.advanceTimersByTime(DURATION.slow));
+
+        expect(header.closest("[data-collapsing]")).toBeNull();
+        vi.useRealTimers();
+    });
+
     it("should not reset rooms again when grid is shown after earlier reset", () => {
         window.localStorage.setItem(STORAGE_KEYS.gridHiddenRooms, JSON.stringify(["Second Room"]));
 
