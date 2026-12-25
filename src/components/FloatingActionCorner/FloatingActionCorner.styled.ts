@@ -13,10 +13,11 @@ const GAP = 8;
 const BRACKET_SIZE = 8;
 const BORDER_THICKNESS_PX = Number.parseInt(BORDER_WIDTH.base, 10);
 
-/** Scroll-up button container dimensions for avoiding overlap with content */
+/** Corner buttons container dimensions for avoiding overlap with content */
 export const FLOATING_ACTION_REACH = {
     width: BUTTON_SIZE + INSET,
     clearance: BUTTON_SIZE + INSET + GAP,
+    stackedClearance: 2 * (BUTTON_SIZE + GAP) + INSET,
 } as const;
 
 export const SCROLL_TIMELINE = {
@@ -26,10 +27,11 @@ export const SCROLL_TIMELINE = {
 } as const;
 
 const revealFrom = keyframes`from { --floating-action-reveal: 0; }`;
-const avoidFrom = keyframes`from { margin-right: calc(var(--floating-action-width, 0px) * var(--floating-action-reveal)); }`;
+const avoidFrom = keyframes`from { margin-right: var(--floating-action-width, 0px); }`;
+const avoidStackedFrom = keyframes`from { margin-right: calc(var(--floating-action-width, 0px) * var(--floating-action-reveal)); }`;
 const AVOID_REVEAL_RANGE_PX = SCROLL_ACTION_THRESHOLD_PX / 4;
 
-/** Gives elements below (see `floatingActionAvoid`) progress of the button appearing with scrolling */
+/** Gives elements below (see `floatingActionAvoid`) progress of the scroll button appearing */
 export const floatingActionRevealProgress = css`
     @supports (animation-timeline: scroll()) {
         animation: ${revealFrom} 1s linear backwards;
@@ -43,13 +45,18 @@ export const floatingActionRevealProgress = css`
 `;
 
 /**
- * For elements that scroll-up button could cover: while an element is in that floating button area
+ * For elements that corner buttons could cover: while an element is in that floating button area
  * it keeps clear of it on the right, then eases back to its width once it has moved up past it.
+ * The area of the upper (scroll) button only counts as far as that button has appeared.
  */
 export const floatingActionAvoid = css`
     @supports (animation-timeline: view()) {
-        animation: ${avoidFrom} linear backwards;
-        animation-timeline: view(block 0px var(--floating-action-clearance, 0px));
+        animation:
+            ${avoidStackedFrom} linear backwards,
+            ${avoidFrom} linear backwards;
+        animation-timeline:
+            view(block 0px var(--floating-action-stack-clearance, 0px)),
+            view(block 0px var(--floating-action-clearance, 0px));
         animation-range: contain 0px contain 48px;
     }
 

@@ -52,7 +52,6 @@ const setup = (props: Partial<Parameters<typeof ScheduleFiltersPanel>[0]> = {}) 
         onFilterChange: vi.fn(),
         onClear: vi.fn(),
         onViewChange: vi.fn(),
-        onListDisplayModeChange: vi.fn(),
     };
 
     render(
@@ -62,7 +61,12 @@ const setup = (props: Partial<Parameters<typeof ScheduleFiltersPanel>[0]> = {}) 
             filtersOpen={true}
             hasActiveFilters={false}
             view={ScheduleView.List}
-            listDisplayMode={ListDisplayMode.Full}
+            listSettings={{
+                displayMode: ListDisplayMode.Full,
+                onDisplayModeChange: vi.fn(),
+                onResetView: vi.fn(),
+            }}
+            onResetAll={vi.fn()}
             gridSettings={{
                 onSwapOrientation: vi.fn(),
                 followScroll: true,
@@ -216,18 +220,17 @@ describe("Components / ScheduleFiltersPanel", () => {
         expect(screen.getByRole("group", { name: "Schedule view" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "List view" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Grid view" })).toBeInTheDocument();
-        expect(screen.getByRole("checkbox", { name: "Compact" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Settings" })).toBeInTheDocument();
 
         fireEvent.click(pageElements.expandFiltersButton);
 
         expect(onToggle).toHaveBeenCalledOnce();
     });
 
-    it("should show grid settings in place of the compact option in the open panel", () => {
+    it("should show grid settings in place of list settings in the open panel", () => {
         setup({ view: ScheduleView.Grid });
 
-        expect(screen.getByRole("button", { name: "Grid settings" })).toHaveTextContent("Settings");
-        expect(screen.queryByRole("checkbox", { name: "Compact" })).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Settings" })).toHaveTextContent("Settings");
     });
 
     it("should list the date as an applied filter only in the list view", () => {

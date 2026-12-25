@@ -4,8 +4,6 @@ import { useLocation, useSearchParams } from "react-router-dom";
 
 import type { EventSlot } from "../../api";
 import { ButtonComponent } from "../../components/Button";
-import { GridSettingsMenuComponent } from "../../components/GridSettingsMenu";
-import type { GridSettingsActions } from "../../components/GridSettingsMenu";
 import { GridViewComponent } from "../../components/GridView";
 import { ListViewComponent } from "../../components/ListView";
 import { ModalComponent } from "../../components/Modal";
@@ -16,7 +14,9 @@ import {
     usePlainFloatingActions,
     useScrollPanel,
 } from "../../components/ScrollToTopCorner";
-import { INPUT_DEBOUNCE_MS, SCHEDULE_QUERY_KEYS } from "../../configuration";
+import { SettingsMenuComponent } from "../../components/SettingsMenu";
+import type { GridSettingsActions, ListSettingsActions } from "../../components/SettingsMenu";
+import { DEFAULT_PAGE_SIZE, INPUT_DEBOUNCE_MS, SCHEDULE_QUERY_KEYS } from "../../configuration";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { usePersistedState } from "../../hooks/usePersistedState";
 import { useSchedule } from "../../hooks/useSchedule";
@@ -39,8 +39,8 @@ import { readStoredScheduleView, resolveScheduleView } from "../../utils/schedul
 import { booleanOr, oneOf, STORAGE_KEYS, writeStoredValue } from "../../utils/storage.utils";
 import {
     ErrorBanner,
-    GridResetDialogActions,
-    GridResetDialogDescription,
+    ResetViewDialogActions,
+    ResetViewDialogDescription,
     ScheduleBody,
     ScheduleContent,
     SchedulePageShell,
@@ -52,11 +52,31 @@ const parseGridOrientation = oneOf(Object.values(GridOrientation), GridOrientati
 
 const NO_EVENTS: EventSlot[] = []; // stable reference so memos keyed on the events do not rerun while the schedule is loading
 
+type ResetTarget = ScheduleView | "all";
+
+const RESET_DIALOGS: Record<ResetTarget, { name: string; description: string }> = {
+    [ScheduleView.List]: {
+        name: "list view",
+        description:
+            "Restores default values for list - full event cards and the default pagination settings.",
+    },
+    [ScheduleView.Grid]: {
+        name: "grid view",
+        description:
+            "Restores default values for grid - orientation, room visibility, column widths and event text scrolling.",
+    },
+    all: {
+        name: "all views",
+        description:
+            "Restores default values for both list and grid - event cards, pagination, orientation, room visibility, column widths and event text scrolling.",
+    },
+};
+
 export const SchedulePage = () => {
     const [verticalScrollbarWidth, setVerticalScrollbarWidth] = useState(0);
     const [roomsDialogOpen, setRoomsDialogOpen] = useState(false);
-    const [resetViewDialogOpen, setResetViewDialogOpen] = useState(false);
-    const [gridResetVersion, setGridResetVersion] = useState(0);
+    const [resetTarget, setResetTarget] = useState<ResetTarget | null>(null); // awaits confirmation
+    const [viewResetVersion, setViewResetVersion] = useState(0); // triggers re-render when it changes
     const [scheduleView, setScheduleView] = useState<ScheduleView>(readStoredScheduleView);
 
     const [filtersOpen, setFiltersOpen] = usePersistedState(
@@ -120,18 +140,6 @@ export const SchedulePage = () => {
             !(isGridView && filter === "date") && // grid always has a day selected
             (Array.isArray(value) ? value.length > 0 : Boolean(value))
     );
-    const gridSettings: GridSettingsActions = {
-        onSwapOrientation: () =>
-            setGridOrientation((orientation) =>
-                orientation === GridOrientation.Rooms
-                    ? GridOrientation.Times
-                    : GridOrientation.Rooms
-            ),
-        followScroll: gridFollowScroll,
-        onFollowScrollChange: setGridFollowScroll,
-        onManageRooms: () => setRoomsDialogOpen(true),
-        onResetView: () => setResetViewDialogOpen(true),
-    };
 
     const appliedFilters = useMemo<ScheduleFilters>(
         () => ({
@@ -295,18 +303,79 @@ export const SchedulePage = () => {
         }
     };
 
-    const confirmGridReset = () => {
-        setGridOrientation(GridOrientation.Rooms);
-        setGridFollowScroll(defaultGridFollowScroll);
-        setGridResetVersion((version) => version + 1);
-        setResetViewDialogOpen(false);
-        writeStoredValue(STORAGE_KEYS.gridScrollX, 0);
-        writeStoredValue(STORAGE_KEYS.gridScrollY, 0);
+    const showView = (view: ScheduleView) => {
+        if (view !== activeScheduleView) {
+            changeScheduleView(view);
+        }
+    };
+
+    const confirmViewReset = () => {
+        if (resetTarget !== ScheduleView.List) {
+            setGridOrientation(GridOrientation.Rooms);
+            setGridFollowScroll(defaultGridFollowScroll);
+            writeStoredValue(STORAGE_KEYS.gridScrollX, 0);
+            writeStoredValue(STORAGE_KEYS.gridScrollY, 0);
+
+            if (!isGridView) {
+                writeStoredValue(STORAGE_KEYS.gridHiddenRooms, []);
+                writeStoredValue(STORAGE_KEYS.gridRoomWidths, {});
+            }
+        }
+
+        if (resetTarget !== ScheduleView.Grid) {
+            setListDisplayMode(ListDisplayMode.Full);
+            writeStoredValue(STORAGE_KEYS.listScrollY, 0);
+
+            if (isGridView) {
+                writeStoredValue(STORAGE_KEYS.pageSize, DEFAULT_PAGE_SIZE);
+            }
+        }
+
+        setViewResetVersion((version) => version + 1); // triggers re-render for current view
+        setResetTarget(null);
 
         if (scheduleContentRef.current) {
             scheduleContentRef.current.scrollTop = 0;
         }
     };
+
+    const resetAll = () => setResetTarget("all");
+
+    const gridSettings: GridSettingsActions = {
+        onSwapOrientation: () => {
+            showView(ScheduleView.Grid);
+            setGridOrientation((orientation) =>
+                orientation === GridOrientation.Rooms
+                    ? GridOrientation.Times
+                    : GridOrientation.Rooms
+            );
+        },
+        followScroll: gridFollowScroll,
+        onFollowScrollChange: (followScroll) => {
+            showView(ScheduleView.Grid);
+            setGridFollowScroll(followScroll);
+        },
+        onManageRooms: () => {
+            showView(ScheduleView.Grid);
+            setRoomsDialogOpen(true);
+        },
+        onResetView: () => {
+            showView(ScheduleView.Grid);
+            setResetTarget(ScheduleView.Grid);
+        },
+    };
+    const listSettings: ListSettingsActions = {
+        displayMode: listDisplayMode,
+        onDisplayModeChange: (mode) => {
+            showView(ScheduleView.List);
+            setListDisplayMode(mode);
+        },
+        onResetView: () => {
+            showView(ScheduleView.List);
+            setResetTarget(ScheduleView.List);
+        },
+    };
+    const resetDialog = resetTarget && RESET_DIALOGS[resetTarget];
 
     usePlainFloatingActions(isGridView); // grid has its own controls for floating action buttons
 
@@ -323,9 +392,9 @@ export const SchedulePage = () => {
                 hasActiveFilters={hasActiveFilters}
                 view={activeScheduleView}
                 onViewChange={changeScheduleView}
-                listDisplayMode={listDisplayMode}
-                onListDisplayModeChange={setListDisplayMode}
+                listSettings={listSettings}
                 gridSettings={gridSettings}
+                onResetAll={resetAll}
                 onToggle={() => setFiltersOpen((isOpen) => !isOpen)}
                 onFilterChange={setFilterValue}
                 onClear={clearFilters}
@@ -348,7 +417,7 @@ export const SchedulePage = () => {
                             orientation={gridOrientation}
                             followScroll={gridFollowScroll}
                             defaultFollowScroll={defaultGridFollowScroll}
-                            resetVersion={gridResetVersion}
+                            resetVersion={viewResetVersion}
                             gridSettings={gridSettings}
                             roomsDialogOpen={roomsDialogOpen}
                             onRoomsDialogClose={() => setRoomsDialogOpen(false)}
@@ -360,42 +429,43 @@ export const SchedulePage = () => {
                             scheduleContentRef={scheduleContentRef}
                             updateSearchParams={updateSearchParams}
                             displayMode={listDisplayMode}
+                            resetVersion={viewResetVersion}
                         />
                     )}
                 </ScheduleBody>
             </ScheduleContent>
-            {isGridView &&
-                floatingControlsRow &&
+            {floatingControlsRow &&
                 createPortal(
-                    <GridSettingsMenuComponent {...gridSettings} floating />,
+                    <SettingsMenuComponent
+                        list={listSettings}
+                        grid={gridSettings}
+                        onResetAll={resetAll}
+                        floating
+                    />,
                     floatingControlsRow
                 )}
             <ModalComponent
-                open={resetViewDialogOpen}
-                onClose={() => setResetViewDialogOpen(false)}
-                label="Reset grid view"
+                open={resetTarget !== null}
+                onClose={() => setResetTarget(null)}
+                label={`Reset ${resetDialog?.name}`}
                 closeLabel="Close reset view confirmation"
             >
                 <ModalPanel $maxWidth={560}>
                     <ModalPanelHeader>
-                        <h2>Reset grid view?</h2>
-                        <GridResetDialogDescription>
-                            This restores the default orientation, room visibility, column widths,
-                            and event text scrolling for this device.
-                        </GridResetDialogDescription>
+                        <h2>Reset {resetDialog?.name} settings?</h2>
+                        <ResetViewDialogDescription>
+                            {resetDialog?.description}
+                        </ResetViewDialogDescription>
                     </ModalPanelHeader>
                     <ModalPanelDivider />
-                    <GridResetDialogActions>
-                        <ButtonComponent
-                            variant="secondary"
-                            onClick={() => setResetViewDialogOpen(false)}
-                        >
+                    <ResetViewDialogActions>
+                        <ButtonComponent variant="secondary" onClick={() => setResetTarget(null)}>
                             Cancel
                         </ButtonComponent>
-                        <ButtonComponent variant="primary" onClick={confirmGridReset}>
-                            Reset view
+                        <ButtonComponent variant="primary" onClick={confirmViewReset}>
+                            Reset
                         </ButtonComponent>
-                    </GridResetDialogActions>
+                    </ResetViewDialogActions>
                 </ModalPanel>
             </ModalComponent>
         </SchedulePageShell>

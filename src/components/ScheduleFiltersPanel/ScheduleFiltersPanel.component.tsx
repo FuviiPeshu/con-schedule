@@ -2,13 +2,13 @@ import { TfiShiftLeftAlt, TfiShiftRightAlt } from "react-icons/tfi";
 
 import { FILTER_INPUT_CONFIG, FILTER_SELECT_CONFIGS } from "../../configuration";
 import { ScheduleView } from "../../schedule.types";
-import type { FilterOptions, ListDisplayMode, ScheduleFilters } from "../../schedule.types";
+import type { FilterOptions, ScheduleFilters } from "../../schedule.types";
 import { AppliedFiltersComponent } from "../AppliedFilters";
-import type { GridSettingsActions } from "../GridSettingsMenu";
 import { InputComponent } from "../Input";
 import { MultiSelectComponent } from "../MultiSelect";
 import { ScheduleViewControlsComponent } from "../ScheduleViewControls";
 import { SelectComponent } from "../Select";
+import type { GridSettingsActions, ListSettingsActions } from "../SettingsMenu";
 import { CollapsedFilterControls } from "./CollapsedFilterControls.component";
 import {
     CollapseButton,
@@ -29,9 +29,9 @@ interface ScheduleFiltersPanelProps {
     hasActiveFilters: boolean;
     view: ScheduleView;
     onViewChange: (view: ScheduleView) => void;
-    listDisplayMode: ListDisplayMode;
-    onListDisplayModeChange: (mode: ListDisplayMode) => void;
+    listSettings: ListSettingsActions;
     gridSettings: GridSettingsActions;
+    onResetAll: () => void;
     onToggle: () => void;
     onFilterChange: (
         filter: keyof ScheduleFilters,
@@ -47,9 +47,9 @@ export const ScheduleFiltersPanel = ({
     hasActiveFilters,
     view,
     onViewChange,
-    listDisplayMode,
-    onListDisplayModeChange,
+    listSettings,
     gridSettings,
+    onResetAll,
     onToggle,
     onFilterChange,
     onClear,
@@ -84,9 +84,9 @@ export const ScheduleFiltersPanel = ({
                     <ScheduleViewControlsComponent
                         view={view}
                         onViewChange={onViewChange}
-                        listDisplayMode={listDisplayMode}
-                        onListDisplayModeChange={onListDisplayModeChange}
+                        listSettings={listSettings}
                         gridSettings={gridSettings}
+                        onResetAll={onResetAll}
                     />
                     <FilterControls role="group" aria-label="Schedule filters">
                         <FilterLabel>
@@ -140,9 +140,9 @@ export const ScheduleFiltersPanel = ({
                     <ScheduleViewControlsComponent
                         view={view}
                         onViewChange={onViewChange}
-                        listDisplayMode={listDisplayMode}
-                        onListDisplayModeChange={onListDisplayModeChange}
+                        listSettings={listSettings}
                         gridSettings={gridSettings}
+                        onResetAll={onResetAll}
                         collapsed
                     />
                     <CollapsedFilterControls

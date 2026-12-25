@@ -32,6 +32,7 @@ interface HarnessProps {
     events: EventSlot[];
     filteredEvents?: EventSlot[];
     displayMode?: ListDisplayMode;
+    resetVersion?: number;
 }
 
 // Makes pagination and day changes observable
@@ -39,6 +40,7 @@ const Harness = ({
     events,
     filteredEvents = events,
     displayMode = ListDisplayMode.Full,
+    resetVersion = 0,
 }: HarnessProps) => {
     const [, setSearchParams] = useSearchParams();
     const scheduleContentRef = useRef<HTMLDivElement>(null);
@@ -63,6 +65,7 @@ const Harness = ({
                 scheduleContentRef={scheduleContentRef}
                 updateSearchParams={updateSearchParams}
                 displayMode={displayMode}
+                resetVersion={resetVersion}
             />
         </div>
     );
@@ -186,6 +189,22 @@ describe("Components / ListView", () => {
             expect(pageElements.topPagePicker).toHaveTextContent("Page 3 / 3");
             expect(pageElements.bottomPagePicker).toHaveTextContent("Page 3 / 3");
             expect(screen.getByText("Pagination event 11")).toBeInTheDocument();
+        });
+
+        it("should return to the first page with default size when reset", async () => {
+            const user = userEvent.setup();
+            const view = renderList({ events: elevenDays });
+
+            await choosePageSize(user, "5");
+            await user.click(pageElements.nextPageBottomButton);
+            view.rerender(
+                <MemoryRouter>
+                    <Harness events={elevenDays} resetVersion={1} />
+                </MemoryRouter>
+            );
+
+            expect(pageElements.pageSizeSelect).toHaveTextContent("10");
+            expect(pageElements.topPagePicker).toHaveTextContent("Page 1 / 2");
         });
     });
 

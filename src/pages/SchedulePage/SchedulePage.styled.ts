@@ -103,7 +103,7 @@ export const ErrorBanner = styled.p`
     color: ${THEME.statusError};
 `;
 
-export const GridResetDialogActions = styled.div`
+export const ResetViewDialogActions = styled.div`
     display: flex;
     justify-content: flex-end;
     gap: 8px;
@@ -115,7 +115,7 @@ export const GridResetDialogActions = styled.div`
     }
 `;
 
-export const GridResetDialogDescription = styled.p`
+export const ResetViewDialogDescription = styled.p`
     margin: 0;
     color: ${THEME.textAccent};
     ${textStyle({ size: "m", lineHeight: "relaxed" })}

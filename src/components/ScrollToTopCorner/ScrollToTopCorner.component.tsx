@@ -18,7 +18,10 @@ export const ScrollToTopCornerComponent = () => {
     const [scrollbarWidth, setScrollbarWidth] = useState(0);
 
     const { scrollPanel, plain, setControlsRow } = useContext(FloatingActionsContext);
-    const makesRoom = scrollable && !plain; // only make room if the content is scrollable and the page doesn't bring its own controls
+    const makesRoom = !plain; // content keeps clear of the corner unless the page opts out
+    const stackedClearance = scrollable
+        ? floatingActionReach.stackedClearance
+        : floatingActionReach.clearance;
 
     useFloatingActionProximity();
     useRootProperty("--content-scrollbar-width", `${scrollbarWidth}px`); // keeps corner clear of scrollbar
@@ -27,6 +30,7 @@ export const ScrollToTopCornerComponent = () => {
         "--floating-action-clearance",
         `${makesRoom ? floatingActionReach.clearance : 0}px`
     );
+    useRootProperty("--floating-action-stack-clearance", `${makesRoom ? stackedClearance : 0}px`);
 
     const scrollToTop = () => {
         const top = { top: 0, behavior: "smooth" } as const;
@@ -65,7 +69,7 @@ export const ScrollToTopCornerComponent = () => {
         return () => observer.disconnect();
     }, [scrollPanel]);
 
-    return !scrollable && !plain ? null : (
+    return (
         <FloatingActionCorner>
             {scrollable && (
                 <FloatingActionSlot
@@ -85,7 +89,7 @@ export const ScrollToTopCornerComponent = () => {
                     </FloatingActionButton>
                 </FloatingActionSlot>
             )}
-            {plain && <FloatingActionRow ref={setControlsRow} />}
+            <FloatingActionRow ref={setControlsRow} />
         </FloatingActionCorner>
     );
 };

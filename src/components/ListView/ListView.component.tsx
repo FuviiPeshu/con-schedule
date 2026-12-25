@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from "react";
+import { Fragment, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import type { EventSlot } from "../../api";
@@ -30,6 +30,7 @@ interface ListViewProps {
     scheduleContentRef: React.RefObject<HTMLDivElement | null>;
     updateSearchParams: (update: (params: URLSearchParams) => void) => void;
     displayMode: ListDisplayMode;
+    resetVersion: number;
 }
 
 type PaginationItem = EventSlot | CompactEventRowData;
@@ -42,8 +43,10 @@ export const ListViewComponent = ({
     scheduleContentRef,
     updateSearchParams,
     displayMode,
+    resetVersion,
 }: ListViewProps) => {
     const [searchParams] = useSearchParams();
+    const appliedResetRef = useRef(resetVersion);
     const fullDayFromDate = searchParams.has(SCHEDULE_QUERY_KEYS.date);
 
     const compactRows = useMemo(() => getCompactEventRows(filteredEvents), [filteredEvents]);
@@ -90,6 +93,7 @@ export const ListViewComponent = ({
         pageEnd,
         goToPage,
         setSelectedPageSize,
+        resetPagination,
     } = usePaginatedSchedule<PaginationItem>({
         items: paginationItems,
         getGroupKey: getPaginationGroupKey,
@@ -102,6 +106,15 @@ export const ListViewComponent = ({
         updateSearchParams,
         scheduleContentRef,
     });
+
+    useEffect(() => {
+        if (resetVersion === appliedResetRef.current) {
+            return;
+        }
+
+        appliedResetRef.current = resetVersion;
+        resetPagination();
+    }, [resetVersion]);
 
     const eventsOnPage = useMemo(
         () =>

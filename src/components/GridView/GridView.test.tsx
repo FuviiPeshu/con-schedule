@@ -71,7 +71,7 @@ const pageElements = {
         return screen.queryByRole("button", { name: "Resize Auditorium column" });
     },
     get resetViewButton() {
-        return screen.getByRole("button", { name: "Reset view" });
+        return screen.getByRole("button", { name: "Reset grid view" });
     },
     get scrollGridToLeftButton() {
         return screen.getByRole("button", { name: "Scroll grid to left" });
@@ -558,7 +558,7 @@ describe("Components / GridView", () => {
         expect(resetButton).toBeDisabled();
         expect(resetButton.parentElement).toHaveStyle({ position: "sticky", left: "0px" });
         expect(resetButton).toHaveTextContent("Reset");
-        expect(screen.queryByRole("button", { name: "Grid settings" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Settings" })).not.toBeInTheDocument();
     });
 
     it("should enable reset when room sizing is customized", () => {

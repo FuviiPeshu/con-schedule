@@ -39,6 +39,9 @@ const GridLikePage = () => {
         : null;
 };
 
+const readClearance = (name = "--floating-action-clearance") =>
+    document.documentElement.style.getPropertyValue(name);
+
 const pageElements = {
     get scrollToTop() {
         return screen.getByRole("button", { name: "Scroll to top" });
@@ -118,5 +121,32 @@ describe("Components / ScrollToTopCorner", () => {
 
         expect(await screen.findByRole("button", { name: "Mock Control 1" })).toBeInTheDocument();
         await waitFor(() => expect(pageElements.scrollToTop).toBeInTheDocument());
+    });
+
+    it("should leave enough room for one or two floating buttons", async () => {
+        mockPanelSize(1000, 400);
+        render(
+            <FloatingActionsProvider>
+                <Panel />
+                <ScrollToTopCornerComponent />
+            </FloatingActionsProvider>
+        );
+
+        await waitFor(() => expect(pageElements.scrollToTop).toBeInTheDocument());
+        expect(readClearance()).toBe("64px");
+        expect(readClearance("--floating-action-stack-clearance")).toBe("112px");
+    });
+
+    it("should let pages manage their own controls", async () => {
+        mockPanelSize(1000, 400);
+        render(
+            <FloatingActionsProvider>
+                <Panel />
+                <GridLikePage />
+                <ScrollToTopCornerComponent />
+            </FloatingActionsProvider>
+        );
+
+        await waitFor(() => expect(readClearance()).toBe("0px"));
     });
 });

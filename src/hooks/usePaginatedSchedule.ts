@@ -111,6 +111,11 @@ export const usePaginatedSchedule = <T>({
         }
     };
 
+    const resetPagination = () => {
+        setPageSize(DEFAULT_PAGE_SIZE);
+        goToPage(1, DEFAULT_PAGE_SIZE);
+    };
+
     return {
         pageSize: effectivePageSize,
         pageSizeOptions: PAGE_SIZE_OPTIONS,
@@ -123,5 +128,6 @@ export const usePaginatedSchedule = <T>({
         pageEnd,
         goToPage,
         setSelectedPageSize,
+        resetPagination,
     };
 };

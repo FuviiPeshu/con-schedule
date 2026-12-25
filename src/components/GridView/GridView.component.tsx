@@ -42,8 +42,8 @@ import {
     gridEventClusterDialogId,
 } from "../GridEventClusterDialog";
 import { GridRoomsDialogComponent } from "../GridRoomsDialog";
-import type { GridSettingsActions } from "../GridSettingsMenu";
 import { useFloatingControlsRow } from "../ScrollToTopCorner";
+import type { GridSettingsActions } from "../SettingsMenu";
 import {
     GridCanvas,
     GridEmpty,
@@ -385,8 +385,8 @@ export const GridViewComponent: FC<GridViewProps> = ({
                             <GridResetViewButton
                                 variant="secondary"
                                 size="s"
-                                aria-label="Reset view"
-                                title="Reset view"
+                                aria-label="Reset grid view"
+                                title="Reset grid view"
                                 disabled={!hasCustomizations}
                                 onClick={gridSettings.onResetView}
                             >

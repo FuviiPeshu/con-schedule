@@ -7,7 +7,7 @@ import { SCHEDULE_MOCK_DATA } from "../../__mocks__/schedule.mocks";
 import { buildScheduleData } from "../../api";
 import { LayoutComponent } from "../../components/Layout";
 import { useSchedule } from "../../hooks/useSchedule";
-import { GridOrientation } from "../../schedule.types";
+import { GridOrientation, ListDisplayMode } from "../../schedule.types";
 import { THEME } from "../../styles/theme";
 import { STORAGE_KEYS } from "../../utils/storage.utils";
 import { SchedulePage } from "./SchedulePage.component";
@@ -124,12 +124,12 @@ describe("Pages / SchedulePage", () => {
         expect(new URLSearchParams(window.location.search).get("track")).toBe("6");
     });
 
-    it("should put grid settings into app-level corner only in grid view", async () => {
+    it("should keep settings in app-level corner for both views", async () => {
         window.history.replaceState({}, "", "/?date=2026-08-20");
         const { unmount } = renderPageInLayout();
 
         await waitFor(
-            () => expect(screen.getAllByRole("button", { name: "Grid settings" })).toHaveLength(2) // sidebar entry and corner button
+            () => expect(screen.getAllByRole("button", { name: "Settings" })).toHaveLength(2) // sidebar entry and corner button
         );
 
         unmount();
@@ -137,8 +137,87 @@ describe("Pages / SchedulePage", () => {
         window.history.replaceState({}, "", "/");
         renderPageInLayout();
 
-        expect(screen.queryByRole("button", { name: "Grid settings" })).not.toBeInTheDocument();
+        await waitFor(() =>
+            expect(screen.getAllByRole("button", { name: "Settings" })).toHaveLength(2)
+        );
     }, 15000);
+
+    it("should switch to view when selecting its setting", async () => {
+        const user = userEvent.setup();
+        window.history.replaceState({}, "", "/?page=1");
+
+        renderPage();
+
+        await user.click(screen.getByRole("button", { name: "Settings" }));
+        await user.click(screen.getByRole("button", { name: "Manage visible rooms" }));
+
+        expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByRole("dialog", { name: "Visible rooms" })).toBeInTheDocument();
+    });
+
+    it("should reset both views at once without changing view", async () => {
+        const user = userEvent.setup();
+        window.localStorage.setItem(
+            STORAGE_KEYS.listDisplayMode,
+            JSON.stringify(ListDisplayMode.Compact)
+        );
+        window.localStorage.setItem(STORAGE_KEYS.pageSize, "5");
+        window.localStorage.setItem(
+            STORAGE_KEYS.gridOrientation,
+            JSON.stringify(GridOrientation.Times)
+        );
+        window.localStorage.setItem(STORAGE_KEYS.gridHiddenRooms, JSON.stringify(["Auditorium"]));
+        window.localStorage.setItem(
+            STORAGE_KEYS.gridRoomWidths,
+            JSON.stringify({ Auditorium: 320 })
+        );
+        window.history.replaceState({}, "", "/?page=1");
+
+        renderPage();
+
+        await user.click(screen.getByRole("button", { name: "Settings" }));
+        await user.click(screen.getByRole("button", { name: "Reset all" }));
+        const confirmation = await screen.findByRole("dialog", { name: "Reset all views" });
+        await user.click(within(confirmation).getByRole("button", { name: "Reset" }));
+
+        await waitFor(() => {
+            expect(window.localStorage.getItem(STORAGE_KEYS.listDisplayMode)).toBe(
+                JSON.stringify(ListDisplayMode.Full)
+            );
+            expect(window.localStorage.getItem(STORAGE_KEYS.pageSize)).toBe("10");
+            expect(window.localStorage.getItem(STORAGE_KEYS.gridOrientation)).toBe(
+                JSON.stringify(GridOrientation.Rooms)
+            );
+            expect(window.localStorage.getItem(STORAGE_KEYS.gridHiddenRooms)).toBe("[]");
+            expect(window.localStorage.getItem(STORAGE_KEYS.gridRoomWidths)).toBe("{}");
+        });
+        expect(pageElements.gridViewButton).toHaveAttribute("aria-pressed", "false");
+    });
+
+    it("should confirm reset and restore default list cards and page size", async () => {
+        const user = userEvent.setup();
+        window.localStorage.setItem(
+            STORAGE_KEYS.listDisplayMode,
+            JSON.stringify(ListDisplayMode.Compact)
+        );
+        window.localStorage.setItem(STORAGE_KEYS.pageSize, "5");
+        window.history.replaceState({}, "", "/?page=1");
+
+        renderPage();
+
+        await user.click(screen.getByRole("button", { name: "Settings" }));
+        const listSection = screen.getByRole("group", { name: "List view" });
+        await user.click(within(listSection).getByRole("button", { name: "Reset list view" }));
+        const confirmation = await screen.findByRole("dialog", { name: "Reset list view" });
+        await user.click(within(confirmation).getByRole("button", { name: "Reset" }));
+
+        await waitFor(() => {
+            expect(window.localStorage.getItem(STORAGE_KEYS.listDisplayMode)).toBe(
+                JSON.stringify(ListDisplayMode.Full)
+            );
+            expect(window.localStorage.getItem(STORAGE_KEYS.pageSize)).toBe("10");
+        });
+    });
 
     it("should filter by any selected room and use one URL parameter for all selected values", async () => {
         const user = userEvent.setup();
@@ -249,15 +328,15 @@ describe("Pages / SchedulePage", () => {
 
         await user.click(pageElements.gridViewButton);
         await waitFor(() =>
-            expect(screen.getAllByRole("button", { name: "Grid settings" })).toHaveLength(2)
+            expect(screen.getAllByRole("button", { name: "Settings" })).toHaveLength(2)
         );
-        await user.click(screen.getAllByRole("button", { name: "Grid settings" })[0]);
+        await user.click(screen.getAllByRole("button", { name: "Settings" })[0]);
         await user.click(screen.getByRole("button", { name: "Manage visible rooms" }));
         const dialog = screen.getByRole("dialog", { name: "Visible rooms" });
         await user.click(within(dialog).getByRole("button", { name: "Clear" }));
 
         expect(await screen.findByText(/All rooms are hidden/)).toBeInTheDocument();
-        expect(screen.getAllByRole("button", { name: "Grid settings" })).toHaveLength(2);
+        expect(screen.getAllByRole("button", { name: "Settings" })).toHaveLength(2);
 
         await user.click(within(dialog).getByRole("button", { name: "Select all" }));
 
@@ -291,13 +370,13 @@ describe("Pages / SchedulePage", () => {
 
         renderPage();
 
-        await user.click(screen.getAllByRole("button", { name: "Grid settings" })[0]);
-        const settingsDialog = screen.getByRole("dialog", { name: "Grid settings" });
-        await user.click(within(settingsDialog).getByRole("button", { name: "Reset view" }));
+        await user.click(screen.getAllByRole("button", { name: "Settings" })[0]);
+        const gridSection = screen.getByRole("group", { name: "Grid view" });
+        await user.click(within(gridSection).getByRole("button", { name: "Reset grid view" }));
 
         const confirmation = await screen.findByRole("dialog", { name: "Reset grid view" });
         const description = within(confirmation).getByText(
-            "This restores the default orientation, room visibility, column widths, and event text scrolling for this device."
+            "Restores default values for grid - orientation, room visibility, column widths and event text scrolling."
         );
         expect(description).toHaveStyle({ textTransform: "none" });
         expect(
@@ -310,7 +389,7 @@ describe("Pages / SchedulePage", () => {
             JSON.stringify(["Auditorium"])
         );
 
-        await user.click(within(confirmation).getByRole("button", { name: "Reset view" }));
+        await user.click(within(confirmation).getByRole("button", { name: "Reset" }));
 
         await waitFor(() => {
             expect(window.localStorage.getItem(STORAGE_KEYS.gridOrientation)).toBe(
@@ -338,7 +417,7 @@ describe("Pages / SchedulePage", () => {
 
         renderPage();
 
-        await user.click(screen.getAllByRole("button", { name: "Grid settings" })[0]);
+        await user.click(screen.getAllByRole("button", { name: "Settings" })[0]);
 
         expect(
             screen.getByRole("button", { name: "Enable event text scroll" })

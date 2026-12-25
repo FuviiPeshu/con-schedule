@@ -1,10 +1,9 @@
-import { TfiLayers, TfiLayoutGrid3, TfiViewListAlt } from "react-icons/tfi";
+import { TfiLayoutGrid3, TfiViewListAlt } from "react-icons/tfi";
 
-import { ListDisplayMode, ScheduleView } from "../../schedule.types";
-import { CheckboxComponent } from "../Checkbox";
-import { GridSettingsMenuComponent } from "../GridSettingsMenu";
-import type { GridSettingsActions } from "../GridSettingsMenu";
+import { ScheduleView } from "../../schedule.types";
 import { SegmentedButtonGroupComponent } from "../SegmentedButtonGroup";
+import { SettingsMenuComponent } from "../SettingsMenu";
+import type { GridSettingsActions, ListSettingsActions } from "../SettingsMenu";
 import { ViewControls } from "./ScheduleViewControls.styled";
 
 const VIEW_OPTIONS = [
@@ -15,21 +14,21 @@ const VIEW_OPTIONS = [
 interface ScheduleViewControlsProps {
     view: ScheduleView;
     onViewChange: (view: ScheduleView) => void;
-    listDisplayMode: ListDisplayMode;
-    onListDisplayModeChange: (mode: ListDisplayMode) => void;
+    listSettings: ListSettingsActions;
     gridSettings: GridSettingsActions;
+    onResetAll: () => void;
     collapsed?: boolean;
 }
 
 export const ScheduleViewControlsComponent = ({
     view,
     onViewChange,
-    listDisplayMode,
-    onListDisplayModeChange,
+    listSettings,
     gridSettings,
+    onResetAll,
     collapsed = false,
 }: ScheduleViewControlsProps) => (
-    <ViewControls $collapsed={collapsed} $gridView={view === ScheduleView.Grid}>
+    <ViewControls $collapsed={collapsed}>
         <SegmentedButtonGroupComponent
             aria-label="Schedule view"
             orientation={collapsed ? "vertical" : "horizontal"}
@@ -38,21 +37,11 @@ export const ScheduleViewControlsComponent = ({
             onChange={onViewChange}
             fill={!collapsed}
         />
-        {view === ScheduleView.Grid ? (
-            <GridSettingsMenuComponent {...gridSettings} compact={collapsed} />
-        ) : (
-            <CheckboxComponent
-                label="Compact"
-                compact={collapsed}
-                checked={listDisplayMode === ListDisplayMode.Compact}
-                onChange={(checked) =>
-                    onListDisplayModeChange(
-                        checked ? ListDisplayMode.Compact : ListDisplayMode.Full
-                    )
-                }
-                icon={<TfiLayers aria-hidden="true" focusable="false" />}
-                bold
-            />
-        )}
+        <SettingsMenuComponent
+            list={listSettings}
+            grid={gridSettings}
+            onResetAll={onResetAll}
+            compact={collapsed}
+        />
     </ViewControls>
 );

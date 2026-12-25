@@ -5,10 +5,10 @@ interface FloatingActionsContextValue {
     /** Panel that scrolls on wide screens (narrow screens scroll the whole page instead) */
     scrollPanel: HTMLElement | null;
     setScrollPanel: (element: HTMLElement | null) => void;
-    /** Pages with controls of their own (like grid view) swap framed corner for plain buttons */
+    /** Pages that scroll sideways (like grid view) keep their content from making room for floating actions */
     plain: boolean;
     setPlain: (plain: boolean) => void;
-    /** Row in plain corner that page-specific buttons are rendered into */
+    /** Row in the corner that page-specific buttons are rendered into */
     controlsRow: HTMLElement | null;
     setControlsRow: (element: HTMLElement | null) => void;
 }
@@ -40,7 +40,7 @@ export const FloatingActionsProvider = ({ children }: { children: ReactNode }) =
 /** Ref callback for the panel a page scrolls in so corner can follow and scroll it */
 export const useScrollPanel = () => useContext(FloatingActionsContext).setScrollPanel;
 
-/** Swaps framed corner for plain buttons (page has its own controls) */
+/** Lets page content run under the corner buttons instead of making room for them */
 export const usePlainFloatingActions = (plain: boolean) => {
     const { setPlain } = useContext(FloatingActionsContext);
 
