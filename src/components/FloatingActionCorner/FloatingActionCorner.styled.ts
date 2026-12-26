@@ -202,7 +202,7 @@ export const FloatingActionCorner = styled.div`
     }
 
     ${MEDIA.touch} {
-        --floating-action-opacity: ${FLOATING_CONTROL_OPACITY.nearby};
+        opacity: ${FLOATING_CONTROL_OPACITY.nearby};
     }
 `;
 

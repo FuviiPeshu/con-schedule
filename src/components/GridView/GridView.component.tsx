@@ -174,7 +174,6 @@ export const GridViewComponent: FC<GridViewProps> = ({
         viewportRef,
         horizontalScrollRef,
         gridCanvasRef,
-        gridLaneRef,
         roomHeaderViewportRef,
         startGridPan,
         moveGridPan,
@@ -531,7 +530,6 @@ export const GridViewComponent: FC<GridViewProps> = ({
                             </GridTimelineRoomLabels>
                         )}
                         <GridLane
-                            ref={gridLaneRef}
                             style={laneStyle}
                             $left={gridLaneOffsetWidth}
                             $width={gridLaneWidth}

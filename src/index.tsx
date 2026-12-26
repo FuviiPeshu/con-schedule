@@ -12,7 +12,7 @@ const ROUTER_BASENAME = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
 ReactDOM.createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
         <QueryClientProvider client={queryClient}>
-            <BrowserRouter basename={ROUTER_BASENAME}>
+            <BrowserRouter basename={ROUTER_BASENAME} useTransitions={false}>
                 <GlobalStyles />
                 <App />
             </BrowserRouter>

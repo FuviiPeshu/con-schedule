@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { TfiArrowUp } from "react-icons/tfi";
 
 import { useFloatingActionProximity } from "../../hooks/useFloatingActionProximity";
@@ -23,7 +23,8 @@ export const ScrollToTopCornerComponent = () => {
         ? floatingActionReach.stackedClearance
         : floatingActionReach.clearance;
 
-    useFloatingActionProximity();
+    const cornerRef = useRef<HTMLDivElement>(null);
+    useFloatingActionProximity(cornerRef);
     useRootProperty("--content-scrollbar-width", `${scrollbarWidth}px`); // keeps corner clear of scrollbar
     useRootProperty("--floating-action-width", `${makesRoom ? floatingActionReach.width : 0}px`);
     useRootProperty(
@@ -70,7 +71,7 @@ export const ScrollToTopCornerComponent = () => {
     }, [scrollPanel]);
 
     return (
-        <FloatingActionCorner>
+        <FloatingActionCorner ref={cornerRef}>
             {scrollable && (
                 <FloatingActionSlot
                     $axis="height"

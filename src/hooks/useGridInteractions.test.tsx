@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HORIZONTAL_SCROLL_SAVE_DELAY_MS } from "../configuration";
 import { GridOrientation } from "../schedule.types";
+import { GRID_FOLLOW_PROPS } from "../utils/gridFollow.utils";
 import { STORAGE_KEYS } from "../utils/storage.utils";
 import { useGridInteractions } from "./useGridInteractions";
 
@@ -71,7 +72,11 @@ const Harness = ({
                 onScroll={() => grid.syncHorizontalScroll(0)}
             >
                 <div ref={grid.gridCanvasRef}>
-                    <div ref={grid.gridLaneRef} data-testid="grid-lane" />
+                    <div
+                        data-testid="card"
+                        {...GRID_FOLLOW_PROPS}
+                        style={{ top: 0, left: 0, width: 2000, height: 2000 }}
+                    />
                 </div>
                 <button type="button" onClick={() => grid.syncHorizontalScroll(240)}>
                     Set horizontal scroll
@@ -92,6 +97,8 @@ const Harness = ({
 };
 
 const readState = () => JSON.parse(screen.getByTestId("state").textContent ?? "{}");
+
+const readCardProperty = (name: string) => screen.getByTestId("card").style.getPropertyValue(name);
 
 const drag = (
     target: Element,
@@ -161,11 +168,7 @@ describe("Hooks / useGridGridInteractions", () => {
 
         fireEvent.click(screen.getByRole("button", { name: "Set horizontal scroll" }));
 
-        await waitFor(() =>
-            expect(
-                screen.getByTestId("grid-lane").style.getPropertyValue("--grid-visible-left")
-            ).toBe("240px")
-        );
+        await waitFor(() => expect(readCardProperty("--grid-visible-left")).toBe("240px"));
     });
 
     it("should keep tracking the scroll offset when effects are re-run in strict mode", async () => {
@@ -177,11 +180,7 @@ describe("Hooks / useGridGridInteractions", () => {
 
         fireEvent.click(screen.getByRole("button", { name: "Set horizontal scroll" }));
 
-        await waitFor(() =>
-            expect(
-                screen.getByTestId("grid-lane").style.getPropertyValue("--grid-visible-left")
-            ).toBe("240px")
-        );
+        await waitFor(() => expect(readCardProperty("--grid-visible-left")).toBe("240px"));
     });
 
     it("should not track the scroll offset while event text does not follow it", () => {
@@ -189,14 +188,8 @@ describe("Hooks / useGridGridInteractions", () => {
 
         fireEvent.click(screen.getByRole("button", { name: "Set horizontal scroll" }));
 
-        expect(screen.getByTestId("grid-lane").style.getPropertyValue("--grid-visible-left")).toBe(
-            ""
-        );
-        expect(
-            (
-                screen.getByTestId("viewport").firstElementChild as HTMLElement
-            ).style.getPropertyValue("--grid-visible-top")
-        ).toBe("");
+        expect(readCardProperty("--grid-visible-left")).toBe("");
+        expect(readCardProperty("--grid-visible-top")).toBe("");
     });
 
     it("should follow viewport resizes", () => {
@@ -408,15 +401,13 @@ describe("Hooks / useGridGridInteractions", () => {
         const header = screen.getByTestId("header");
         const canvas = screen.getByTestId("viewport").firstElementChild as HTMLElement;
 
-        expect(canvas.style.getPropertyValue("--grid-visible-top")).toBe("0px");
+        expect(readCardProperty("--grid-visible-top")).toBe("0px");
 
         vi.spyOn(header, "getBoundingClientRect").mockReturnValue({ bottom: 64 } as DOMRect);
         vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({ top: -236 } as DOMRect);
         fireEvent.scroll(screen.getByTestId("content"));
 
-        await waitFor(() =>
-            expect(canvas.style.getPropertyValue("--grid-visible-top")).toBe("300px")
-        );
+        await waitFor(() => expect(readCardProperty("--grid-visible-top")).toBe("300px"));
     });
 
     it("should publish where bottom of the screen is", async () => {
@@ -431,17 +422,13 @@ describe("Hooks / useGridGridInteractions", () => {
         vi.spyOn(content, "getBoundingClientRect").mockReturnValue({ bottom: 700 } as DOMRect);
         fireEvent.scroll(content);
 
-        await waitFor(() =>
-            expect(canvas.style.getPropertyValue("--grid-visible-bottom")).toBe("936px")
-        );
+        await waitFor(() => expect(readCardProperty("--grid-visible-bottom")).toBe("936px"));
 
         vi.spyOn(content, "getBoundingClientRect").mockReturnValue({ bottom: 5000 } as DOMRect);
         fireEvent.scroll(content);
 
         await waitFor(() =>
-            expect(canvas.style.getPropertyValue("--grid-visible-bottom")).toBe(
-                `${window.innerHeight + 236}px`
-            )
+            expect(readCardProperty("--grid-visible-bottom")).toBe(`${window.innerHeight + 236}px`)
         );
     });
 

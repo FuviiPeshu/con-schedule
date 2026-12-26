@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 
 import type { EventSlot } from "../../api";
@@ -10,6 +10,7 @@ import {
 import { GridOrientation } from "../../schedule.types";
 import type { Crossfade } from "../../styles/mixins";
 import { BORDER_WIDTH } from "../../styles/stylePrimitives";
+import { GRID_FOLLOW_PROPS } from "../../utils/gridFollow.utils";
 import type { GridEventLayout, GridItemGhost } from "../../utils/gridLayout.utils";
 import { scheduleLayoutJob } from "../../utils/layoutBatch.utils";
 import { getEventLinkProps } from "../../utils/navigation.utils";
@@ -56,6 +57,17 @@ interface GridEventCardBodyProps {
     crossfade?: Crossfade;
 }
 
+const isSameBox = (previous?: GridEventLayout, next?: GridEventLayout) =>
+    previous?.top === next?.top &&
+    previous?.left === next?.left &&
+    previous?.width === next?.width &&
+    previous?.height === next?.height;
+
+const hasSameValues = (previous: object, next: object) =>
+    Object.entries(previous).every(([name, value]) =>
+        Object.is(value, next[name as keyof typeof next])
+    );
+
 const BORDER_PX = Number.parseInt(BORDER_WIDTH.base, 10);
 const STICKY_CONTENT_MIN_HEIGHT = 160;
 const STICKY_CONTENT_MIN_WIDTH = 240;
@@ -75,7 +87,7 @@ const getDensity = ({ width, height }: GridEventLayout): GridEventCardDensity =>
     return height < 104 ? "compact" : "full";
 };
 
-const GridEventCardBody = ({
+const GridEventCardBodyView = ({
     event,
     layout,
     orientation,
@@ -336,7 +348,26 @@ const GridEventCardBody = ({
     );
 };
 
-export const GridEventCardComponent = ({
+/** Memo card so it only re-renders when something actually changes */
+const GridEventCardBody = memo(
+    GridEventCardBodyView,
+    ({ layout, ...rest }, next) => isSameBox(layout, next.layout) && hasSameValues(rest, next)
+);
+
+/** Util for grid card memo, re-render only when something actually changes */
+const areSameCardProps = (previous: GridEventCardProps, next: GridEventCardProps) => {
+    const { layout, collapsedBox, ghost, ...rest } = previous;
+
+    return (
+        isSameBox(layout, next.layout) &&
+        isSameBox(collapsedBox, next.collapsedBox) &&
+        isSameBox(ghost?.layout, next.ghost?.layout) &&
+        ghost?.orientation === next.ghost?.orientation &&
+        hasSameValues(rest, next)
+    );
+};
+
+const GridEventCard = ({
     event,
     layout,
     collapsedBox,
@@ -360,6 +391,7 @@ export const GridEventCardComponent = ({
             style={collapsedBox ?? layout}
             data-active={active || undefined}
             data-collapsing={collapsedBox ? true : undefined}
+            {...GRID_FOLLOW_PROPS}
             inert={collapsedBox !== undefined}
             onMouseEnter={() => onHoverChange?.(true)}
             onMouseLeave={() => onHoverChange?.(false)}
@@ -388,3 +420,5 @@ export const GridEventCardComponent = ({
         </GridEventCardLink>
     );
 };
+
+export const GridEventCardComponent = memo(GridEventCard, areSameCardProps);

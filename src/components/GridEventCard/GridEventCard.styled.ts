@@ -130,6 +130,7 @@ export const GridEventCardLayer = styled.div<{ $crossfade?: Crossfade }>`
     position: absolute;
     inset: 0;
     overflow: clip;
+    content-visibility: auto; // ignore off-screen cards layout calculations
     ${({ $crossfade }) => $crossfade && crossfade($crossfade, DURATION.slow)}
 `;
 

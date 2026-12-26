@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import type { RefObject } from "react";
 
 import { FLOATING_ACTION_PROXIMITY_RATIO, FLOATING_CONTROL_OPACITY } from "../configuration";
 
@@ -31,8 +32,8 @@ const getCornerProximity = ({ x, y }: Point) => {
     return Math.min(progress(x, width), progress(y, height));
 };
 
-/** Fades floating controls in as pointer approaches the corner (done via CSS variable on root) */
-export const useFloatingActionProximity = () => {
+/** Fades floating controls in as pointer approaches the corner (done via CSS variable on them) */
+export const useFloatingActionProximity = (cornerRef: RefObject<HTMLElement | null>) => {
     useEffect(() => {
         const root = document.documentElement;
         let pointer: Point | null = null;
@@ -43,7 +44,7 @@ export const useFloatingActionProximity = () => {
         const publish = () => {
             frame = 0;
             published = true;
-            root.style.setProperty(OPACITY_PROPERTY, opacity.toFixed(3));
+            cornerRef.current?.style.setProperty(OPACITY_PROPERTY, opacity.toFixed(2));
         };
 
         const clear = () => {
@@ -52,7 +53,7 @@ export const useFloatingActionProximity = () => {
 
             if (published) {
                 published = false;
-                root.style.removeProperty(OPACITY_PROPERTY);
+                cornerRef.current?.style.removeProperty(OPACITY_PROPERTY);
             }
         };
 
@@ -91,5 +92,5 @@ export const useFloatingActionProximity = () => {
             root.removeEventListener("pointerleave", handlePointerLeave);
             clear();
         };
-    }, []);
+    }, [cornerRef]);
 };

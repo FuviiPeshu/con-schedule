@@ -8,7 +8,10 @@ const viewport = { width: 1000, height: 800 };
 const { resting, nearby } = FLOATING_CONTROL_OPACITY;
 
 const root = document.documentElement;
-const getOpacity = () => root.style.getPropertyValue("--floating-action-opacity");
+const corner = document.createElement("div");
+const cornerRef = { current: corner };
+const renderProximity = () => renderHook(() => useFloatingActionProximity(cornerRef));
+const getOpacity = () => corner.style.getPropertyValue("--floating-action-opacity");
 const hasProximity = () => getOpacity() !== "";
 
 // jsdom has no PointerEvent but hook only reads coordinates
@@ -35,7 +38,7 @@ describe("Hooks / useFloatingActionProximity", () => {
     });
 
     it("should show nearby opacity when mouse reaches the corner", () => {
-        renderHook(() => useFloatingActionProximity());
+        renderProximity();
 
         movePointer(viewport.width, viewport.height);
 
@@ -44,7 +47,7 @@ describe("Hooks / useFloatingActionProximity", () => {
     });
 
     it("should grow opacity with proximity to the corner", () => {
-        renderHook(() => useFloatingActionProximity());
+        renderProximity();
 
         const zoneStart = 1 - FLOATING_ACTION_PROXIMITY_RATIO;
         const halfway = 1 - FLOATING_ACTION_PROXIMITY_RATIO / 2;
@@ -58,7 +61,7 @@ describe("Hooks / useFloatingActionProximity", () => {
     });
 
     it("should clear proximity when mouse moves away from the corner", () => {
-        renderHook(() => useFloatingActionProximity());
+        renderProximity();
 
         movePointer(viewport.width, viewport.height);
         movePointer(0, 0);
@@ -68,7 +71,7 @@ describe("Hooks / useFloatingActionProximity", () => {
     });
 
     it("should clear proximity when mouse leaves the page", () => {
-        renderHook(() => useFloatingActionProximity());
+        renderProximity();
 
         movePointer(viewport.width, viewport.height);
         act(() => {
@@ -79,7 +82,7 @@ describe("Hooks / useFloatingActionProximity", () => {
     });
 
     it("should remove proximity when page unmounts", () => {
-        const { unmount } = renderHook(() => useFloatingActionProximity());
+        const { unmount } = renderProximity();
 
         movePointer(viewport.width, viewport.height);
         unmount();

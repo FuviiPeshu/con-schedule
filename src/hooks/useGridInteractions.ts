@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MouseEvent, PointerEvent, RefObject } from "react";
 
 import { HORIZONTAL_SCROLL_SAVE_DELAY_MS } from "../configuration";
 import { GridOrientation } from "../schedule.types";
+import { publishVisibleArea } from "../utils/gridFollow.utils";
+import type { GridVisibleArea } from "../utils/gridFollow.utils";
 import { readStoredValue, STORAGE_KEYS } from "../utils/storage.utils";
 import { useDeferredStorageWrite } from "./useDeferredStorageWrite";
 
@@ -49,12 +51,12 @@ export const useGridInteractions = ({
     const viewportRef = useRef<HTMLDivElement>(null);
     const horizontalScrollRef = useRef<HTMLDivElement>(null);
     const gridCanvasRef = useRef<HTMLDivElement>(null);
-    const gridLaneRef = useRef<HTMLDivElement>(null);
     const roomHeaderViewportRef = useRef<HTMLDivElement>(null);
     const panRef = useRef<PanGesture | null>(null);
     const suppressClickRef = useRef(false);
     const lastScrollLeftRef = useRef<number | null>(null);
     const visibleLeftFrameRef = useRef(0);
+    const visibleAreaRef = useRef<GridVisibleArea>({});
     const writeHorizontalScroll = useDeferredStorageWrite<number>(
         STORAGE_KEYS.gridScrollX,
         HORIZONTAL_SCROLL_SAVE_DELAY_MS
@@ -103,8 +105,7 @@ export const useGridInteractions = ({
                 roomHeaderViewportRef.current.scrollLeft = boundedScrollLeft;
             }
 
-            // Changing the variable restyles every card; doing it here would make the scroll writes above
-            // wait for that, so it is applied once per frame instead
+            // Restyle cards once per frame to avoid blocking scroll stuff above
             if (
                 followText &&
                 orientation === GridOrientation.Times &&
@@ -112,10 +113,11 @@ export const useGridInteractions = ({
             ) {
                 visibleLeftFrameRef.current = requestAnimationFrame(() => {
                     visibleLeftFrameRef.current = 0;
-                    gridLaneRef.current?.style.setProperty(
-                        "--grid-visible-left",
-                        `${lastScrollLeftRef.current ?? 0}px`
-                    );
+                    visibleAreaRef.current.left = lastScrollLeftRef.current ?? 0;
+
+                    if (gridCanvasRef.current) {
+                        publishVisibleArea(gridCanvasRef.current, visibleAreaRef.current);
+                    }
                 });
             }
         },
@@ -286,7 +288,14 @@ export const useGridInteractions = ({
         return () => observer.disconnect();
     }, [activeDay, availableHeight, availableWidth, eventCount, orientation]);
 
-    // One CSS variable lets tall cards keep their text in view without per-card scroll handlers
+    // Cards that appeared or moved need visible area info
+    useLayoutEffect(() => {
+        if (followText && gridCanvasRef.current) {
+            publishVisibleArea(gridCanvasRef.current, visibleAreaRef.current);
+        }
+    });
+
+    // CSS variables let tall cards keep their text in view without per-card scroll handlers
     useEffect(() => {
         const canvas = gridCanvasRef.current;
         const header = roomHeaderViewportRef.current;
@@ -306,14 +315,9 @@ export const useGridInteractions = ({
                 scheduleContentRef.current?.getBoundingClientRect().bottom ?? window.innerHeight
             );
 
-            canvas.style.setProperty(
-                "--grid-visible-top",
-                `${Math.max(0, Math.round(hiddenHeight))}px`
-            );
-            canvas.style.setProperty(
-                "--grid-visible-bottom",
-                `${Math.round(screenBottom - canvasTop)}px`
-            );
+            visibleAreaRef.current.top = Math.max(0, Math.round(hiddenHeight));
+            visibleAreaRef.current.bottom = Math.round(screenBottom - canvasTop);
+            publishVisibleArea(canvas, visibleAreaRef.current);
         };
 
         const scheduleUpdate = (event?: Event) => {
@@ -352,7 +356,6 @@ export const useGridInteractions = ({
         viewportRef,
         horizontalScrollRef,
         gridCanvasRef,
-        gridLaneRef,
         roomHeaderViewportRef,
         startGridPan,
         moveGridPan,
